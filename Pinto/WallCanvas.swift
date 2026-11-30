@@ -524,16 +524,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   }
 
   private func selectionResizeScale(for handle: ResizeHandle, translation: CGPoint) -> CGSize {
-    let direction = handle.direction
     let scale = handle.scale(
       translation: translation, size: resizeBase, isText: model.editingText)
     guard let hold = model.selectedHold, model.content.locksHoldAspectRatio(hold) else {
       return scale
     }
-    let uniformScale =
-      direction.x == 0
-      ? scale.height
-      : direction.y == 0 ? scale.width : max(scale.width, scale.height)
+    let uniformScale = max(scale.width, scale.height)
     return CGSize(width: uniformScale, height: uniformScale)
   }
 
