@@ -929,8 +929,8 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.canvasContent, start)
   }
 
-  func testHoldHandlesResizeInEveryDirectionWithUndoAndRedo() throws {
-    for handle in CanvasView.ResizeHandle.allCases {
+  func testHoldHandlesResizeFromFourCornersWithUndoAndRedo() throws {
+    for handle in [CanvasView.ResizeHandle.nw, .ne, .se, .sw] {
       for delta in [-10.0, 10.0] {
         var document = try makeDocument()
         let hold = Hold(position: WallPoint(x: 0.5, y: 0.5), radiusX: 0.1, radiusY: 0.1)
@@ -986,10 +986,10 @@ final class PintoTests: XCTestCase {
       canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
       let frame = SceneRenderer.holdRect(hold, content: model.content, size: canvas.bounds.size)
       let gesture = SimulatedPan()
-      gesture.testLocation = CanvasView.ResizeHandle.w.position(in: frame.insetBy(dx: -5, dy: -5))
+      gesture.testLocation = CanvasView.ResizeHandle.sw.position(in: frame.insetBy(dx: -5, dy: -5))
       gesture.testState = .began
       canvas.perform(NSSelectorFromString("panned:"), with: gesture)
-      gesture.testTranslation = CGPoint(x: 20, y: 0)
+      gesture.testTranslation = CGPoint(x: 20, y: -20)
       gesture.testState = .changed
       canvas.perform(NSSelectorFromString("panned:"), with: gesture)
       XCTAssertEqual(model.canvasContent.holds[0].radiusX * 600, 40, accuracy: 0.0001)
@@ -1028,7 +1028,7 @@ final class PintoTests: XCTestCase {
 
     model.tool = .hold
     let pan = SimulatedPan()
-    pan.testLocation = CanvasView.ResizeHandle.e.position(in: frame.insetBy(dx: -5, dy: -5))
+    pan.testLocation = CanvasView.ResizeHandle.se.position(in: frame.insetBy(dx: -5, dy: -5))
     pan.testState = .began
     canvas.perform(NSSelectorFromString("panned:"), with: pan)
     pan.testTranslation = CGPoint(x: 20, y: 0)
@@ -1139,8 +1139,8 @@ final class PintoTests: XCTestCase {
     let imageSize = CGSize(width: 600, height: 800)
     let holdFrame = SceneRenderer.holdRect(content.holds[0], content: content, size: imageSize)
       .offsetBy(dx: 100, dy: 0)
-    let handle = CanvasView.ResizeHandle.e.position(in: holdFrame.insetBy(dx: -5, dy: -5))
-    XCTAssertEqual(canvas.resizeHandle(at: handle), .e)
+    let handle = CanvasView.ResizeHandle.se.position(in: holdFrame.insetBy(dx: -5, dy: -5))
+    XCTAssertEqual(canvas.resizeHandle(at: handle), .se)
 
     model.tool = .pan
     let pinch = SimulatedPinch()
@@ -1177,7 +1177,7 @@ final class PintoTests: XCTestCase {
     button.sendActions(for: .touchUpInside)
     canvas.layoutIfNeeded()
     XCTAssertEqual(button.frame, buttonFrame)
-    XCTAssertEqual(canvas.resizeHandle(at: handle), .e)
+    XCTAssertEqual(canvas.resizeHandle(at: handle), .se)
     XCTAssertEqual(model.content, content)
     XCTAssertEqual(model.selection, selection)
     XCTAssertEqual(model.history.past, history)
@@ -1192,7 +1192,7 @@ final class PintoTests: XCTestCase {
     canvas.layoutIfNeeded()
     let hold = try XCTUnwrap(model.content.holds.first)
     let frame = SceneRenderer.holdRect(hold, content: model.content, size: canvas.bounds.size)
-    let start = CanvasView.ResizeHandle.e.position(in: frame.insetBy(dx: -5, dy: -5))
+    let start = CanvasView.ResizeHandle.se.position(in: frame.insetBy(dx: -5, dy: -5))
     let gesture = SimulatedLongPress()
     gesture.testLocation = start
     gesture.testState = .began
@@ -1623,6 +1623,44 @@ final class PintoTests: XCTestCase {
     XCTAssertNil(CanvasView.ResizeHandle.hit(at: CGPoint(x: 0, y: 0), in: frame))
     let smallFrame = CGRect(x: 0, y: 0, width: 10, height: 10)
     XCTAssertEqual(CanvasView.ResizeHandle.hit(at: CGPoint(x: 9, y: 9), in: smallFrame), .se)
+    // 本番は四隅のみを渡すため、中央はリサイズ対象外
+    XCTAssertNil(
+      CanvasView.ResizeHandle.hit(
+        at: CGPoint(x: 5, y: 5), in: smallFrame, handles: [.nw, .ne, .se, .sw]))
+  }
+
+  func testSmallHoldPanMovesInsteadOfResizes() throws {
+    var document = try makeDocument()
+    let hold = Hold(
+      position: WallPoint(x: 0.5, y: 0.5), radiusX: 0.02, radiusY: 0.02, shape: .oval)
+    document.content.holds = [hold]
+    let model = try EditorModel(document: document)
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    let frame = SceneRenderer.holdRect(hold, content: model.content, size: canvas.bounds.size)
+    XCTAssertEqual(frame.width, 24, accuracy: 0.001)
+    XCTAssertEqual(frame.height, 32, accuracy: 0.001)
+
+    let tap = SimulatedTap()
+    tap.testLocation = CGPoint(x: frame.midX, y: frame.midY)
+    canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    XCTAssertEqual(model.selection, .hold(hold.id))
+
+    model.tool = .hold
+    let pan = SimulatedPan()
+    pan.testLocation = CGPoint(x: frame.midX, y: frame.midY)
+    pan.testState = .began
+    canvas.perform(NSSelectorFromString("panned:"), with: pan)
+    pan.testTranslation = CGPoint(x: 40, y: 20)
+    pan.testState = .changed
+    canvas.perform(NSSelectorFromString("panned:"), with: pan)
+    pan.testState = .ended
+    canvas.perform(NSSelectorFromString("panned:"), with: pan)
+    XCTAssertEqual(model.content.holds[0].position.x * 600, 340, accuracy: 0.001)
+    XCTAssertEqual(model.content.holds[0].position.y * 800, 420, accuracy: 0.001)
+    XCTAssertEqual(model.content.holds[0].radiusX, 0.02, accuracy: 0.001)
+    XCTAssertEqual(model.content.holds[0].radiusY, 0.02, accuracy: 0.001)
+    XCTAssertEqual(model.history.past.count, 1)
   }
 
   func testAllResizeCornersExpandAndShrinkHoldsAndTextWithUndo() async throws {
@@ -1716,7 +1754,7 @@ final class PintoTests: XCTestCase {
     XCTAssertFalse(first === newImage)
   }
 
-  func testSelectionDrawsOutlinedSquareHandlesInAllEightDirections() async throws {
+  func testSelectionDrawsOutlinedSquareHandlesAtFourCorners() async throws {
     let model = try EditorModel(document: makeDocument())
     model.content.autoDetectHolds = false
     await model.addHold(at: WallPoint(x: 0.5, y: 0.5))
@@ -1732,7 +1770,7 @@ final class PintoTests: XCTestCase {
     let hold = try XCTUnwrap(model.content.holds.first)
     let frame = SceneRenderer.holdRect(hold, content: model.content, size: canvas.bounds.size)
       .insetBy(dx: -5, dy: -5)
-    for handle in CanvasView.ResizeHandle.allCases {
+    for handle in [CanvasView.ResizeHandle.nw, .ne, .se, .sw] {
       let point = handle.position(in: frame)
       let color = pixel(snapshot, x: Int(point.x), y: Int(point.y))
       XCTAssertEqual(color, [255, 255, 255, 255])

@@ -44,7 +44,14 @@ struct EditorTextEntryOverlay<Controls: View>: View {
         }
     }
     .padding(.top, 16)
-    .background { Color.black.opacity(0.76).ignoresSafeArea() }
+    .background {
+      // Taps outside the buttons and text entry end the input like Done.
+      Color.black.opacity(0.76)
+        .ignoresSafeArea()
+        .onTapGesture(perform: finishTextEntry)
+        // The Done button already exposes this action to VoiceOver.
+        .accessibilityHidden(true)
+    }
     .preferredColorScheme(.dark)
   }
 }

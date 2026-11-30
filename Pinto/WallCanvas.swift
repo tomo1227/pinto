@@ -52,7 +52,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       }
       guard let nearest else { return nil }
       let position = nearest.position(in: frame)
-      return hypot(point.x - position.x, point.y - position.y) <= 22 ? nearest : nil
+      // 小さい選択枠では判定半径を縮め、中央に移動用の領域を残す
+      let radius = min(22, max(6, hypot(frame.width, frame.height) / 2 - 12))
+      return hypot(point.x - position.x, point.y - position.y) <= radius ? nearest : nil
     }
 
     func scale(translation: CGPoint, size: CGSize, isText: Bool) -> CGSize {
@@ -271,8 +273,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var resizeHandles: [ResizeHandle] {
     guard model.tool == .hold || model.tool == .text else { return [] }
     switch model.selection {
-    case .hold: return ResizeHandle.allCases
-    case .text: return [.nw, .ne, .se, .sw]
+    case .hold, .text: return [.nw, .ne, .se, .sw]
     case nil: return []
     }
   }
@@ -525,16 +526,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   }
 
   private func selectionResizeScale(for handle: ResizeHandle, translation: CGPoint) -> CGSize {
-    let direction = handle.direction
     let scale = handle.scale(
       translation: translation, size: resizeBase, isText: model.editingText)
     guard let hold = model.selectedHold, model.content.locksHoldAspectRatio(hold) else {
       return scale
     }
-    let uniformScale =
-      direction.x == 0
-      ? scale.height
-      : direction.y == 0 ? scale.width : max(scale.width, scale.height)
+    let uniformScale = max(scale.width, scale.height)
     return CGSize(width: uniformScale, height: uniformScale)
   }
 
