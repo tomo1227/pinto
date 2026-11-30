@@ -271,8 +271,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var resizeHandles: [ResizeHandle] {
     guard model.tool == .hold || model.tool == .text else { return [] }
     switch model.selection {
-    case .hold: return ResizeHandle.allCases
-    case .text: return [.nw, .ne, .se, .sw]
+    case .hold, .text: return [.nw, .ne, .se, .sw]
     case nil: return []
     }
   }
