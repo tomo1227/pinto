@@ -1623,6 +1623,44 @@ final class PintoTests: XCTestCase {
     XCTAssertNil(CanvasView.ResizeHandle.hit(at: CGPoint(x: 0, y: 0), in: frame))
     let smallFrame = CGRect(x: 0, y: 0, width: 10, height: 10)
     XCTAssertEqual(CanvasView.ResizeHandle.hit(at: CGPoint(x: 9, y: 9), in: smallFrame), .se)
+    // 本番は四隅のみを渡すため、中央はリサイズ対象外
+    XCTAssertNil(
+      CanvasView.ResizeHandle.hit(
+        at: CGPoint(x: 5, y: 5), in: smallFrame, handles: [.nw, .ne, .se, .sw]))
+  }
+
+  func testSmallHoldPanMovesInsteadOfResizes() throws {
+    var document = try makeDocument()
+    let hold = Hold(
+      position: WallPoint(x: 0.5, y: 0.5), radiusX: 0.02, radiusY: 0.02, shape: .oval)
+    document.content.holds = [hold]
+    let model = try EditorModel(document: document)
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    let frame = SceneRenderer.holdRect(hold, content: model.content, size: canvas.bounds.size)
+    XCTAssertEqual(frame.width, 24, accuracy: 0.001)
+    XCTAssertEqual(frame.height, 32, accuracy: 0.001)
+
+    let tap = SimulatedTap()
+    tap.testLocation = CGPoint(x: frame.midX, y: frame.midY)
+    canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    XCTAssertEqual(model.selection, .hold(hold.id))
+
+    model.tool = .hold
+    let pan = SimulatedPan()
+    pan.testLocation = CGPoint(x: frame.midX, y: frame.midY)
+    pan.testState = .began
+    canvas.perform(NSSelectorFromString("panned:"), with: pan)
+    pan.testTranslation = CGPoint(x: 40, y: 20)
+    pan.testState = .changed
+    canvas.perform(NSSelectorFromString("panned:"), with: pan)
+    pan.testState = .ended
+    canvas.perform(NSSelectorFromString("panned:"), with: pan)
+    XCTAssertEqual(model.content.holds[0].position.x * 600, 340, accuracy: 0.001)
+    XCTAssertEqual(model.content.holds[0].position.y * 800, 420, accuracy: 0.001)
+    XCTAssertEqual(model.content.holds[0].radiusX, 0.02, accuracy: 0.001)
+    XCTAssertEqual(model.content.holds[0].radiusY, 0.02, accuracy: 0.001)
+    XCTAssertEqual(model.history.past.count, 1)
   }
 
   func testAllResizeCornersExpandAndShrinkHoldsAndTextWithUndo() async throws {

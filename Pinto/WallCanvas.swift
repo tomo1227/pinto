@@ -52,7 +52,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       }
       guard let nearest else { return nil }
       let position = nearest.position(in: frame)
-      return hypot(point.x - position.x, point.y - position.y) <= 22 ? nearest : nil
+      // 小さい選択枠では判定半径を縮め、中央に移動用の領域を残す
+      let radius = min(22, max(6, hypot(frame.width, frame.height) / 2 - 12))
+      return hypot(point.x - position.x, point.y - position.y) <= radius ? nearest : nil
     }
 
     func scale(translation: CGPoint, size: CGSize, isText: Bool) -> CGSize {
