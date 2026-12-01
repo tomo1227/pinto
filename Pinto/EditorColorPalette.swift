@@ -21,18 +21,23 @@ struct EditorColorPalette: View {
                 .frame(width: 26, height: 26)
                 .overlay(Circle().strokeBorder(.gray, lineWidth: 0.5))
                 .overlay(
-                  Circle().stroke(selectedColor == hex ? Color.accentColor : .clear, lineWidth: 2))
+                  Circle().stroke(isSelected(hex) ? Color.accentColor : .clear, lineWidth: 2))
             }
             .accessibilityLabel(
               (accessibilityTitle ?? title).map { "\($0): \(colorLabel(hex))" } ?? colorLabel(hex)
             )
-            .accessibilityAddTraits(selectedColor == hex ? .isSelected : [])
+            .accessibilityAddTraits(isSelected(hex) ? .isSelected : [])
           }
         }
         .padding(2)
       }
       .scrollBounceBehavior(.basedOnSize)
     }
+  }
+
+  private func isSelected(_ hex: String) -> Bool {
+    guard let selectedIndex = WallCatalog.colorIndex(for: selectedColor) else { return false }
+    return selectedIndex == WallCatalog.colorIndex(for: hex)
   }
 
   private func colorLabel(_ hex: String) -> String {
