@@ -22,6 +22,12 @@ private final class SimulatedTap: UITapGestureRecognizer {
   override func location(in view: UIView?) -> CGPoint { testLocation }
 }
 
+private final class SimulatedTouch: UITouch {
+  var testLocation = CGPoint.zero
+
+  override func location(in view: UIView?) -> CGPoint { testLocation }
+}
+
 private final class SimulatedPan: UIPanGestureRecognizer {
   var testState: UIGestureRecognizer.State = .possible
   var testLocation = CGPoint.zero
@@ -1004,6 +1010,42 @@ final class PintoTests: XCTestCase {
         XCTAssertEqual(model.history.past.count, 1)
       }
     }
+  }
+
+  func testSmallCircleResizeUsesTouchDownWhenPanBeginsOutsideHandle() throws {
+    var document = try makeDocument()
+    let hold = Hold(position: WallPoint(x: 0.5, y: 0.5), radiusX: 0.005, radiusY: 0.00375)
+    document.content.holds = [hold]
+    document.content.allowEllipses = false
+    let model = try EditorModel(document: document)
+    model.selection = .hold(hold.id)
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    let frame = SceneRenderer.holdRect(hold, content: model.content, size: canvas.bounds.size)
+    let corner = CanvasView.ResizeHandle.se.position(in: frame.insetBy(dx: -5, dy: -5))
+    let start = CGPoint(x: corner.x + 7, y: corner.y + 7)
+    XCTAssertNil(canvas.resizeHandle(at: CGPoint(x: corner.x + 8, y: corner.y + 8)))
+    XCTAssertNil(canvas.resizeHandle(at: CGPoint(x: corner.x - 5, y: corner.y - 5)))
+    let touch = SimulatedTouch()
+    touch.testLocation = start
+    let pan = SimulatedPan()
+    XCTAssertEqual(canvas.resizeHandle(at: start), .se)
+    XCTAssertTrue(canvas.gestureRecognizer(pan, shouldReceive: touch))
+
+    pan.testLocation = CGPoint(x: start.x + 10, y: start.y + 10)
+    XCTAssertNil(canvas.resizeHandle(at: pan.testLocation))
+    pan.testState = .began
+    canvas.perform(NSSelectorFromString("panned:"), with: pan)
+    pan.testState = .changed
+    pan.testTranslation = CGPoint(x: 12, y: 12)
+    canvas.perform(NSSelectorFromString("panned:"), with: pan)
+    pan.testState = .ended
+    canvas.perform(NSSelectorFromString("panned:"), with: pan)
+
+    XCTAssertEqual(model.content.holds[0].position, hold.position)
+    XCTAssertEqual(model.content.holds[0].radiusX * 600, 15, accuracy: 0.001)
+    XCTAssertEqual(model.content.holds[0].radiusY * 800, 15, accuracy: 0.001)
+    XCTAssertEqual(model.history.past.count, 1)
   }
 
   func testRectangleCanBeTargetedAtCornerAndResizedWithEllipsesDisabled() throws {
