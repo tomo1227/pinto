@@ -14,10 +14,11 @@ struct EditorView: View {
   @State private var isSavingImage = false
   @State private var shareSheet: ImageShareSheet?
   @State private var editorDockExpanded = true
+  @State private var canvasImageFrame = CGRect.zero
 
   var body: some View {
     ZStack {
-      WallCanvas(model: model)
+      WallCanvas(model: model, imageFrame: $canvasImageFrame)
         .overlay(alignment: .topLeading) {
           if let status {
             Text(status).font(.caption).padding(10)
@@ -25,11 +26,16 @@ struct EditorView: View {
           }
         }
         .allowsHitTesting(!model.textPrompt)
-        .ignoresSafeArea(.keyboard)
+        .ignoresSafeArea(
+          .keyboard, edges: model.textPrompt && model.inputMode == .drag ? [] : .bottom)
       if model.textPrompt {
         EditorTextEntryOverlay(
           style: model.activeStyle, cancelTextEntry: cancelTextEntry,
-          finishTextEntry: finishTextEntry, initialText: model.initialTextDraft
+          finishTextEntry: finishTextEntry, initialText: model.initialTextDraft,
+          dimsBackground: model.inputMode != .drag,
+          inlinePosition: model.inputMode == .drag ? model.textPosition : nil,
+          inlineImageFrame: canvasImageFrame,
+          inlineRotation: model.selectedRotation ?? 0
         ) {
           EditorToolControlsPanel(model: model, mode: .textEntry)
         }
@@ -40,6 +46,8 @@ struct EditorView: View {
       if !model.textPrompt {
         EditorDock(
           requestReset: requestReset, model: model, editorDockExpanded: $editorDockExpanded)
+      } else if model.inputMode == .drag {
+        inlineTextControls
       }
     }
     .navigationBarTitleDisplayMode(.inline)
@@ -135,6 +143,19 @@ struct EditorView: View {
     .onChange(of: scenePhase) { _, phase in saveWhenInactive(phase) }
   }
 
+  @ViewBuilder
+  private var inlineTextControls: some View {
+    if #available(iOS 26, *) {
+      EditorToolControlsPanel(model: model, mode: .textEntry)
+        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .padding(.horizontal, 20)
+    } else {
+      EditorToolControlsPanel(model: model, mode: .textEntry)
+        .background(.regularMaterial, in: .rect(cornerRadius: 12))
+        .padding(.horizontal, 20)
+    }
+  }
+
   private func requestReset() { showReset = true }
 
   private func resetEdits() {
@@ -176,7 +197,7 @@ struct EditorView: View {
   }
 
   private func cancelTextEntry() {
-    model.textPrompt = false
+    model.cancelTextPrompt()
   }
 
   private func finishTextEntry(_ draft: String) {

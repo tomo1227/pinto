@@ -35,10 +35,18 @@ enum EditorSelection: Equatable {
   case text(UUID)
 }
 
+enum CanvasInputMode: String, Equatable {
+  case tap, drag
+
+  var title: String { self == .tap ? "タップ" : "ドラッグ" }
+  var icon: String { self == .tap ? "hand.tap" : "hand.draw" }
+}
+
 @MainActor
 final class EditorModel: ObservableObject {
   @Published var content: WallContent
   @Published var tool: EditorTool = .hold
+  @Published var inputMode: CanvasInputMode = .tap
   @Published var isDoodling = false
   @Published var selectedStampKind: WallStampKind = .japaneseStart
   @Published var selection: EditorSelection?
@@ -55,8 +63,9 @@ final class EditorModel: ObservableObject {
   private var gestureStart: WallContent?
   private var gestureSelection: EditorSelection?
   private var gesturePreview: WallContent?
-  private var textPosition = WallPoint(x: 0.5, y: 0.5)
+  private(set) var textPosition = WallPoint(x: 0.5, y: 0.5)
   private var editingTextID: UUID?
+  private var pendingTextFontSize: Double?
   private var saveTask: Task<Void, Error>?
 
   init(document: WallDocument, preview: UIImage? = nil) throws {
@@ -192,6 +201,18 @@ final class EditorModel: ObservableObject {
     }
   }
 
+  func addDrawnHold(_ hold: Hold) {
+    guard tool == .hold else { return }
+    change { $0.holds.append(hold) }
+    selection = .hold(hold.id)
+  }
+
+  func addDrawnStamp(_ stamp: WallStamp) {
+    guard tool == .stamp else { return }
+    change { $0.stamps = ($0.stamps ?? []) + [stamp] }
+    selection = .stamp(stamp.id)
+  }
+
   func appendToRoute(_ id: UUID) {
     guard content.holds.contains(where: { $0.id == id }) else { return }
     change { content in
@@ -250,8 +271,11 @@ final class EditorModel: ObservableObject {
     self.selection = nil
   }
 
-  func promptText(at position: WallPoint, id: UUID? = nil) {
+  func promptText(
+    at position: WallPoint, id: UUID? = nil, fontSize: Double? = nil
+  ) {
     editingTextID = id
+    pendingTextFontSize = id == nil ? fontSize : nil
     textPosition = position
     initialTextDraft = id.flatMap { id in content.texts.first { $0.id == id }?.text } ?? ""
     textPrompt = true
@@ -259,6 +283,7 @@ final class EditorModel: ObservableObject {
 
   func commitText(_ draft: String) {
     let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    let style = activeStyle
     if text.isEmpty {
       if let id = editingTextID {
         change { $0.texts.removeAll { $0.id == id } }
@@ -268,10 +293,18 @@ final class EditorModel: ObservableObject {
       change { $0.texts[index].text = text }
       selection = .text(id)
     } else {
-      let annotation = WallText(position: textPosition, text: text, style: content.textStyle)
+      let annotation = WallText(position: textPosition, text: text, style: style)
       change { $0.texts.append(annotation) }
       selection = .text(annotation.id)
     }
+    editingTextID = nil
+    pendingTextFontSize = nil
+  }
+
+  func cancelTextPrompt() {
+    editingTextID = nil
+    pendingTextFontSize = nil
+    textPrompt = false
   }
 
   var selectedHold: Hold? {
@@ -308,7 +341,14 @@ final class EditorModel: ObservableObject {
     if let hold = selectedHold {
       return hold.style
     }
-    return tool == .text ? content.textStyle : content.holdStyle
+    if tool == .text {
+      var style = content.textStyle
+      if textPrompt, selection == nil, let pendingTextFontSize {
+        style.fontSize = pendingTextFontSize
+      }
+      return style
+    }
+    return content.holdStyle
   }
 
   var editingText: Bool {
@@ -331,6 +371,9 @@ final class EditorModel: ObservableObject {
   func updateStyle(_ update: (inout MarkStyle) -> Void) {
     var style = activeStyle
     update(&style)
+    if textPrompt, selection == nil, pendingTextFontSize != nil {
+      pendingTextFontSize = style.fontSize
+    }
     change { content in
       if tool == .route {
         content.lineStyle = style
@@ -388,7 +431,8 @@ final class EditorModel: ObservableObject {
         let index = gesturePreview?.texts.firstIndex(where: { $0.id == id })
       {
         gesturePreview?.texts[index].style.fontSize = min(
-          120, max(6, old.style.fontSize * max(x, y)))
+          MarkStyle.fontSizeRange.upperBound,
+          max(MarkStyle.fontSizeRange.lowerBound, old.style.fontSize * max(x, y)))
       }
     case .stamp(let id):
       if let old = original.stamps?.first(where: { $0.id == id }),

@@ -26,11 +26,13 @@ enum TextFamily: String, Codable, CaseIterable {
 }
 
 struct MarkStyle: Codable, Equatable {
+  static let fontSizeRange: ClosedRange<Double> = 6...240
+
   var color = "#202522"
-  var width = 3.0
+  var width = 8.0
   var outlineColor = "#FFFEFA"
   var outlineWidth = 0.0
-  var fontSize = 24.0
+  var fontSize = 40.0
   var fontWeight = 600
   var fontFamily: TextFamily = .sans
   var fontItalic: Bool? = nil
@@ -169,7 +171,7 @@ struct WallDoodle: Codable, Equatable, Identifiable {
 
 struct WallContent: Codable, Equatable {
   static let defaultLineStyle = MarkStyle(
-    color: "#F2D13D", width: 4, outlineColor: "#202522", outlineWidth: 0)
+    color: "#F2D13D", width: 8, outlineColor: "#202522", outlineWidth: 0)
   static let defaultRouteNumberSize = 13.0
   static let defaultStampSize = 56.0
 

@@ -242,7 +242,7 @@ struct EditorToolControlsPanel: View {
           }
           .scrollBounceBehavior(.basedOnSize)
         }
-        styleSliderRow("文字サイズ", \.fontSize, in: 6...120)
+        styleSliderRow("文字サイズ", \.fontSize, in: MarkStyle.fontSizeRange)
       } else {
         styleSliderRow("線の太さ", \.width, in: 1...20)
       }
