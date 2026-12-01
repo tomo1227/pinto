@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 enum EditorTool: String, CaseIterable {
-  case pan, hold, route, stamp, text, eraser
+  case pan, hold, stamp, text, eraser
 
   static var allCases: [EditorTool] { [.pan, .hold, .stamp, .text, .eraser] }
 
@@ -10,7 +10,6 @@ enum EditorTool: String, CaseIterable {
     switch self {
     case .pan: return "画像を移動"
     case .hold: return "ホールド"
-    case .route: return "ルート"
     case .stamp: return "スタンプ"
     case .text: return "文字"
     case .eraser: return "消去"
@@ -21,7 +20,6 @@ enum EditorTool: String, CaseIterable {
     switch self {
     case .pan: return "hand.draw"
     case .hold: return "circle"
-    case .route: return "point.topleft.down.to.point.bottomright.curvepath"
     case .stamp: return "seal.fill"
     case .text: return "textformat"
     case .eraser: return "eraser"
@@ -226,18 +224,6 @@ final class EditorModel: ObservableObject {
     selection = .stamp(stamp.id)
   }
 
-  func appendToRoute(_ id: UUID) {
-    guard content.holds.contains(where: { $0.id == id }) else { return }
-    change { content in
-      if content.route.contains(id) {
-        content.route.removeAll { $0 == id }
-      } else {
-        content.appendToRoute(id)
-      }
-    }
-    selection = .hold(id)
-  }
-
   func addStamp(at position: WallPoint) {
     let stamp = WallStamp(
       position: position.clamped(), kind: selectedStampKind, size: WallContent.defaultStampSize)
@@ -347,7 +333,6 @@ final class EditorModel: ObservableObject {
   }
 
   var activeStyle: MarkStyle {
-    if tool == .route { return content.lineStyle }
     if case .text(let id) = selection, let text = content.texts.first(where: { $0.id == id }) {
       return text.style
     }
@@ -365,20 +350,15 @@ final class EditorModel: ObservableObject {
   }
 
   var editingText: Bool {
-    if tool == .route { return false }
     if case .text = selection { return true }
     return tool == .text && selection == nil
   }
 
   func resetStyleValue(_ keyPath: WritableKeyPath<MarkStyle, Double>) {
-    let defaults = tool == .route ? WallContent.defaultLineStyle : MarkStyle()
+    let defaults = MarkStyle()
     let value = defaults[keyPath: keyPath]
     guard activeStyle[keyPath: keyPath] != value else { return }
     updateStyle { $0[keyPath: keyPath] = value }
-  }
-
-  func resetRouteNumberSize() {
-    change { $0.routeNumberSize = nil }
   }
 
   func updateStyle(_ update: (inout MarkStyle) -> Void) {
@@ -388,9 +368,7 @@ final class EditorModel: ObservableObject {
       pendingTextFontSize = style.fontSize
     }
     change { content in
-      if tool == .route {
-        content.lineStyle = style
-      } else if case .text(let id) = selection,
+      if case .text(let id) = selection,
         let index = content.texts.firstIndex(where: { $0.id == id })
       {
         content.texts[index].style = style

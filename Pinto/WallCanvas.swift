@@ -653,8 +653,6 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         model.selection = target
         model.removeSelection()
       }
-    case .route:
-      if case .hold(let id) = target { model.appendToRoute(id) }
     case .stamp:
       if case .stamp(let id) = target {
         model.selectObject(.stamp(id))
@@ -868,7 +866,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
           if let textDraftPosition, let textDraftFontSize {
             model.promptText(at: textDraftPosition, fontSize: textDraftFontSize)
           }
-        case .pan, .route, .eraser:
+        case .pan, .eraser:
           break
         }
         clearPlacementDraft()
@@ -974,7 +972,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       updateStampDraft(from: start, to: end)
     case .text:
       updateTextDraft(from: start, to: end)
-    case .pan, .route, .eraser:
+    case .pan, .eraser:
       break
     }
   }

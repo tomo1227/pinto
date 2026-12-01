@@ -20,7 +20,7 @@ struct EditorDock: View {
 
   private var activeToolHasEditingControls: Bool {
     switch model.tool {
-    case .hold, .route, .stamp, .text: return true
+    case .hold, .stamp, .text: return true
     case .pan, .eraser: return false
     }
   }

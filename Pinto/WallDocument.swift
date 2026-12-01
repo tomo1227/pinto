@@ -214,11 +214,6 @@ struct WallContent: Codable, Equatable {
     stamps?.removeAll { $0.id == id }
   }
 
-  mutating func appendToRoute(_ id: UUID) {
-    guard holds.contains(where: { $0.id == id }), !route.contains(id) else { return }
-    route.append(id)
-  }
-
   var grade: String {
     [japaneseGrade, vGrade].filter { !$0.isEmpty }.joined(separator: " · ")
   }

@@ -492,7 +492,7 @@ final class PintoTests: XCTestCase {
     XCTAssertNotEqual(small, large)
   }
 
-  func testStampChoicesReplaceRouteTool() {
+  func testEditorToolListContainsOnlyAvailableTools() {
     XCTAssertEqual(EditorTool.allCases, [.pan, .hold, .stamp, .text, .eraser])
     XCTAssertEqual(
       WallStampKind.allCases.map(\.title),
@@ -1005,7 +1005,6 @@ final class PintoTests: XCTestCase {
     for size in [6.0, 13.0, 60.0] {
       let document = try makeDocument()
       let model = try EditorModel(document: document)
-      model.tool = .route
       model.change { $0.routeNumberSize = size }
       var expected = document.content
       expected.routeNumberSize = size
@@ -1051,24 +1050,6 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.activeStyle.fontSize, 40)
     XCTAssertEqual(model.activeStyle.outlineWidth, 0)
     XCTAssertTrue(model.activeStyle.isBold)
-
-    model.tool = .route
-    XCTAssertEqual(model.activeStyle.outlineWidth, 0)
-    model.updateStyle {
-      $0.width = 16
-      $0.outlineWidth = 5
-    }
-    model.change { $0.routeNumberSize = 42 }
-    model.resetStyleValue(\.width)
-    model.resetStyleValue(\.outlineWidth)
-    XCTAssertEqual(model.activeStyle.width, 8)
-    XCTAssertEqual(model.activeStyle.outlineWidth, 0)
-    model.resetRouteNumberSize()
-    XCTAssertEqual(model.content.effectiveRouteNumberSize, 13)
-    model.undo()
-    XCTAssertEqual(model.content.effectiveRouteNumberSize, 42)
-    model.redo()
-    XCTAssertNil(model.content.routeNumberSize)
   }
 
   func testSliderDoubleTapTargetsCurrentThumbAndNormalChangesDoNotReset() async throws {
@@ -1169,73 +1150,15 @@ final class PintoTests: XCTestCase {
     XCTAssertFalse(model.content.effectiveShowRouteNumbers)
   }
 
-  func testRouteUniquenessAndHoldRemoval() {
+  func testRemovingHoldAlsoRemovesItFromSavedRoute() {
     let first = Hold(position: WallPoint(x: 0.2, y: 0.3))
     let second = Hold(position: WallPoint(x: 0.6, y: 0.7))
     var content = WallContent(name: "壁")
     content.holds = [first, second]
-    content.appendToRoute(first.id)
-    content.appendToRoute(first.id)
-    content.appendToRoute(UUID())
-    content.appendToRoute(second.id)
-    XCTAssertEqual(content.route, [first.id, second.id])
+    content.route = [first.id, second.id]
     content.removeHold(first.id)
     XCTAssertEqual(content.holds.map(\.id), [second.id])
     XCTAssertEqual(content.route, [second.id])
-  }
-
-  func testRouteTapsToggleMembershipWithoutDeletingHoldsWithUndoAndRedo() throws {
-    var document = try makeDocument()
-    let first = Hold(position: WallPoint(x: 0.2, y: 0.5))
-    let second = Hold(position: WallPoint(x: 0.5, y: 0.5))
-    let third = Hold(position: WallPoint(x: 0.8, y: 0.5))
-    document.content.holds = [first, second, third]
-    let model = try EditorModel(document: document)
-    model.tool = .route
-    let canvas = CanvasView(model: model)
-    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
-    let gesture = SimulatedTap()
-    for hold in document.content.holds {
-      gesture.testLocation = SceneRenderer.point(hold.position, in: canvas.bounds.size)
-      canvas.perform(NSSelectorFromString("tapped:"), with: gesture)
-    }
-    XCTAssertEqual(model.content.route, [first.id, second.id, third.id])
-    let beforeRemoval = model.content
-    let historyCount = model.history.past.count
-    gesture.testLocation = SceneRenderer.point(second.position, in: canvas.bounds.size)
-    canvas.perform(NSSelectorFromString("tapped:"), with: gesture)
-    XCTAssertEqual(model.content.route, [first.id, third.id])
-    XCTAssertEqual(model.content.holds, document.content.holds)
-    XCTAssertEqual(model.history.past.count, historyCount + 1)
-    model.undo()
-    XCTAssertEqual(model.content, beforeRemoval)
-    model.redo()
-    XCTAssertEqual(model.content.route, [first.id, third.id])
-    canvas.perform(NSSelectorFromString("tapped:"), with: gesture)
-    XCTAssertEqual(model.content.route, [first.id, third.id, second.id])
-    XCTAssertEqual(model.content.holds, document.content.holds)
-    XCTAssertEqual(model.selection, .hold(second.id))
-  }
-
-  func testRouteIgnoresEmptySpaceTextAndUnknownHolds() throws {
-    var document = try makeDocument()
-    let hold = Hold(position: WallPoint(x: 0.2, y: 0.5))
-    document.content.holds = [hold]
-    document.content.route = [hold.id]
-    document.content.texts = [WallText(position: WallPoint(x: 0.5, y: 0.5), text: "文字")]
-    let model = try EditorModel(document: document)
-    model.tool = .route
-    let canvas = CanvasView(model: model)
-    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
-    let gesture = SimulatedTap()
-    for point in [CGPoint(x: 300, y: 400), CGPoint(x: 500, y: 600)] {
-      gesture.testLocation = point
-      canvas.perform(NSSelectorFromString("tapped:"), with: gesture)
-    }
-    model.appendToRoute(UUID())
-    XCTAssertEqual(model.content, document.content)
-    XCTAssertFalse(model.canUndo)
-    XCTAssertNil(model.selection)
   }
 
   func testHistorySupportsRedoBranchingAndBoundedMemory() {
@@ -1668,14 +1591,12 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(frame.width, 120, accuracy: 0.001)
     XCTAssertEqual(frame.height, 96, accuracy: 0.001)
 
-    model.tool = .route
+    model.tool = .hold
     let tap = SimulatedTap()
     tap.testLocation = CGPoint(x: frame.maxX - 1, y: frame.maxY - 1)
     canvas.perform(NSSelectorFromString("tapped:"), with: tap)
-    XCTAssertEqual(model.content.route, [hold.id])
     XCTAssertEqual(model.selection, .hold(hold.id))
 
-    model.tool = .hold
     let pan = SimulatedPan()
     pan.testLocation = CanvasView.ResizeHandle.se.position(in: frame.insetBy(dx: -5, dy: -5))
     pan.testState = .began
@@ -1832,7 +1753,7 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.history.past, history)
   }
 
-  func testResizeHandlesDoNotStartTrashDragOrAppearInRouteTool() async throws {
+  func testResizeHandlesDoNotStartTrashDrag() async throws {
     let model = try EditorModel(document: makeDocument())
     model.content.autoDetectHolds = false
     await model.addHold(at: WallPoint(x: 0.5, y: 0.5))
@@ -1849,22 +1770,24 @@ final class PintoTests: XCTestCase {
     let trash = try XCTUnwrap(
       canvas.subviews.first { $0.accessibilityIdentifier == "canvasTrashTarget" })
     XCTAssertTrue(trash.isHidden)
-    model.tool = .route
-    XCTAssertNil(canvas.resizeHandle(at: start))
   }
 
-  func testLongPressTrashDeletesHoldsAndTextInOneUndoStep() async throws {
+  func testLongPressTrashDeletesHoldsAndTextInOneUndoStep() throws {
     for isText in [false, true] {
-      let model = try EditorModel(document: makeDocument())
+      var document = try makeDocument()
+      if !isText {
+        let hold = Hold(position: WallPoint(x: 0.5, y: 0.5))
+        document.content.holds = [hold]
+        document.content.route = [hold.id]
+      }
+      let model = try EditorModel(document: document)
       if isText {
         model.tool = .text
         model.promptText(at: WallPoint(x: 0.4, y: 0.5))
         model.commitText("削除")
         model.textPrompt = false
       } else {
-        model.content.autoDetectHolds = false
-        await model.addHold(at: WallPoint(x: 0.5, y: 0.5))
-        model.appendToRoute(try XCTUnwrap(model.content.holds.first).id)
+        model.selection = .hold(try XCTUnwrap(model.content.holds.first).id)
       }
       let original = model.content
       let count = model.history.past.count
