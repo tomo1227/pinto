@@ -66,15 +66,6 @@ struct EditorToolControlsPanel: View {
       if tool == .route {
         routeControls
       }
-      HStack {
-        Spacer()
-        Button(role: .destructive) {
-          model.removeSelection()
-        } label: {
-          Label("削除", systemImage: "trash")
-        }
-        .disabled(model.selection == nil)
-      }
     }
   }
 
