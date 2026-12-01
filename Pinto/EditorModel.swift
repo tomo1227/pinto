@@ -39,6 +39,7 @@ enum EditorSelection: Equatable {
 final class EditorModel: ObservableObject {
   @Published var content: WallContent
   @Published var tool: EditorTool = .hold
+  @Published var isDoodling = false
   @Published var selectedStampKind: WallStampKind = .japaneseStart
   @Published var selection: EditorSelection?
   @Published var errorMessage: String?
@@ -46,6 +47,7 @@ final class EditorModel: ObservableObject {
   @Published private(set) var history = EditHistory<WallContent>()
   @Published private(set) var savedContent: WallContent
   @Published private(set) var viewportRevision = 0
+  private(set) var activeDoodle: WallDoodle?
   let image: UIImage
   private let preview: UIImage
   private(set) var document: WallDocument
@@ -209,6 +211,33 @@ final class EditorModel: ObservableObject {
     selection = .stamp(stamp.id)
   }
 
+  func beginDoodle(at position: WallPoint) {
+    let style = activeStyle
+    activeDoodle = WallDoodle(
+      points: [position.clamped()], color: style.color, width: style.width)
+  }
+
+  func appendDoodlePoint(_ position: WallPoint) {
+    let point = position.clamped()
+    guard activeDoodle?.points.last != point else { return }
+    activeDoodle?.points.append(point)
+  }
+
+  func finishDoodle() {
+    guard let doodle = activeDoodle else { return }
+    activeDoodle = nil
+    change { $0.doodles = ($0.doodles ?? []) + [doodle] }
+  }
+
+  func cancelDoodle() {
+    activeDoodle = nil
+  }
+
+  func removeDoodle(_ id: UUID) {
+    guard content.doodles?.contains(where: { $0.id == id }) == true else { return }
+    change { $0.doodles?.removeAll { $0.id == id } }
+  }
+
   func removeSelection() {
     guard let selection else { return }
     change { content in
@@ -369,5 +398,45 @@ final class EditorModel: ObservableObject {
       }
     case nil: break
     }
+  }
+
+  func rotateSelection(by degrees: Double, from original: WallContent) {
+    guard gesturePreview != nil, gestureSelection == selection else { return }
+    switch selection {
+    case .hold(let id):
+      if let old = original.holds.first(where: { $0.id == id }),
+        let index = gesturePreview?.holds.firstIndex(where: { $0.id == id })
+      {
+        gesturePreview?.holds[index].rotation = normalizedRotation(old.effectiveRotation + degrees)
+      }
+    case .text(let id):
+      if let old = original.texts.first(where: { $0.id == id }),
+        let index = gesturePreview?.texts.firstIndex(where: { $0.id == id })
+      {
+        gesturePreview?.texts[index].rotation = normalizedRotation(old.effectiveRotation + degrees)
+      }
+    case .stamp(let id):
+      if let old = original.stamps?.first(where: { $0.id == id }),
+        let index = gesturePreview?.stamps?.firstIndex(where: { $0.id == id })
+      {
+        gesturePreview?.stamps?[index].rotation = normalizedRotation(
+          old.effectiveRotation + degrees)
+      }
+    case nil: break
+    }
+  }
+
+  var selectedRotation: Double? {
+    switch selection {
+    case .hold(let id): content.holds.first { $0.id == id }?.effectiveRotation
+    case .text(let id): content.texts.first { $0.id == id }?.effectiveRotation
+    case .stamp(let id): content.stamps?.first { $0.id == id }?.effectiveRotation
+    case nil: nil
+    }
+  }
+
+  private func normalizedRotation(_ degrees: Double) -> Double? {
+    let normalized = degrees.truncatingRemainder(dividingBy: 360)
+    return normalized == 0 ? nil : normalized
   }
 }

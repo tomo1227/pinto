@@ -22,7 +22,7 @@ struct EditorToolControlsPanel: View {
   }
 
   var body: some View {
-    EditorControlsPanel {
+    EditorControlsPanel(contentAlignment: model.isDoodling ? .top : .bottom) {
       dockControls(for: .hold, editingText: false)
     } content: {
       switch mode {
@@ -43,6 +43,11 @@ struct EditorToolControlsPanel: View {
         colorControls(title: "線の色")
       } else if tool == .stamp {
         stampControls
+      } else if tool == .text && model.isDoodling {
+        VStack(alignment: .leading, spacing: 10) {
+          colorControls(title: "色")
+          styleSliderRow("線の太さ", \.width, in: 1...20)
+        }
       } else if editingText {
         textColorControls
       } else {
@@ -55,8 +60,8 @@ struct EditorToolControlsPanel: View {
           colorControls()
         }
       }
-      if tool != .stamp {
-        styleControls(editingText: editingText)
+      if tool != .stamp && !(tool == .text && model.isDoodling) {
+        styleControls(editingText: editingText && !model.isDoodling)
       }
       if tool == .route {
         routeControls

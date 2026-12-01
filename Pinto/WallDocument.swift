@@ -67,14 +67,18 @@ struct Hold: Codable, Equatable, Identifiable {
   var radiusY = 0.035
   var style = MarkStyle()
   var shape: HoldShape? = nil
+  var rotation: Double? = nil
 
   var effectiveShape: HoldShape { shape ?? .oval }
+  var effectiveRotation: Double { rotation ?? 0 }
 }
 
 enum WallStampKind: String, Codable, CaseIterable, Identifiable {
   case japaneseStart, japaneseGoal, japaneseCrux
   case englishStart, englishGoal, englishCrux
-  case japaneseFight, englishFight, arrow
+  case japaneseFight, englishFight
+  case japaneseOneShot, japaneseOnSight, japaneseNice
+  case arrow
 
   var id: Self { self }
 
@@ -88,7 +92,23 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     case .englishCrux: return "Crux"
     case .japaneseFight: return "がんば！"
     case .englishFight: return "Fight!"
+    case .japaneseOneShot: return "一撃!?"
+    case .japaneseOnSight: return "オンサイト!!"
+    case .japaneseNice: return "ナイス!"
     case .arrow: return "→"
+    }
+  }
+
+  var design: WallStampDesign {
+    switch self {
+    case .japaneseStart, .englishStart: return .pill
+    case .japaneseGoal, .englishGoal: return .tag
+    case .japaneseCrux, .englishCrux: return .flameFrame
+    case .japaneseOneShot: return .burst
+    case .japaneseFight, .englishFight: return .speech
+    case .japaneseOnSight: return .comicBubble
+    case .japaneseNice: return .ovalBubble
+    case .arrow: return .none
     }
   }
 
@@ -96,14 +116,21 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     switch self {
     case .japaneseStart, .englishStart, .arrow: return "#2589C7"
     case .japaneseGoal, .englishGoal: return "#E55050"
-    case .japaneseCrux, .englishCrux: return "#7654A6"
-    case .japaneseFight, .englishFight: return "#F2D13D"
+    case .japaneseCrux, .englishCrux: return "#F29B38"
+    case .japaneseFight, .englishFight, .japaneseOneShot: return "#F2D13D"
+    case .japaneseOnSight: return "#168C81"
+    case .japaneseNice: return "#E66C79"
     }
   }
 
   var usesDarkText: Bool {
-    self == .japaneseFight || self == .englishFight
+    self == .japaneseFight || self == .englishFight || self == .japaneseOneShot
+      || self == .japaneseCrux || self == .englishCrux
   }
+}
+
+enum WallStampDesign: Hashable {
+  case none, burst, pill, tag, speech, comicBubble, ovalBubble, flameFrame
 }
 
 struct WallStamp: Codable, Equatable, Identifiable {
@@ -111,6 +138,9 @@ struct WallStamp: Codable, Equatable, Identifiable {
   var position: WallPoint
   var kind: WallStampKind
   var size = 56.0
+  var rotation: Double? = nil
+
+  var effectiveRotation: Double { rotation ?? 0 }
 }
 
 struct WallText: Codable, Equatable, Identifiable {
@@ -118,6 +148,16 @@ struct WallText: Codable, Equatable, Identifiable {
   var position: WallPoint
   var text: String
   var style = MarkStyle()
+  var rotation: Double? = nil
+
+  var effectiveRotation: Double { rotation ?? 0 }
+}
+
+struct WallDoodle: Codable, Equatable, Identifiable {
+  var id = UUID()
+  var points: [WallPoint]
+  var color: String
+  var width: Double
 }
 
 struct WallContent: Codable, Equatable {
@@ -140,6 +180,7 @@ struct WallContent: Codable, Equatable {
   var holds: [Hold] = []
   var texts: [WallText] = []
   var stamps: [WallStamp]? = nil
+  var doodles: [WallDoodle]? = nil
   var route: [UUID] = []
   var routeNumberSize: Double? = nil
   var routeNumberColor: String? = nil

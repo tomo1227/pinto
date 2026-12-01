@@ -18,6 +18,8 @@ struct WallCanvas: UIViewRepresentable {
 
 @MainActor
 final class CanvasView: UIView, UIGestureRecognizerDelegate {
+  private static let doodlePointSpacing: CGFloat = 1.5
+
   enum ResizeHandle: CaseIterable {
     case nw, n, ne, e, se, s, sw, w
 
@@ -74,10 +76,15 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var dragOrigin = CGPoint.zero
   private var positionOrigin = WallPoint(x: 0, y: 0)
   private var resizeHandle: ResizeHandle?
+  private var rotationChangesSelection = false
+  private var rotationStartDegrees = 0.0
+  private var transformCancelled = false
+  private var rotationSnapTarget: Double?
   private var movingViewport = false
   private var resizeBase = CGSize.zero
   private var panTouchStart: CGPoint?
   private var pinchResizes = false
+  private var lastDoodleSample: CGPoint?
   private var viewportPan: UIPanGestureRecognizer?
   private var trashDrag: UILongPressGestureRecognizer?
   private let wallPhoto = UIImageView()
@@ -88,8 +95,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var annotationImageFrame = CGRect.null
   private var displayedContent: WallContent?
   private var displayedAnnotationContent: WallContent?
+  private var doodleBounds: [UUID: CGRect] = [:]
   private var displayedAnnotationStampID: UUID?
+  private var displayedAnnotationHoldID: UUID?
+  private var displayedAnnotationTextID: UUID?
   private var annotationExcludedStampID: UUID?
+  private var annotationExcludedHoldID: UUID?
+  private var annotationExcludedTextID: UUID?
   private var displayedSelection: EditorSelection?
   private var displayedTool: EditorTool?
   private var indexedRoute: [UUID] = []
@@ -115,8 +127,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     annotations.paint = { [weak self] context in self?.drawAnnotations(in: context) }
     selectionOverlay.paint = { [weak self] context in self?.drawSelection(in: context) }
     accessibilityLabel = "課題の編集キャンバス"
-    accessibilityHint =
-      "タップして配置。ドラッグして移動。選択枠の四角い点をドラッグしてサイズ変更。選択物を長押ししてゴミ箱へドラッグすると削除。選択中は2本指でもサイズ変更。キャンバスを2本指で移動・拡大。"
+    accessibilityHint = [
+      "タップして配置。ドラッグして移動。",
+      "ラクガキモードではドラッグして線を描画。",
+      "選択枠の四角い点をドラッグしてサイズ変更。",
+      "選択中は2本指のピンチでサイズ変更、指を回して角度変更。",
+      "選択物を長押ししてゴミ箱へドラッグすると削除。",
+      "キャンバスを2本指で移動・拡大。",
+    ].joined()
     var resetConfiguration: UIButton.Configuration
     if #available(iOS 26, *) {
       resetConfiguration = .glass()
@@ -159,7 +177,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     twoFingerPan.maximumNumberOfTouches = 2
     viewportPan = twoFingerPan
     let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinched(_:)))
-    let gestures: [UIGestureRecognizer] = [tap, pan, twoFingerPan, pinch, longPress]
+    let rotation = UIRotationGestureRecognizer(target: self, action: #selector(rotated(_:)))
+    let gestures: [UIGestureRecognizer] = [tap, pan, twoFingerPan, pinch, rotation, longPress]
     for gesture in gestures {
       gesture.delegate = self
       addGestureRecognizer(gesture)
@@ -211,21 +230,46 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     } else {
       selectedStampID = nil
     }
+    let selectedHoldID: UUID?
+    if case .hold(let id) = model.selection {
+      selectedHoldID = id
+    } else {
+      selectedHoldID = nil
+    }
+    let selectedTextID: UUID?
+    if case .text(let id) = model.selection {
+      selectedTextID = id
+    } else {
+      selectedTextID = nil
+    }
     let annotationContentChanged =
       displayedAnnotationContent != model.content
       || displayedAnnotationStampID != selectedStampID
+      || displayedAnnotationHoldID != selectedHoldID
+      || displayedAnnotationTextID != selectedTextID
+    if displayedAnnotationContent != model.content {
+      let doodleIDs = Set((model.content.doodles ?? []).map(\.id))
+      doodleBounds = doodleBounds.filter { doodleIDs.contains($0.key) }
+    }
     let scale = max(1, traitCollection.displayScale)
     let displayImage = model.displayImage(
       forPixelSize: CGSize(width: frame.width * scale, height: frame.height * scale))
     if wallPhoto.image !== displayImage { wallPhoto.image = displayImage }
     if viewportChanged { wallPhoto.frame = frame }
     annotationExcludedStampID = selectedStampID
+    annotationExcludedHoldID = selectedHoldID
+    annotationExcludedTextID = selectedTextID
     updateAnnotationLayer(frame: frame, contentChanged: annotationContentChanged)
     if annotationContentChanged {
       displayedAnnotationContent = model.content
       displayedAnnotationStampID = selectedStampID
+      displayedAnnotationHoldID = selectedHoldID
+      displayedAnnotationTextID = selectedTextID
     }
     if contentChanged { displayedContent = content }
+    if displayedSelection != model.selection || displayedTool != model.tool {
+      updateAccessibilityActions()
+    }
     if viewportChanged || contentChanged || displayedSelection != model.selection
       || displayedTool != model.tool
     {
@@ -233,6 +277,80 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       displayedTool = model.tool
       selectionOverlay.setNeedsDisplay()
     }
+  }
+
+  private func updateAccessibilityActions() {
+    guard model.selection != nil,
+      model.tool == .hold || model.tool == .stamp || model.tool == .text
+    else {
+      accessibilityCustomActions = nil
+      return
+    }
+    accessibilityCustomActions = [
+      UIAccessibilityCustomAction(
+        name: "90度時計回りに回転", target: self, selector: #selector(rotateSelectedClockwise)),
+      UIAccessibilityCustomAction(
+        name: "90度反時計回りに回転", target: self, selector: #selector(rotateSelectedCounterclockwise)),
+    ]
+  }
+
+  @objc private func rotateSelectedClockwise() -> Bool {
+    rotateSelected(by: 90)
+  }
+
+  @objc private func rotateSelectedCounterclockwise() -> Bool {
+    rotateSelected(by: -90)
+  }
+
+  private func rotateSelected(by degrees: Double) -> Bool {
+    guard model.selection != nil,
+      model.tool == .hold || model.tool == .stamp || model.tool == .text
+    else { return false }
+    let original = model.content
+    model.beginGesture()
+    model.rotateSelection(by: degrees, from: original)
+    model.endGesture()
+    updateLayers()
+    return true
+  }
+
+  private func beginSelectionTransform() {
+    guard gestureOriginal == nil else { return }
+    gestureOriginal = model.content
+    transformCancelled = false
+    model.beginGesture()
+  }
+
+  private func finishSelectionTransform(cancelled: Bool = false) {
+    if cancelled { transformCancelled = true }
+    guard !pinchResizes, !rotationChangesSelection else { return }
+    if gestureOriginal != nil {
+      if transformCancelled {
+        model.cancelGesture()
+      } else {
+        model.endGesture()
+      }
+    }
+    gestureOriginal = nil
+    transformCancelled = false
+    setRotationSnapTarget(nil)
+  }
+
+  private func applyRotationDelta(_ delta: Double, from original: WallContent) {
+    guard !transformCancelled else { return }
+    let requested = rotationStartDegrees + delta
+    let nearestHorizontal = (requested / 180).rounded() * 180
+    let snapTarget = abs(requested - nearestHorizontal) <= 5 ? nearestHorizontal : nil
+    setRotationSnapTarget(snapTarget)
+    let target = snapTarget ?? requested
+    model.rotateSelection(by: target - rotationStartDegrees, from: original)
+  }
+
+  private func setRotationSnapTarget(_ target: Double?) {
+    guard rotationSnapTarget != target else { return }
+    rotationSnapTarget = target
+    selectionOverlay.setNeedsDisplay()
+    if target != nil { UISelectionFeedbackGenerator().selectionChanged() }
   }
 
   private func updateAnnotationLayer(frame: CGRect, contentChanged: Bool) {
@@ -259,7 +377,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private func drawAnnotations(in context: CGContext) {
     let imageFrame = annotationImageFrame
     guard imageFrame.width > 0 else { return }
-    // Keep gesture previews out of this layer; the selection overlay draws the active stamp.
+    // Keep the active annotation out of this layer so its gesture preview can be drawn above it.
     let content = model.content
     if indexedRoute != content.route {
       indexedRoute = content.route
@@ -271,38 +389,98 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       y: imageFrame.minY - annotationViewport.minY)
     SceneRenderer.drawAnnotations(
       content: content, size: imageFrame.size, context: context, routeNumbers: routeNumbers,
-      excludingStampID: annotationExcludedStampID)
+      excludingStampID: annotationExcludedStampID, excludingHoldID: annotationExcludedHoldID,
+      excludingTextID: annotationExcludedTextID)
     context.restoreGState()
   }
 
   private func drawSelection(in context: CGContext) {
     guard imageRect.width > 0 else { return }
-    if case .stamp(let id) = model.selection,
-      let stamp = model.canvasContent.stamps?.first(where: { $0.id == id })
-    {
-      context.saveGState()
-      context.translateBy(x: imageRect.minX, y: imageRect.minY)
-      SceneRenderer.drawStamp(stamp, size: imageRect.size)
-      context.restoreGState()
+    let content = model.canvasContent
+    if rotationSnapTarget != nil, let frame = selectionRect() {
+      let guide = UIBezierPath()
+      guide.move(to: CGPoint(x: imageRect.minX, y: frame.midY))
+      guide.addLine(to: CGPoint(x: imageRect.maxX, y: frame.midY))
+      guide.lineWidth = 1
+      UIColor.systemBlue.withAlphaComponent(0.7).setStroke()
+      guide.stroke()
     }
-    if let frame = selectionRect() {
-      UIColor.systemBlue.setStroke()
+    context.saveGState()
+    context.clip(to: imageRect)
+    context.translateBy(x: imageRect.minX, y: imageRect.minY)
+    switch model.selection {
+    case .hold(let id):
+      if let hold = content.holds.first(where: { $0.id == id }) {
+        SceneRenderer.drawHold(
+          hold, content: content, size: imageRect.size,
+          routeNumber: content.effectiveShowRouteNumbers
+            ? content.route.firstIndex(of: id).map { $0 + 1 } : nil)
+      }
+    case .text(let id):
+      if let text = content.texts.first(where: { $0.id == id }) {
+        SceneRenderer.drawText(text, size: imageRect.size, context: context)
+      }
+    case .stamp(let id):
+      if let stamp = content.stamps?.first(where: { $0.id == id }) {
+        SceneRenderer.drawStamp(stamp, size: imageRect.size, context: context)
+      }
+    case nil: break
+    }
+    if let doodle = model.activeDoodle {
+      SceneRenderer.drawDoodle(doodle, size: imageRect.size, context: context)
+    }
+    context.restoreGState()
+    if let frame = selectionUnrotatedRect() {
       let selectionFrame = frame.insetBy(dx: -5, dy: -5)
+      let transform = SceneRenderer.rotationTransform(around: frame, degrees: selectedRotation)
       let path = UIBezierPath(rect: selectionFrame)
+      path.apply(transform)
+      UIColor.systemBlue.setStroke()
       path.lineWidth = 1
       path.stroke()
       for handle in resizeHandles {
-        let point = handle.position(in: selectionFrame)
+        let point = handle.position(in: selectionFrame).applying(transform)
         let handlePath = UIBezierPath(
-          rect: CGRect(
-            x: point.x - 4, y: point.y - 4,
-            width: 8, height: 8))
+          rect: CGRect(x: point.x - 4, y: point.y - 4, width: 8, height: 8))
         UIColor.white.setFill()
         handlePath.fill()
         handlePath.lineWidth = 1
         handlePath.stroke()
       }
     }
+  }
+
+  private var selectedRotation: Double {
+    switch model.selection {
+    case .hold(let id):
+      model.canvasContent.holds.first { $0.id == id }?.effectiveRotation ?? 0
+    case .text(let id):
+      model.canvasContent.texts.first { $0.id == id }?.effectiveRotation ?? 0
+    case .stamp(let id):
+      model.canvasContent.stamps?.first { $0.id == id }?.effectiveRotation ?? 0
+    case nil: 0
+    }
+  }
+
+  private func selectionUnrotatedRect() -> CGRect? {
+    let content = model.canvasContent
+    let rect: CGRect?
+    switch model.selection {
+    case .hold(let id):
+      rect = content.holds.first(where: { $0.id == id }).map {
+        SceneRenderer.holdRect($0, content: content, size: imageRect.size)
+      }
+    case .text(let id):
+      rect = content.texts.first(where: { $0.id == id }).map {
+        SceneRenderer.textDrawingRect($0, size: imageRect.size)
+      }
+    case .stamp(let id):
+      rect = content.stamps?.first(where: { $0.id == id }).map {
+        SceneRenderer.stampDrawingRect($0, size: imageRect.size)
+      }
+    case nil: rect = nil
+    }
+    return rect?.offsetBy(dx: imageRect.minX, dy: imageRect.minY)
   }
 
   private var resizeHandles: [ResizeHandle] {
@@ -314,9 +492,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   }
 
   func resizeHandle(at point: CGPoint) -> ResizeHandle? {
-    guard let frame = selectionRect()?.insetBy(dx: -5, dy: -5) else { return nil }
+    guard let frame = selectionUnrotatedRect()?.insetBy(dx: -5, dy: -5) else { return nil }
+    let localPoint = point.applying(
+      SceneRenderer.rotationTransform(around: frame, degrees: -selectedRotation))
     let outerSlop: CGFloat = if case .hold = model.selection { 4 } else { 0 }
-    return ResizeHandle.hit(at: point, in: frame, handles: resizeHandles, outerSlop: outerSlop)
+    return ResizeHandle.hit(
+      at: localPoint, in: frame, handles: resizeHandles, outerSlop: outerSlop)
   }
 
   private func local(_ point: CGPoint) -> CGPoint {
@@ -328,24 +509,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   }
 
   private func selectionRect() -> CGRect? {
-    let content = model.canvasContent
-    let rect: CGRect?
-    switch model.selection {
-    case .hold(let id):
-      rect = content.holds.first(where: { $0.id == id }).map {
-        SceneRenderer.holdRect($0, content: content, size: imageRect.size)
-      }
-    case .text(let id):
-      rect = content.texts.first(where: { $0.id == id }).map {
-        SceneRenderer.textRect($0, size: imageRect.size)
-      }
-    case .stamp(let id):
-      rect = content.stamps?.first(where: { $0.id == id }).map {
-        SceneRenderer.stampRect($0, size: imageRect.size)
-      }
-    case nil: rect = nil
+    selectionUnrotatedRect().map {
+      SceneRenderer.rotatedRect($0, degrees: selectedRotation)
     }
-    return rect?.offsetBy(dx: imageRect.minX, dy: imageRect.minY)
   }
 
   private func hit(_ point: CGPoint, includingHolds: Bool = true) -> EditorSelection? {
@@ -353,12 +519,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     let size = imageRect.size
     let content = model.canvasContent
     for stamp in (content.stamps ?? []).reversed() {
-      if SceneRenderer.stampRect(stamp, size: size).insetBy(dx: -8, dy: -8).contains(p) {
+      let rect = SceneRenderer.stampDrawingRect(stamp, size: size).insetBy(dx: -8, dy: -8)
+      if SceneRenderer.contains(p, in: rect, rotation: stamp.effectiveRotation) {
         return .stamp(stamp.id)
       }
     }
     for text in content.texts.reversed() {
-      if SceneRenderer.textRect(text, size: size).insetBy(dx: -8, dy: -8).contains(p) {
+      let rect = SceneRenderer.textDrawingRect(text, size: size).insetBy(dx: -8, dy: -8)
+      if SceneRenderer.contains(p, in: rect, rotation: text.effectiveRotation) {
         return .text(text.id)
       }
     }
@@ -381,8 +549,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     switch model.tool {
     case .pan: model.selection = nil
     case .eraser:
-      model.selection = target
-      model.removeSelection()
+      if let doodle = doodle(at: point) {
+        model.removeDoodle(doodle.id)
+      } else {
+        model.selection = target
+        model.removeSelection()
+      }
     case .route:
       if case .hold(let id) = target { model.appendToRoute(id) }
     case .stamp:
@@ -398,6 +570,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         enqueueHold(at: normalized(point))
       }
     case .text:
+      guard !model.isDoodling else { return }
       if case .text(let id) = target,
         let text = model.content.texts.first(where: { $0.id == id })
       {
@@ -409,6 +582,51 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       }
     }
     updateLayers()
+  }
+
+  private func doodle(at point: CGPoint) -> WallDoodle? {
+    let target = local(point)
+    let unit = SceneRenderer.markUnit(for: imageRect.size)
+    for doodle in (model.content.doodles ?? []).reversed() {
+      guard let first = doodle.points.first else { continue }
+      guard let bounds = doodleBounds[doodle.id] ?? normalizedBounds(of: doodle) else {
+        continue
+      }
+      doodleBounds[doodle.id] = bounds
+      let hitWidth = max(16, CGFloat(doodle.width) * unit + 12)
+      let hitBounds = CGRect(
+        x: bounds.minX * imageRect.width, y: bounds.minY * imageRect.height,
+        width: bounds.width * imageRect.width, height: bounds.height * imageRect.height
+      ).insetBy(dx: -hitWidth / 2, dy: -hitWidth / 2)
+      guard hitBounds.contains(target) else { continue }
+      let path = UIBezierPath()
+      path.move(to: SceneRenderer.point(first, in: imageRect.size))
+      for position in doodle.points.dropFirst() {
+        path.addLine(to: SceneRenderer.point(position, in: imageRect.size))
+      }
+      if doodle.points.count == 1 {
+        path.addLine(to: SceneRenderer.point(first, in: imageRect.size))
+      }
+      let hitPath = path.cgPath.copy(
+        strokingWithWidth: hitWidth, lineCap: .round, lineJoin: .round, miterLimit: 0)
+      if UIBezierPath(cgPath: hitPath).contains(target) { return doodle }
+    }
+    return nil
+  }
+
+  private func normalizedBounds(of doodle: WallDoodle) -> CGRect? {
+    guard let first = doodle.points.first else { return nil }
+    var minX = first.x
+    var maxX = first.x
+    var minY = first.y
+    var maxY = first.y
+    for point in doodle.points.dropFirst() {
+      minX = min(minX, point.x)
+      maxX = max(maxX, point.x)
+      minY = min(minY, point.y)
+      maxY = max(maxY, point.y)
+    }
+    return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
   }
 
   func cancelHoldPlacements() {
@@ -537,14 +755,24 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       panTouchStart = nil
       guard beginPan(at: start) else { return }
     case .changed:
-      updatePan(translation: translation)
+      updatePan(translation: translation, location: gesture.location(in: self))
     case .ended:
+      if model.activeDoodle != nil {
+        appendDoodlePoint(at: gesture.location(in: self))
+        model.finishDoodle()
+        lastDoodleSample = nil
+      }
       if gestureOriginal != nil { model.endGesture() }
       gestureOriginal = nil
       resizeHandle = nil
     case .cancelled, .failed:
       if gestureOriginal != nil { model.cancelGesture() }
       gestureOriginal = nil
+      if model.activeDoodle != nil {
+        model.cancelDoodle()
+        lastDoodleSample = nil
+        selectionOverlay.setNeedsDisplay()
+      }
       resizeHandle = nil
     default: break
     }
@@ -555,6 +783,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     movingViewport = model.tool == .pan
     dragOrigin = viewport.offset
     guard !movingViewport else { return false }
+    if model.tool == .text, model.isDoodling {
+      guard imageRect.contains(start) else { return false }
+      model.selection = nil
+      model.beginDoodle(at: normalized(start))
+      lastDoodleSample = start
+      return true
+    }
     resizeHandle = resizeHandle(at: start)
     if resizeHandle == nil { model.selection = hit(start) }
     guard model.selection != nil,
@@ -562,15 +797,21 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     else { return false }
     gestureOriginal = model.content
     model.beginGesture()
-    if let frame = selectionRect() { resizeBase = frame.size }
+    if let frame = selectionUnrotatedRect() { resizeBase = frame.size }
     guard let position = selectionPosition() else { return false }
     positionOrigin = position
     return true
   }
 
-  private func updatePan(translation: CGPoint) {
+  private func updatePan(translation: CGPoint, location: CGPoint) {
     if movingViewport {
       viewport.pan(by: translation, from: dragOrigin)
+      return
+    }
+    if model.activeDoodle != nil {
+      if appendDoodlePoint(at: location) {
+        selectionOverlay.setNeedsDisplay()
+      }
       return
     }
     guard let original = gestureOriginal else { return }
@@ -585,9 +826,27 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
   }
 
+  @discardableResult
+  private func appendDoodlePoint(at location: CGPoint) -> Bool {
+    if let previous = lastDoodleSample,
+      hypot(location.x - previous.x, location.y - previous.y) < Self.doodlePointSpacing
+    {
+      return false
+    }
+    lastDoodleSample = location
+    let point = normalized(location)
+    guard model.activeDoodle?.points.last != point else { return false }
+    model.appendDoodlePoint(point)
+    return true
+  }
+
   private func selectionResizeScale(for handle: ResizeHandle, translation: CGPoint) -> CGSize {
+    let radians = CGFloat(-selectedRotation) * .pi / 180
+    let localTranslation = CGPoint(
+      x: cos(radians) * translation.x - sin(radians) * translation.y,
+      y: sin(radians) * translation.x + cos(radians) * translation.y)
     let scale = handle.scale(
-      translation: translation, size: resizeBase, isText: model.editingText)
+      translation: localTranslation, size: resizeBase, isText: model.editingText)
     guard let hold = model.selectedHold, model.content.locksHoldAspectRatio(hold) else {
       return scale
     }
@@ -600,12 +859,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     case .began:
       pinchResizes = shouldResize(with: gesture)
       if pinchResizes {
-        gestureOriginal = model.content
-        model.beginGesture()
+        beginSelectionTransform()
       }
     case .changed:
       if pinchResizes, let original = gestureOriginal {
-        model.resizeSelection(x: gesture.scale, y: gesture.scale, from: original)
+        if !transformCancelled {
+          model.resizeSelection(x: gesture.scale, y: gesture.scale, from: original)
+        }
       } else {
         viewport.magnify(
           by: gesture.scale, at: gesture.location(in: self), in: bounds, imageSize: model.image.size
@@ -613,30 +873,66 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         gesture.scale = 1
       }
     case .ended:
-      if pinchResizes { model.endGesture() }
-      gestureOriginal = nil
       pinchResizes = false
+      finishSelectionTransform()
     case .cancelled, .failed:
-      if pinchResizes { model.cancelGesture() }
-      gestureOriginal = nil
       pinchResizes = false
+      finishSelectionTransform(cancelled: true)
     default: break
     }
-    updateLayers()
+    if gesture.state == .changed, pinchResizes {
+      selectionOverlay.setNeedsDisplay()
+    } else {
+      updateLayers()
+    }
+  }
+
+  @objc private func rotated(_ gesture: UIRotationGestureRecognizer) {
+    switch gesture.state {
+    case .began:
+      rotationChangesSelection = shouldRotate(with: gesture)
+      if rotationChangesSelection {
+        beginSelectionTransform()
+        rotationStartDegrees = model.selectedRotation ?? 0
+        gesture.rotation = 0
+      }
+    case .changed:
+      if rotationChangesSelection, let original = gestureOriginal {
+        applyRotationDelta(Double(gesture.rotation * 180 / .pi), from: original)
+      }
+    case .ended:
+      rotationChangesSelection = false
+      finishSelectionTransform()
+    case .cancelled, .failed:
+      rotationChangesSelection = false
+      finishSelectionTransform(cancelled: true)
+    default: break
+    }
+    if gesture.state == .changed, rotationChangesSelection {
+      selectionOverlay.setNeedsDisplay()
+    } else {
+      updateLayers()
+    }
   }
 
   func gestureRecognizer(
     _ gestureRecognizer: UIGestureRecognizer,
     shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
   ) -> Bool {
-    let viewportPair =
-      (gestureRecognizer === viewportPan && otherGestureRecognizer is UIPinchGestureRecognizer)
-      || (otherGestureRecognizer === viewportPan && gestureRecognizer is UIPinchGestureRecognizer)
-    guard viewportPair else { return false }
     let pinch =
       (gestureRecognizer as? UIPinchGestureRecognizer)
       ?? (otherGestureRecognizer as? UIPinchGestureRecognizer)
-    return pinch.map { !shouldResize(with: $0) } ?? false
+    let rotation =
+      (gestureRecognizer as? UIRotationGestureRecognizer)
+      ?? (otherGestureRecognizer as? UIRotationGestureRecognizer)
+    if let pinch, let rotation {
+      return shouldResize(with: pinch) && shouldRotate(with: rotation)
+    }
+    guard let pinch else { return false }
+    let viewportPair =
+      (gestureRecognizer === viewportPan && otherGestureRecognizer === pinch)
+      || (otherGestureRecognizer === viewportPan && gestureRecognizer === pinch)
+    return viewportPair && !shouldResize(with: pinch)
   }
 
   func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch)
@@ -658,6 +954,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     if gestureRecognizer === viewportPan {
       return !shouldResize(at: gestureRecognizer.location(in: self))
     }
+    if let rotation = gestureRecognizer as? UIRotationGestureRecognizer {
+      return shouldRotate(with: rotation)
+    }
     return true
   }
 
@@ -678,6 +977,19 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       return true
     }
     return frame.contains(pinch.location(in: self))
+  }
+
+  private func shouldRotate(with rotation: UIRotationGestureRecognizer) -> Bool {
+    guard model.tool == .hold || model.tool == .stamp || model.tool == .text,
+      model.selection != nil,
+      let frame = selectionRect()?.insetBy(dx: -20, dy: -20)
+    else { return false }
+    if (0..<rotation.numberOfTouches).contains(where: {
+      frame.contains(rotation.location(ofTouch: $0, in: self))
+    }) {
+      return true
+    }
+    return frame.contains(rotation.location(in: self))
   }
 
   @objc private func viewportPanned(_ gesture: UIPanGestureRecognizer) {

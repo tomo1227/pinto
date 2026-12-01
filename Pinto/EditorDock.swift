@@ -61,9 +61,10 @@ struct EditorDock: View {
   private var tools: some View {
     HStack(spacing: 0) {
       ForEach(EditorTool.allCases, id: \.self) { tool in
+        let isTextDoodling = tool == .text && model.isDoodling
         let label = VStack(spacing: 4) {
-          Image(systemName: tool.icon).font(.title3)
-          Text(tool.title).font(.caption2)
+          Image(systemName: isTextDoodling ? "scribble.variable" : tool.icon).font(.title3)
+          Text(isTextDoodling ? "ラクガキ" : tool.title).font(.caption2)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 10)
         .foregroundStyle(model.tool == tool ? Color.accentColor : .secondary)
@@ -79,7 +80,40 @@ struct EditorDock: View {
         .contentShape(Rectangle())
         .accessibilityAddTraits(model.tool == tool ? .isSelected : [])
 
-        if tool == .eraser {
+        if tool == .text {
+          label
+            .gesture(
+              LongPressGesture(minimumDuration: 0.6)
+                .exclusively(before: TapGesture())
+                .onEnded { action in
+                  switch action {
+                  case .first:
+                    if isTextDoodling {
+                      selectTextMode()
+                    } else {
+                      selectDoodleMode()
+                    }
+                  case .second: selectTool(tool)
+                  }
+                }
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(isTextDoodling ? "ラクガキ" : tool.title)
+            .accessibilityHint(
+              isTextDoodling ? "長押しで文字モードに戻る" : "長押しでラクガキモード"
+            )
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { selectTool(tool) }
+            .accessibilityAction(
+              named: Text(isTextDoodling ? "文字モード" : "ラクガキモード")
+            ) {
+              if isTextDoodling {
+                selectTextMode()
+              } else {
+                selectDoodleMode()
+              }
+            }
+        } else if tool == .eraser {
           label
             .gesture(
               LongPressGesture(minimumDuration: 0.6)
@@ -112,9 +146,24 @@ struct EditorDock: View {
 
   private func selectTool(_ tool: EditorTool) {
     let isCurrentTool = model.tool == tool
+    model.isDoodling = false
     model.tool = tool
     if activeToolHasEditingControls {
       setEditorDockExpanded(!isCurrentTool || !editorDockExpanded)
     }
+  }
+
+  private func selectDoodleMode() {
+    model.tool = .text
+    model.isDoodling = true
+    model.selection = nil
+    setEditorDockExpanded(true)
+  }
+
+  private func selectTextMode() {
+    model.tool = .text
+    model.isDoodling = false
+    model.selection = nil
+    setEditorDockExpanded(true)
   }
 }

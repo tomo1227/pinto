@@ -38,10 +38,40 @@ enum SceneRenderer {
     -> UIBezierPath
   {
     let rect = holdRect(hold, content: content, size: size).insetBy(dx: -padding, dy: -padding)
+    let path: UIBezierPath
     switch hold.effectiveShape {
-    case .oval: return UIBezierPath(ovalIn: rect)
-    case .rectangle: return UIBezierPath(rect: rect)
+    case .oval: path = UIBezierPath(ovalIn: rect)
+    case .rectangle: path = UIBezierPath(rect: rect)
     }
+    if hold.effectiveRotation != 0 {
+      path.apply(rotationTransform(around: rect, degrees: hold.effectiveRotation))
+    }
+    return path
+  }
+
+  static func rotatedRect(_ rect: CGRect, degrees: Double) -> CGRect {
+    guard degrees != 0 else { return rect }
+    let radians = CGFloat(degrees) * .pi / 180
+    let width = abs(cos(radians)) * rect.width + abs(sin(radians)) * rect.height
+    let height = abs(sin(radians)) * rect.width + abs(cos(radians)) * rect.height
+    return CGRect(x: rect.midX - width / 2, y: rect.midY - height / 2, width: width, height: height)
+  }
+
+  static func contains(_ point: CGPoint, in rect: CGRect, rotation degrees: Double) -> Bool {
+    guard degrees != 0 else { return rect.contains(point) }
+    let radians = CGFloat(degrees) * .pi / 180
+    let dx = point.x - rect.midX
+    let dy = point.y - rect.midY
+    let localPoint = CGPoint(
+      x: rect.midX + cos(radians) * dx + sin(radians) * dy,
+      y: rect.midY - sin(radians) * dx + cos(radians) * dy)
+    return rect.contains(localPoint)
+  }
+
+  static func rotationTransform(around rect: CGRect, degrees: Double) -> CGAffineTransform {
+    CGAffineTransform(translationX: rect.midX, y: rect.midY)
+      .rotated(by: CGFloat(degrees) * .pi / 180)
+      .translatedBy(x: -rect.midX, y: -rect.midY)
   }
 
   static func font(_ style: MarkStyle, unit: CGFloat) -> UIFont {
@@ -98,7 +128,7 @@ enum SceneRenderer {
     return fallback
   }
 
-  static func textRect(_ text: WallText, size: CGSize) -> CGRect {
+  static func textDrawingRect(_ text: WallText, size: CGSize) -> CGRect {
     let textFont = font(text.style, unit: markUnit(for: size))
     let dimensions = (text.text as NSString).size(withAttributes: [.font: textFont])
     let center = point(text.position, in: size)
@@ -109,17 +139,24 @@ enum SceneRenderer {
       width: dimensions.width, height: dimensions.height)
   }
 
-  static func stampRect(_ stamp: WallStamp, size: CGSize) -> CGRect {
+  static func textRect(_ text: WallText, size: CGSize) -> CGRect {
+    rotatedRect(textDrawingRect(text, size: size), degrees: text.effectiveRotation)
+  }
+
+  static func stampDrawingRect(_ stamp: WallStamp, size: CGSize) -> CGRect {
     let height = CGFloat(stamp.size) * markUnit(for: size)
-    let isArrow = stamp.kind == .arrow
+    let isArrow = stamp.kind.design == .none
     let font = UIFont.systemFont(
-      ofSize: height * (isArrow ? 0.72 : 0.36), weight: isArrow ? .bold : .black)
+      ofSize: height * (isArrow ? 0.72 : stamp.kind.design == .flameFrame ? 0.32 : 0.36),
+      weight: isArrow ? .bold : .black)
     let attributes: [NSAttributedString.Key: Any] = [.font: font]
     let dimensions = (stamp.kind.title as NSString).size(withAttributes: attributes)
     let width =
       isArrow
       ? max(height * 0.9, dimensions.width + height * 0.12)
-      : max(height * 1.35, dimensions.width + height * 0.48)
+      : stamp.kind.design == .flameFrame
+        ? max(height * 1.8, dimensions.width + height * 0.85)
+        : max(height * 1.35, dimensions.width + height * 0.56)
     let center = point(stamp.position, in: size)
     return CGRect(
       x: max(0, min(size.width - width, center.x - width / 2)),
@@ -128,31 +165,131 @@ enum SceneRenderer {
       height: height)
   }
 
-  private static func stampPath(in rect: CGRect) -> UIBezierPath {
-    let path = UIBezierPath()
-    let pointCount = 32
-    for index in 0..<pointCount {
-      let angle = CGFloat(index) * .pi * 2 / CGFloat(pointCount) - .pi / 2
-      let radius = index.isMultiple(of: 2) ? 1.0 : 0.94
-      let point = CGPoint(
-        x: rect.midX + cos(angle) * rect.width * 0.5 * radius,
-        y: rect.midY + sin(angle) * rect.height * 0.5 * radius)
-      if index == 0 {
-        path.move(to: point)
-      } else {
-        path.addLine(to: point)
-      }
-    }
-    path.close()
-    return path
+  static func stampRect(_ stamp: WallStamp, size: CGSize) -> CGRect {
+    rotatedRect(stampDrawingRect(stamp, size: size), degrees: stamp.effectiveRotation)
   }
 
-  static func drawStamp(_ stamp: WallStamp, size: CGSize) {
-    let rect = stampRect(stamp, size: size)
+  private static func stampPath(in rect: CGRect, design: WallStampDesign) -> UIBezierPath {
     let height = rect.height
-    let isArrow = stamp.kind == .arrow
+    switch design {
+    case .none:
+      return UIBezierPath()
+    case .pill:
+      return UIBezierPath(
+        roundedRect: rect.insetBy(dx: height * 0.04, dy: height * 0.08),
+        cornerRadius: height * 0.42)
+    case .tag:
+      let cut = min(rect.height * 0.32, rect.width * 0.14)
+      let path = UIBezierPath()
+      path.move(to: CGPoint(x: rect.minX + cut, y: rect.minY + height * 0.04))
+      path.addLine(to: CGPoint(x: rect.maxX - cut, y: rect.minY + height * 0.04))
+      path.addLine(to: CGPoint(x: rect.maxX - height * 0.04, y: rect.midY))
+      path.addLine(to: CGPoint(x: rect.maxX - cut, y: rect.maxY - height * 0.04))
+      path.addLine(to: CGPoint(x: rect.minX + cut, y: rect.maxY - height * 0.04))
+      path.addLine(to: CGPoint(x: rect.minX + height * 0.04, y: rect.midY))
+      path.close()
+      return path
+    case .speech:
+      let body = CGRect(
+        x: rect.minX + height * 0.04, y: rect.minY + height * 0.04,
+        width: rect.width - height * 0.08, height: height * 0.92)
+      return UIBezierPath(roundedRect: body, cornerRadius: height * 0.23)
+    case .comicBubble:
+      let body = CGRect(
+        x: rect.minX + height * 0.04, y: rect.minY + height * 0.04,
+        width: rect.width - height * 0.08, height: height * 0.92)
+      let cut = height * 0.12
+      let path = UIBezierPath()
+      path.move(to: CGPoint(x: body.minX + cut, y: body.minY))
+      path.addLine(to: CGPoint(x: body.maxX - cut, y: body.minY))
+      path.addLine(to: CGPoint(x: body.maxX, y: body.minY + cut))
+      path.addLine(to: CGPoint(x: body.maxX, y: body.maxY - cut))
+      path.addLine(to: CGPoint(x: body.maxX - cut, y: body.maxY))
+      path.addLine(to: CGPoint(x: body.minX + cut, y: body.maxY))
+      path.addLine(to: CGPoint(x: body.minX, y: body.maxY - cut))
+      path.addLine(to: CGPoint(x: body.minX, y: body.minY + cut))
+      path.close()
+      return path
+    case .ovalBubble:
+      let body = CGRect(
+        x: rect.minX + height * 0.04, y: rect.minY + height * 0.02,
+        width: rect.width - height * 0.08, height: height * 0.96)
+      return UIBezierPath(ovalIn: body)
+    case .flameFrame:
+      let x: (CGFloat) -> CGFloat = { rect.minX + rect.width * $0 }
+      let y: (CGFloat) -> CGFloat = { rect.minY + rect.height * $0 }
+      let path = UIBezierPath()
+      path.move(to: CGPoint(x: x(0.14), y: y(0.91)))
+      path.addCurve(
+        to: CGPoint(x: x(0.09), y: y(0.68)),
+        controlPoint1: CGPoint(x: x(0.08), y: y(0.88)),
+        controlPoint2: CGPoint(x: x(0.07), y: y(0.76)))
+      path.addCurve(
+        to: CGPoint(x: x(0.22), y: y(0.43)),
+        controlPoint1: CGPoint(x: x(0.07), y: y(0.56)),
+        controlPoint2: CGPoint(x: x(0.18), y: y(0.52)))
+      path.addLine(to: CGPoint(x: x(0.27), y: y(0.16)))
+      path.addCurve(
+        to: CGPoint(x: x(0.41), y: y(0.44)),
+        controlPoint1: CGPoint(x: x(0.31), y: y(0.26)),
+        controlPoint2: CGPoint(x: x(0.38), y: y(0.32)))
+      path.addLine(to: CGPoint(x: x(0.5), y: y(0.04)))
+      path.addCurve(
+        to: CGPoint(x: x(0.64), y: y(0.44)),
+        controlPoint1: CGPoint(x: x(0.57), y: y(0.2)),
+        controlPoint2: CGPoint(x: x(0.62), y: y(0.32)))
+      path.addLine(to: CGPoint(x: x(0.73), y: y(0.19)))
+      path.addCurve(
+        to: CGPoint(x: x(0.82), y: y(0.47)),
+        controlPoint1: CGPoint(x: x(0.77), y: y(0.29)),
+        controlPoint2: CGPoint(x: x(0.81), y: y(0.39)))
+      path.addLine(to: CGPoint(x: x(0.92), y: y(0.38)))
+      path.addCurve(
+        to: CGPoint(x: x(0.85), y: y(0.8)),
+        controlPoint1: CGPoint(x: x(0.96), y: y(0.55)),
+        controlPoint2: CGPoint(x: x(0.92), y: y(0.72)))
+      path.addCurve(
+        to: CGPoint(x: x(0.76), y: y(0.91)),
+        controlPoint1: CGPoint(x: x(0.83), y: y(0.89)),
+        controlPoint2: CGPoint(x: x(0.8), y: y(0.91)))
+      path.close()
+      return path
+    case .burst:
+      let path = UIBezierPath()
+      let pointCount = 32
+      for index in 0..<pointCount {
+        let angle = CGFloat(index) * .pi * 2 / CGFloat(pointCount) - .pi / 2
+        let radius = index.isMultiple(of: 2) ? 1.0 : 0.94
+        let point = CGPoint(
+          x: rect.midX + cos(angle) * rect.width * 0.5 * radius,
+          y: rect.midY + sin(angle) * rect.height * 0.5 * radius)
+        if index == 0 {
+          path.move(to: point)
+        } else {
+          path.addLine(to: point)
+        }
+      }
+      path.close()
+      return path
+    }
+  }
+
+  private static func stampTextCenter(in rect: CGRect, design: WallStampDesign) -> CGPoint {
+    let verticalOffset = design == .flameFrame ? rect.height * 0.14 : 0
+    return CGPoint(x: rect.midX, y: rect.midY + verticalOffset)
+  }
+
+  static func drawStamp(_ stamp: WallStamp, size: CGSize, context: CGContext) {
+    let rect = stampDrawingRect(stamp, size: size)
+    context.saveGState()
+    context.translateBy(x: rect.midX, y: rect.midY)
+    context.rotate(by: CGFloat(stamp.effectiveRotation) * .pi / 180)
+    context.translateBy(x: -rect.midX, y: -rect.midY)
+    let height = rect.height
+    let isArrow = stamp.kind.design == .none
     let font = UIFont.systemFont(
-      ofSize: height * (isArrow ? 0.72 : 0.36), weight: isArrow ? .bold : .black)
+      ofSize: height * (isArrow ? 0.72 : stamp.kind.design == .flameFrame ? 0.32 : 0.36),
+      weight: isArrow ? .bold : .black)
     let title = stamp.kind.title as NSString
     if isArrow {
       let attributes: [NSAttributedString.Key: Any] = [
@@ -160,16 +297,20 @@ enum SceneRenderer {
         .foregroundColor: UIColor(hex: stamp.kind.color),
       ]
       let dimensions = title.size(withAttributes: attributes)
+      let center = stampTextCenter(in: rect, design: stamp.kind.design)
       title.draw(
         at: CGPoint(
-          x: rect.midX - dimensions.width / 2,
-          y: rect.midY - dimensions.height / 2),
+          x: center.x - dimensions.width / 2,
+          y: center.y - dimensions.height / 2),
         withAttributes: attributes)
+      context.restoreGState()
       return
     }
 
-    let path = stampPath(in: rect)
-    let outline = stamp.kind.usesDarkText ? "#7C5B0A" : "#1C2732"
+    let path = stampPath(in: rect, design: stamp.kind.design)
+    let outline =
+      stamp.kind.design == .flameFrame
+      ? "#A64026" : stamp.kind.usesDarkText ? "#7C5B0A" : "#1C2732"
     UIColor(hex: stamp.kind.color).setFill()
     path.fill()
     UIColor(hex: outline).setStroke()
@@ -178,7 +319,6 @@ enum SceneRenderer {
     UIColor(hex: "#FFFEFA").setStroke()
     path.lineWidth = max(1, height * 0.035)
     path.stroke()
-
     let foreground = UIColor(hex: stamp.kind.usesDarkText ? "#1C2732" : "#FFFEFA")
     let attributes: [NSAttributedString.Key: Any] = [
       .font: font,
@@ -187,11 +327,13 @@ enum SceneRenderer {
       .strokeWidth: -7.0,
     ]
     let dimensions = title.size(withAttributes: attributes)
+    let center = stampTextCenter(in: rect, design: stamp.kind.design)
     title.draw(
       at: CGPoint(
-        x: rect.midX - dimensions.width / 2,
-        y: rect.midY - dimensions.height / 2),
+        x: center.x - dimensions.width / 2,
+        y: center.y - dimensions.height / 2),
       withAttributes: attributes)
+    context.restoreGState()
   }
 
   static func stampPreviewImage(for kind: WallStampKind) -> UIImage {
@@ -208,7 +350,7 @@ enum SceneRenderer {
       renderer.cgContext.saveGState()
       renderer.cgContext.translateBy(
         x: padding - stampFrame.minX, y: padding - stampFrame.minY)
-      drawStamp(stamp, size: drawingSize)
+      drawStamp(stamp, size: drawingSize, context: renderer.cgContext)
       renderer.cgContext.restoreGState()
     }
   }
@@ -226,6 +368,69 @@ enum SceneRenderer {
     return attributes
   }
 
+  static func drawHold(
+    _ hold: Hold, content: WallContent, size: CGSize, routeNumber: Int? = nil
+  ) {
+    let path = holdPath(hold, content: content, size: size)
+    stroke(path, style: hold.style, unit: markUnit(for: size))
+    guard let routeNumber else { return }
+    let label = "\(routeNumber)" as NSString
+    let numberFont = UIFont.boldSystemFont(
+      ofSize: CGFloat(content.effectiveRouteNumberSize) * markUnit(for: size))
+    let attributes: [NSAttributedString.Key: Any] = [
+      .font: numberFont,
+      .foregroundColor: UIColor(hex: content.routeNumberColor ?? hold.style.color),
+    ]
+    let dimensions = label.size(withAttributes: attributes)
+    let center = point(hold.position, in: size)
+    label.draw(
+      at: CGPoint(
+        x: center.x - dimensions.width / 2,
+        y: center.y - dimensions.height / 2),
+      withAttributes: attributes)
+  }
+
+  static func drawText(_ text: WallText, size: CGSize, context: CGContext) {
+    let rect = textDrawingRect(text, size: size)
+    context.saveGState()
+    context.translateBy(x: rect.midX, y: rect.midY)
+    context.rotate(by: CGFloat(text.effectiveRotation) * .pi / 180)
+    context.translateBy(x: -rect.midX, y: -rect.midY)
+    var attributes = textAttributes(text.style, unit: markUnit(for: size))
+    let label = text.text as NSString
+    if let strokeWidth = attributes[.strokeWidth] as? Double {
+      attributes[.strokeWidth] = -strokeWidth
+      label.draw(at: rect.origin, withAttributes: attributes)
+      attributes.removeValue(forKey: .strokeWidth)
+      attributes.removeValue(forKey: .strokeColor)
+    }
+    label.draw(at: rect.origin, withAttributes: attributes)
+    context.restoreGState()
+  }
+
+  static func drawDoodle(_ doodle: WallDoodle, size: CGSize, context: CGContext) {
+    guard let first = doodle.points.first else { return }
+    let path = UIBezierPath()
+    path.move(to: point(first, in: size))
+    for position in doodle.points.dropFirst() {
+      path.addLine(to: point(position, in: size))
+    }
+    path.lineCapStyle = .round
+    path.lineJoinStyle = .round
+    UIColor(hex: doodle.color).setStroke()
+    path.lineWidth = max(1, CGFloat(doodle.width) * markUnit(for: size))
+    path.stroke()
+    if doodle.points.count == 1 {
+      UIColor(hex: doodle.color).setFill()
+      let center = point(first, in: size)
+      let radius = path.lineWidth / 2
+      context.fillEllipse(
+        in: CGRect(
+          x: center.x - radius, y: center.y - radius,
+          width: radius * 2, height: radius * 2))
+    }
+  }
+
   static func draw(image: UIImage, content: WallContent, size: CGSize, context: CGContext) {
     image.draw(in: CGRect(origin: .zero, size: size))
     drawAnnotations(content: content, size: size, context: context)
@@ -239,7 +444,7 @@ enum SceneRenderer {
 
   static func drawAnnotations(
     content: WallContent, size: CGSize, context: CGContext, routeNumbers: [UUID: Int]? = nil,
-    excludingStampID: UUID? = nil
+    excludingStampID: UUID? = nil, excludingHoldID: UUID? = nil, excludingTextID: UUID? = nil
   ) {
     context.saveGState()
     context.clip(to: CGRect(origin: .zero, size: size))
@@ -257,41 +462,18 @@ enum SceneRenderer {
     let numbers =
       content.effectiveShowRouteNumbers
       ? routeNumbers ?? Self.routeNumbers(for: content.route) : [:]
-    let numberFont =
-      numbers.isEmpty
-      ? nil : UIFont.boldSystemFont(ofSize: CGFloat(content.effectiveRouteNumberSize) * unit)
     for hold in content.holds {
-      let path = holdPath(hold, content: content, size: size)
-      stroke(path, style: hold.style, unit: unit)
-      if let numberFont, let number = numbers[hold.id] {
-        let label = "\(number)" as NSString
-        let attributes: [NSAttributedString.Key: Any] = [
-          .font: numberFont,
-          .foregroundColor: UIColor(hex: content.routeNumberColor ?? hold.style.color),
-        ]
-        let dimensions = label.size(withAttributes: attributes)
-        let center = point(hold.position, in: size)
-        label.draw(
-          at: CGPoint(
-            x: center.x - dimensions.width / 2,
-            y: center.y - dimensions.height / 2),
-          withAttributes: attributes)
-      }
+      guard hold.id != excludingHoldID else { continue }
+      drawHold(hold, content: content, size: size, routeNumber: numbers[hold.id])
     }
-    for text in content.texts {
-      let rect = textRect(text, size: size)
-      var attributes = textAttributes(text.style, unit: unit)
-      let label = text.text as NSString
-      if let strokeWidth = attributes[.strokeWidth] as? Double {
-        attributes[.strokeWidth] = -strokeWidth
-        label.draw(at: rect.origin, withAttributes: attributes)
-        attributes.removeValue(forKey: .strokeWidth)
-        attributes.removeValue(forKey: .strokeColor)
-      }
-      label.draw(at: rect.origin, withAttributes: attributes)
+    for text in content.texts where text.id != excludingTextID {
+      drawText(text, size: size, context: context)
     }
     for stamp in content.stamps ?? [] where stamp.id != excludingStampID {
-      drawStamp(stamp, size: size)
+      drawStamp(stamp, size: size, context: context)
+    }
+    for doodle in content.doodles ?? [] {
+      drawDoodle(doodle, size: size, context: context)
     }
     context.restoreGState()
   }
