@@ -16,6 +16,8 @@ dependencies:
     - github.com/anthropics/**
     - github.com/dimillian/skills/swiftui-performance-audit
     - github.com/dimillian/skills/swiftui-view-refactor
+    - github.com/emilkowalski/skills
+    - github.com/flowritescode/fwc-swiftui-skills
     - github.com/openai/**
     - github.com/twostraws/swiftui-agent-skill/swiftui-pro
     - github.com/vercel-labs/**
