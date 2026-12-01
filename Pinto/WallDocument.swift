@@ -82,7 +82,7 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     switch self {
     case .japaneseStart: return "スタート"
     case .japaneseGoal: return "ゴール"
-    case .japaneseCrux: return "革新"
+    case .japaneseCrux: return "核心"
     case .englishStart: return "Start"
     case .englishGoal: return "Goal"
     case .englishCrux: return "Crux"

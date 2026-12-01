@@ -465,7 +465,7 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(EditorTool.allCases, [.pan, .hold, .stamp, .text, .eraser])
     XCTAssertEqual(
       WallStampKind.allCases.map(\.title),
-      ["スタート", "ゴール", "革新", "Start", "Goal", "Crux", "がんば！", "Fight!", "→"])
+      ["スタート", "ゴール", "核心", "Start", "Goal", "Crux", "がんば！", "Fight!", "→"])
   }
 
   func testArrowStampPreviewIsUnenclosed() {
