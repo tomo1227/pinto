@@ -159,8 +159,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       deleteConfiguration = .filled()
       deleteConfiguration.baseBackgroundColor = .secondarySystemBackground
     }
-    deleteConfiguration.image = UIImage(systemName: "trash")
-    deleteConfiguration.imageColorTransformer = UIConfigurationColorTransformer { _ in .systemRed }
+    deleteConfiguration.image = UIImage(systemName: "trash")?.withTintColor(
+      .systemRed, renderingMode: .alwaysOriginal)
     deleteConfiguration.cornerStyle = .capsule
     deleteConfiguration.baseForegroundColor = .systemRed
     deleteSelectionButton.configuration = deleteConfiguration
