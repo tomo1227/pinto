@@ -485,11 +485,29 @@ final class PintoTests: XCTestCase {
       WallStampKind.allCases.map(\.title),
       [
         "スタート", "ゴール", "核心", "Start", "Goal", "Crux", "がんば！", "Fight!",
-        "一撃!?", "オンサイト!!", "ナイス!", "→",
+        "一撃!?", "オンサイト!!", "ナイス!", "Any\nFeet", "カンテ\nあり", "→",
       ])
     XCTAssertGreaterThan(Set(WallStampKind.allCases.map(\.design)).count, 4)
     XCTAssertEqual(WallStampKind.japaneseCrux.design, .flameFrame)
     XCTAssertEqual(WallStampKind.englishCrux.design, .flameFrame)
+    XCTAssertTrue(WallStampKind.englishAnyFeet.title.contains("\n"))
+    XCTAssertTrue(WallStampKind.japaneseKante.title.contains("\n"))
+  }
+
+  func testTwoLineStampPreviewsRender() {
+    let anyFeet = SceneRenderer.stampPreviewImage(for: .englishAnyFeet)
+    let kante = SceneRenderer.stampPreviewImage(for: .japaneseKante)
+
+    XCTAssertGreaterThan(anyFeet.size.width, 0)
+    XCTAssertGreaterThan(anyFeet.size.height, 0)
+    XCTAssertGreaterThan(kante.size.width, 0)
+    XCTAssertGreaterThan(kante.size.height, 0)
+  }
+
+  func testEnglishRouteStampsUseReadableFont() {
+    for kind in [WallStampKind.englishStart, .englishGoal, .englishAnyFeet] {
+      XCTAssertEqual(SceneRenderer.stampFont(for: kind, height: 56).fontName, "AvenirNext-DemiBold")
+    }
   }
 
   func testArrowStampPreviewIsUnenclosed() {
