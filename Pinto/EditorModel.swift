@@ -2,13 +2,16 @@ import SwiftUI
 import UIKit
 
 enum EditorTool: String, CaseIterable {
-  case pan, hold, route, text, eraser
+  case pan, hold, route, stamp, text, eraser
+
+  static var allCases: [EditorTool] { [.pan, .hold, .stamp, .text, .eraser] }
 
   var title: String {
     switch self {
     case .pan: return "画像を移動"
     case .hold: return "ホールド"
     case .route: return "ルート"
+    case .stamp: return "スタンプ"
     case .text: return "文字"
     case .eraser: return "消去"
     }
@@ -19,6 +22,7 @@ enum EditorTool: String, CaseIterable {
     case .pan: return "hand.draw"
     case .hold: return "circle"
     case .route: return "point.topleft.down.to.point.bottomright.curvepath"
+    case .stamp: return "seal.fill"
     case .text: return "textformat"
     case .eraser: return "eraser"
     }
@@ -27,6 +31,7 @@ enum EditorTool: String, CaseIterable {
 
 enum EditorSelection: Equatable {
   case hold(UUID)
+  case stamp(UUID)
   case text(UUID)
 }
 
@@ -34,6 +39,7 @@ enum EditorSelection: Equatable {
 final class EditorModel: ObservableObject {
   @Published var content: WallContent
   @Published var tool: EditorTool = .hold
+  @Published var selectedStampKind: WallStampKind = .japaneseStart
   @Published var selection: EditorSelection?
   @Published var errorMessage: String?
   @Published var textPrompt = false
@@ -196,11 +202,19 @@ final class EditorModel: ObservableObject {
     selection = .hold(id)
   }
 
+  func addStamp(at position: WallPoint) {
+    let stamp = WallStamp(
+      position: position.clamped(), kind: selectedStampKind, size: WallContent.defaultStampSize)
+    change { $0.stamps = ($0.stamps ?? []) + [stamp] }
+    selection = .stamp(stamp.id)
+  }
+
   func removeSelection() {
     guard let selection else { return }
     change { content in
       switch selection {
       case .hold(let id): content.removeHold(id)
+      case .stamp(let id): content.removeStamp(id)
       case .text(let id): content.texts.removeAll { $0.id == id }
       }
     }
@@ -234,6 +248,11 @@ final class EditorModel: ObservableObject {
   var selectedHold: Hold? {
     guard case .hold(let id) = selection else { return nil }
     return content.holds.first { $0.id == id }
+  }
+
+  var selectedStamp: WallStamp? {
+    guard case .stamp(let id) = selection else { return nil }
+    return content.stamps?.first { $0.id == id }
   }
 
   var activeHoldShape: HoldShape {
@@ -315,6 +334,10 @@ final class EditorModel: ObservableObject {
       if let index = gesturePreview?.texts.firstIndex(where: { $0.id == id }) {
         gesturePreview?.texts[index].position = point.clamped()
       }
+    case .stamp(let id):
+      if let index = gesturePreview?.stamps?.firstIndex(where: { $0.id == id }) {
+        gesturePreview?.stamps?[index].position = point.clamped()
+      }
     case nil: break
     }
   }
@@ -337,6 +360,12 @@ final class EditorModel: ObservableObject {
       {
         gesturePreview?.texts[index].style.fontSize = min(
           120, max(6, old.style.fontSize * max(x, y)))
+      }
+    case .stamp(let id):
+      if let old = original.stamps?.first(where: { $0.id == id }),
+        let index = gesturePreview?.stamps?.firstIndex(where: { $0.id == id })
+      {
+        gesturePreview?.stamps?[index].size = min(240, max(18, old.size * max(x, y)))
       }
     case nil: break
     }

@@ -112,7 +112,8 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(String(try XCTUnwrap(blocks.first).text.characters), "Pinto ユーザーマニュアル")
     XCTAssertEqual(blocks.first?.headingLevel, 1)
     let content = blocks.map { String($0.text.characters) }.joined(separator: "\n")
-    XCTAssertTrue(content.contains("ルートの数字色"))
+    XCTAssertTrue(content.contains("ピンチ"))
+    XCTAssertTrue(content.contains("一覧は3列"))
     XCTAssertTrue(content.contains("左にスワイプ"))
     XCTAssertTrue(content.contains("長押しして選択"))
     XCTAssertTrue(content.contains("絞り込み"))
@@ -458,6 +459,116 @@ final class PintoTests: XCTestCase {
     let large = try XCTUnwrap(
       SceneRenderer.render(image: image(), content: document.content).pngData())
     XCTAssertNotEqual(small, large)
+  }
+
+  func testStampChoicesReplaceRouteTool() {
+    XCTAssertEqual(EditorTool.allCases, [.pan, .hold, .stamp, .text, .eraser])
+    XCTAssertEqual(
+      WallStampKind.allCases.map(\.title),
+      ["スタート", "ゴール", "革新", "Start", "Goal", "Crux", "がんば！", "Fight!", "→"])
+  }
+
+  func testArrowStampPreviewIsUnenclosed() {
+    let arrow = SceneRenderer.stampPreviewImage(for: .arrow)
+    let start = SceneRenderer.stampPreviewImage(for: .japaneseStart)
+    XCTAssertLessThan(arrow.size.width, arrow.size.height)
+    XCTAssertGreaterThan(start.size.width, start.size.height)
+  }
+
+  func testStampToolPlacesSelectsAndErasesStamps() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .stamp
+    model.selectedStampKind = .englishCrux
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    let tap = SimulatedTap()
+    tap.testLocation = CGPoint(x: 260, y: 320)
+
+    canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    let stamp = try XCTUnwrap(model.content.stamps?.first)
+    XCTAssertEqual(stamp.kind, .englishCrux)
+    XCTAssertEqual(stamp.position, WallPoint(x: 260.0 / 600, y: 320.0 / 800))
+    XCTAssertEqual(model.selection, .stamp(stamp.id))
+
+    canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    XCTAssertEqual(model.content.stamps?.count, 1)
+    XCTAssertEqual(model.selection, .stamp(stamp.id))
+
+    model.tool = .eraser
+    canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    XCTAssertTrue(model.content.stamps?.isEmpty == true)
+    model.undo()
+    XCTAssertEqual(model.content.stamps, [stamp])
+  }
+
+  func testStampPinchSizePersistsRendersAndSupportsUndoRedo() throws {
+    let document = try makeDocument()
+    let model = try EditorModel(document: document)
+    model.selectedStampKind = .japaneseFight
+    model.addStamp(at: WallPoint(x: 0.5, y: 0.5))
+    let stamp = try XCTUnwrap(model.selectedStamp)
+    XCTAssertEqual(stamp.size, WallContent.defaultStampSize)
+
+    let small = try XCTUnwrap(
+      SceneRenderer.render(image: image(), content: model.content).pngData())
+    let original = model.content
+    model.beginGesture()
+    model.resizeSelection(x: 5, y: 5, from: original)
+    model.endGesture()
+    XCTAssertEqual(model.content.stamps?.first?.size, 240)
+    let large = try XCTUnwrap(
+      SceneRenderer.render(image: image(), content: model.content).pngData())
+    XCTAssertNotEqual(small, large)
+
+    model.undo()
+    XCTAssertEqual(model.content.stamps?.first?.size, WallContent.defaultStampSize)
+    model.redo()
+    XCTAssertEqual(model.content.stamps?.first?.size, 240)
+
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let files = try WallFiles(directory: directory)
+    defer { removeTestDirectory(directory) }
+    var saved = document
+    saved.content = model.content
+    try files.save(saved)
+    XCTAssertEqual(try files.read(files.url(for: saved.id)).content, model.content)
+  }
+
+  func testStampGestureMovesAndResizesInOneUndoStep() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.addStamp(at: WallPoint(x: 0.5, y: 0.5))
+    let original = model.content
+    let historyCount = model.history.past.count
+
+    model.beginGesture()
+    model.moveSelection(to: WallPoint(x: 0.6, y: 0.6))
+    model.resizeSelection(x: 1.5, y: 1.5, from: original)
+    XCTAssertEqual(model.content, original)
+    XCTAssertEqual(model.canvasContent.stamps?.first?.position, WallPoint(x: 0.6, y: 0.6))
+    XCTAssertEqual(model.canvasContent.stamps?.first?.size, 84)
+    model.endGesture()
+
+    XCTAssertEqual(model.history.past.count, historyCount + 1)
+    XCTAssertEqual(model.content.stamps?.first?.position, WallPoint(x: 0.6, y: 0.6))
+    XCTAssertEqual(model.content.stamps?.first?.size, 84)
+    model.undo()
+    XCTAssertEqual(model.content, original)
+  }
+
+  func testOlderWallDocumentsDecodeWithoutStampFields() throws {
+    var document = try makeDocument()
+    document.content.stamps = [
+      WallStamp(position: WallPoint(x: 0.5, y: 0.5), kind: .englishStart, size: 72)
+    ]
+    let encoded = try JSONEncoder().encode(document)
+    var root = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+    var content = try XCTUnwrap(root["content"] as? [String: Any])
+    content.removeValue(forKey: "stamps")
+    root["content"] = content
+
+    let legacyData = try JSONSerialization.data(withJSONObject: root)
+    let restored = try JSONDecoder().decode(WallDocument.self, from: legacyData)
+    XCTAssertNil(restored.content.stamps)
   }
 
   func testRouteNumberColorDefaultsToHoldColorAndRendersIndependently() throws {
@@ -888,6 +999,12 @@ final class PintoTests: XCTestCase {
     try files.save(wall)
     XCTAssertThrowsError(try files.read(files.url(for: wall.id)))
     wall.content.routeNumberSize = nil
+    wall.content.stamps = [
+      WallStamp(position: WallPoint(x: 0.5, y: 0.5), kind: .arrow, size: 241)
+    ]
+    try files.save(wall)
+    XCTAssertThrowsError(try files.read(files.url(for: wall.id)))
+    wall.content.stamps = nil
     wall.content.textStyle.fontSize = -1
     try files.save(wall)
     XCTAssertThrowsError(try files.read(files.url(for: wall.id)))
