@@ -1,10 +1,22 @@
 import SwiftUI
 
+extension View {
+  @ViewBuilder
+  func editorDockBar(@ViewBuilder dock: () -> some View) -> some View {
+    if #available(iOS 26, *) {
+      safeAreaBar(edge: .bottom, spacing: 0, content: dock)
+    } else {
+      safeAreaInset(edge: .bottom, spacing: 0, content: dock)
+    }
+  }
+}
+
 @MainActor
 struct EditorDock: View {
   let requestReset: () -> Void
   @ObservedObject var model: EditorModel
   @Binding var editorDockExpanded: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private var activeToolHasEditingControls: Bool {
     switch model.tool {
@@ -14,18 +26,34 @@ struct EditorDock: View {
   }
 
   var body: some View {
-    VStack(spacing: 0) {
-      if activeToolHasEditingControls && editorDockExpanded {
-        EditorToolControlsPanel(model: model, mode: .dock)
+    if #available(iOS 26, *) {
+      GlassEffectContainer(spacing: 8) {
+        VStack(spacing: 8) {
+          if activeToolHasEditingControls && editorDockExpanded {
+            EditorToolControlsPanel(model: model, mode: .dock)
+              .glassEffect(.regular, in: .rect(cornerRadius: 24))
+          }
+          tools
+            .padding(4)
+            .glassEffect(.regular, in: .capsule)
+        }
       }
-      Divider()
-      tools
+      .padding(.horizontal, 12)
+      .padding(.vertical, 6)
+    } else {
+      VStack(spacing: 0) {
+        if activeToolHasEditingControls && editorDockExpanded {
+          EditorToolControlsPanel(model: model, mode: .dock)
+        }
+        Divider()
+        tools
+      }
+      .background(.bar)
     }
-    .background(.bar)
   }
 
   private func setEditorDockExpanded(_ expanded: Bool) {
-    withAnimation(.easeInOut(duration: 0.22)) {
+    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
       editorDockExpanded = expanded
     }
   }
@@ -39,12 +67,20 @@ struct EditorDock: View {
         }
         .frame(maxWidth: .infinity).padding(.vertical, 10)
         .foregroundStyle(model.tool == tool ? Color.accentColor : .secondary)
-        .background(model.tool == tool ? Color.accentColor.opacity(0.1) : .clear)
+        .background {
+          if model.tool == tool {
+            if #available(iOS 26, *) {
+              Capsule().fill(Color.accentColor.opacity(0.14))
+            } else {
+              Color.accentColor.opacity(0.1)
+            }
+          }
+        }
+        .contentShape(Rectangle())
         .accessibilityAddTraits(model.tool == tool ? .isSelected : [])
 
         if tool == .eraser {
           label
-            .contentShape(Rectangle())
             .gesture(
               LongPressGesture(minimumDuration: 0.6)
                 .exclusively(before: TapGesture())

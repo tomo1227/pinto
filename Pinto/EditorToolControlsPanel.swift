@@ -10,7 +10,7 @@ struct EditorToolControlsPanel: View {
   let mode: Mode
 
   var body: some View {
-    EditorControlsPanel(contentInset: mode == .textEntry ? 20 : 0) {
+    EditorControlsPanel {
       dockControls(for: .hold, editingText: false)
     } content: {
       switch mode {

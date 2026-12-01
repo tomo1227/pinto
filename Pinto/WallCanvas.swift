@@ -111,10 +111,15 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     accessibilityLabel = "課題の編集キャンバス"
     accessibilityHint =
       "タップして配置。ドラッグして移動。選択枠の四角い点をドラッグしてサイズ変更。選択物を長押ししてゴミ箱へドラッグすると削除。選択中は2本指でもサイズ変更。キャンバスを2本指で移動・拡大。"
-    var resetConfiguration = UIButton.Configuration.filled()
+    var resetConfiguration: UIButton.Configuration
+    if #available(iOS 26, *) {
+      resetConfiguration = .glass()
+    } else {
+      resetConfiguration = .filled()
+      resetConfiguration.baseBackgroundColor = .secondarySystemBackground
+    }
     resetConfiguration.image = UIImage(systemName: "arrow.counterclockwise")
     resetConfiguration.cornerStyle = .capsule
-    resetConfiguration.baseBackgroundColor = .secondarySystemBackground
     resetConfiguration.baseForegroundColor = .label
     resetViewportButton.configuration = resetConfiguration
     resetViewportButton.accessibilityLabel = "画像を元の位置に戻す"

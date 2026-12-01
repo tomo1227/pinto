@@ -35,7 +35,7 @@ struct EditorView: View {
       }
     }
     .background(Color(uiColor: .systemBackground))
-    .safeAreaInset(edge: .bottom, spacing: 0) {
+    .editorDockBar {
       if !model.textPrompt {
         EditorDock(
           requestReset: requestReset, model: model, editorDockExpanded: $editorDockExpanded)
