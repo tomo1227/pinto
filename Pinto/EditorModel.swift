@@ -37,13 +37,13 @@ final class EditorModel: ObservableObject {
   @Published var selection: EditorSelection?
   @Published var errorMessage: String?
   @Published var textPrompt = false
-  @Published var textDraft = ""
   @Published private(set) var history = EditHistory<WallContent>()
   @Published private(set) var savedContent: WallContent
   @Published private(set) var viewportRevision = 0
   let image: UIImage
   private let preview: UIImage
   private(set) var document: WallDocument
+  private(set) var initialTextDraft = ""
   private var gestureStart: WallContent?
   private var gestureSelection: EditorSelection?
   private var gesturePreview: WallContent?
@@ -210,12 +210,12 @@ final class EditorModel: ObservableObject {
   func promptText(at position: WallPoint, id: UUID? = nil) {
     editingTextID = id
     textPosition = position
-    textDraft = id.flatMap { id in content.texts.first { $0.id == id }?.text } ?? ""
+    initialTextDraft = id.flatMap { id in content.texts.first { $0.id == id }?.text } ?? ""
     textPrompt = true
   }
 
-  func commitText() {
-    let text = textDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+  func commitText(_ draft: String) {
+    let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
     if text.isEmpty {
       if let id = editingTextID {
         change { $0.texts.removeAll { $0.id == id } }

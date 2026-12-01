@@ -42,7 +42,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     static func hit(
       at point: CGPoint, in frame: CGRect,
-      handles: [ResizeHandle] = allCases
+      handles: [ResizeHandle] = allCases, outerSlop: CGFloat = 0
     ) -> ResizeHandle? {
       let nearest = handles.min {
         let first = $0.position(in: frame)
@@ -53,8 +53,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       guard let nearest else { return nil }
       let position = nearest.position(in: frame)
       // 小さい選択枠では判定半径を縮め、中央に移動用の領域を残す
-      let radius = min(22, max(6, hypot(frame.width, frame.height) / 2 - 12))
-      return hypot(point.x - position.x, point.y - position.y) <= radius ? nearest : nil
+      let radius = max(6, hypot(frame.width, frame.height) / 2 - 12)
+      let slop = frame.contains(point) ? 0 : outerSlop
+      return hypot(point.x - position.x, point.y - position.y) <= min(22, radius + slop)
+        ? nearest : nil
     }
 
     func scale(translation: CGPoint, size: CGSize, isText: Bool) -> CGSize {
@@ -74,6 +76,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var resizeHandle: ResizeHandle?
   private var movingViewport = false
   private var resizeBase = CGSize.zero
+  private var panTouchStart: CGPoint?
   private var pinchResizes = false
   private var viewportPan: UIPanGestureRecognizer?
   private var trashDrag: UILongPressGestureRecognizer?
@@ -285,7 +288,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
   func resizeHandle(at point: CGPoint) -> ResizeHandle? {
     guard let frame = selectionRect()?.insetBy(dx: -5, dy: -5) else { return nil }
-    return ResizeHandle.hit(at: point, in: frame, handles: resizeHandles)
+    let outerSlop: CGFloat = if case .hold = model.selection { 4 } else { 0 }
+    return ResizeHandle.hit(at: point, in: frame, handles: resizeHandles, outerSlop: outerSlop)
   }
 
   private func local(_ point: CGPoint) -> CGPoint {
@@ -313,7 +317,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     return rect?.offsetBy(dx: imageRect.minX, dy: imageRect.minY)
   }
 
-  private func hit(_ point: CGPoint) -> EditorSelection? {
+  private func hit(_ point: CGPoint, includingHolds: Bool = true) -> EditorSelection? {
     let p = local(point)
     let size = imageRect.size
     let content = model.canvasContent
@@ -322,6 +326,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         return .text(text.id)
       }
     }
+    guard includingHolds else { return nil }
     for hold in content.holds.reversed() {
       if SceneRenderer.holdPath(hold, content: content, size: size, padding: 8).contains(p) {
         return .hold(hold.id)
@@ -336,7 +341,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       model.selection = nil
       return
     }
-    let target = hit(point)
+    let target = hit(point, includingHolds: model.tool != .text)
     switch model.tool {
     case .pan: model.selection = nil
     case .eraser:
@@ -481,7 +486,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     switch gesture.state {
     case .began:
       let location = gesture.location(in: self)
-      let start = CGPoint(x: location.x - translation.x, y: location.y - translation.y)
+      let start =
+        panTouchStart
+        ?? CGPoint(x: location.x - translation.x, y: location.y - translation.y)
+      panTouchStart = nil
       guard beginPan(at: start) else { return }
     case .changed:
       updatePan(translation: translation)
@@ -588,6 +596,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     -> Bool
   {
     if touch.view?.isDescendant(of: resetViewportButton) == true { return false }
+    if gestureRecognizer is UIPanGestureRecognizer, gestureRecognizer !== viewportPan {
+      // Recognition can begin after the finger has already left a small resize handle.
+      panTouchStart = touch.location(in: self)
+    }
     guard gestureRecognizer === trashDrag else { return true }
     let point = touch.location(in: self)
     return (model.tool == .hold || model.tool == .text) && model.selection != nil
