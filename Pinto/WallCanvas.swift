@@ -834,7 +834,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       finishSelectionTransform(cancelled: true)
     default: break
     }
-    updateLayers()
+    if gesture.state == .changed, pinchResizes {
+      selectionOverlay.setNeedsDisplay()
+    } else {
+      updateLayers()
+    }
   }
 
   @objc private func rotated(_ gesture: UIRotationGestureRecognizer) {
@@ -858,7 +862,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       finishSelectionTransform(cancelled: true)
     default: break
     }
-    updateLayers()
+    if gesture.state == .changed, rotationChangesSelection {
+      selectionOverlay.setNeedsDisplay()
+    } else {
+      updateLayers()
+    }
   }
 
   func gestureRecognizer(
