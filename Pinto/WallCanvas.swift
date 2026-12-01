@@ -18,6 +18,8 @@ struct WallCanvas: UIViewRepresentable {
 
 @MainActor
 final class CanvasView: UIView, UIGestureRecognizerDelegate {
+  private static let doodlePointSpacing: CGFloat = 1.5
+
   enum ResizeHandle: CaseIterable {
     case nw, n, ne, e, se, s, sw, w
 
@@ -82,7 +84,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var resizeBase = CGSize.zero
   private var panTouchStart: CGPoint?
   private var pinchResizes = false
-  private var doodleGestureActive = false
+  private var lastDoodleSample: CGPoint?
   private var viewportPan: UIPanGestureRecognizer?
   private var trashDrag: UILongPressGestureRecognizer?
   private let wallPhoto = UIImageView()
@@ -93,6 +95,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var annotationImageFrame = CGRect.null
   private var displayedContent: WallContent?
   private var displayedAnnotationContent: WallContent?
+  private var doodleBounds: [UUID: CGRect] = [:]
   private var displayedAnnotationStampID: UUID?
   private var displayedAnnotationHoldID: UUID?
   private var displayedAnnotationTextID: UUID?
@@ -244,6 +247,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       || displayedAnnotationStampID != selectedStampID
       || displayedAnnotationHoldID != selectedHoldID
       || displayedAnnotationTextID != selectedTextID
+    if displayedAnnotationContent != model.content {
+      let doodleIDs = Set((model.content.doodles ?? []).map(\.id))
+      doodleBounds = doodleBounds.filter { doodleIDs.contains($0.key) }
+    }
     let scale = max(1, traitCollection.displayScale)
     let displayImage = model.displayImage(
       forPixelSize: CGSize(width: frame.width * scale, height: frame.height * scale))
@@ -582,6 +589,16 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     let unit = SceneRenderer.markUnit(for: imageRect.size)
     for doodle in (model.content.doodles ?? []).reversed() {
       guard let first = doodle.points.first else { continue }
+      guard let bounds = doodleBounds[doodle.id] ?? normalizedBounds(of: doodle) else {
+        continue
+      }
+      doodleBounds[doodle.id] = bounds
+      let hitWidth = max(16, CGFloat(doodle.width) * unit + 12)
+      let hitBounds = CGRect(
+        x: bounds.minX * imageRect.width, y: bounds.minY * imageRect.height,
+        width: bounds.width * imageRect.width, height: bounds.height * imageRect.height
+      ).insetBy(dx: -hitWidth / 2, dy: -hitWidth / 2)
+      guard hitBounds.contains(target) else { continue }
       let path = UIBezierPath()
       path.move(to: SceneRenderer.point(first, in: imageRect.size))
       for position in doodle.points.dropFirst() {
@@ -591,11 +608,25 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         path.addLine(to: SceneRenderer.point(first, in: imageRect.size))
       }
       let hitPath = path.cgPath.copy(
-        strokingWithWidth: max(16, CGFloat(doodle.width) * unit + 12),
-        lineCap: .round, lineJoin: .round, miterLimit: 0)
+        strokingWithWidth: hitWidth, lineCap: .round, lineJoin: .round, miterLimit: 0)
       if UIBezierPath(cgPath: hitPath).contains(target) { return doodle }
     }
     return nil
+  }
+
+  private func normalizedBounds(of doodle: WallDoodle) -> CGRect? {
+    guard let first = doodle.points.first else { return nil }
+    var minX = first.x
+    var maxX = first.x
+    var minY = first.y
+    var maxY = first.y
+    for point in doodle.points.dropFirst() {
+      minX = min(minX, point.x)
+      maxX = max(maxX, point.x)
+      minY = min(minY, point.y)
+      maxY = max(maxY, point.y)
+    }
+    return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
   }
 
   func cancelHoldPlacements() {
@@ -726,10 +757,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     case .changed:
       updatePan(translation: translation, location: gesture.location(in: self))
     case .ended:
-      if doodleGestureActive {
-        model.appendDoodlePoint(normalized(gesture.location(in: self)))
+      if model.activeDoodle != nil {
+        appendDoodlePoint(at: gesture.location(in: self))
         model.finishDoodle()
-        doodleGestureActive = false
+        lastDoodleSample = nil
       }
       if gestureOriginal != nil { model.endGesture() }
       gestureOriginal = nil
@@ -737,9 +768,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     case .cancelled, .failed:
       if gestureOriginal != nil { model.cancelGesture() }
       gestureOriginal = nil
-      if doodleGestureActive {
+      if model.activeDoodle != nil {
         model.cancelDoodle()
-        doodleGestureActive = false
+        lastDoodleSample = nil
         selectionOverlay.setNeedsDisplay()
       }
       resizeHandle = nil
@@ -755,8 +786,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     if model.tool == .text, model.isDoodling {
       guard imageRect.contains(start) else { return false }
       model.selection = nil
-      doodleGestureActive = true
       model.beginDoodle(at: normalized(start))
+      lastDoodleSample = start
       return true
     }
     resizeHandle = resizeHandle(at: start)
@@ -777,9 +808,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       viewport.pan(by: translation, from: dragOrigin)
       return
     }
-    if doodleGestureActive {
-      model.appendDoodlePoint(normalized(location))
-      selectionOverlay.setNeedsDisplay()
+    if model.activeDoodle != nil {
+      if appendDoodlePoint(at: location) {
+        selectionOverlay.setNeedsDisplay()
+      }
       return
     }
     guard let original = gestureOriginal else { return }
@@ -792,6 +824,20 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
           x: positionOrigin.x + translation.x / imageRect.width,
           y: positionOrigin.y + translation.y / imageRect.height))
     }
+  }
+
+  @discardableResult
+  private func appendDoodlePoint(at location: CGPoint) -> Bool {
+    if let previous = lastDoodleSample,
+      hypot(location.x - previous.x, location.y - previous.y) < Self.doodlePointSpacing
+    {
+      return false
+    }
+    lastDoodleSample = location
+    let point = normalized(location)
+    guard model.activeDoodle?.points.last != point else { return false }
+    model.appendDoodlePoint(point)
+    return true
   }
 
   private func selectionResizeScale(for handle: ResizeHandle, translation: CGPoint) -> CGSize {

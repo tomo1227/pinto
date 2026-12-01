@@ -544,6 +544,11 @@ final class PintoTests: XCTestCase {
     gesture.testLocation = CGPoint(x: 100, y: 200)
     canvas.perform(NSSelectorFromString("panned:"), with: gesture)
     gesture.testState = .changed
+    gesture.testLocation = CGPoint(x: 100.5, y: 200.5)
+    gesture.testTranslation = CGPoint(x: 0.5, y: 0.5)
+    canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+    XCTAssertEqual(model.activeDoodle?.points.count, 1)
+
     gesture.testLocation = CGPoint(x: 200, y: 300)
     gesture.testTranslation = CGPoint(x: 100, y: 100)
     canvas.perform(NSSelectorFromString("panned:"), with: gesture)
@@ -584,6 +589,10 @@ final class PintoTests: XCTestCase {
 
     model.tool = .eraser
     let tap = SimulatedTap()
+    tap.testLocation = CGPoint(x: 500, y: 700)
+    canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    XCTAssertEqual(model.content.doodles, [doodle])
+
     tap.testLocation = CGPoint(x: 200, y: 300)
     canvas.perform(NSSelectorFromString("tapped:"), with: tap)
     XCTAssertTrue(model.content.doodles?.isEmpty == true)
