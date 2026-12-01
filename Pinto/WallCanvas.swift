@@ -652,14 +652,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     case .route:
       if case .hold(let id) = target { model.appendToRoute(id) }
     case .stamp:
-      if case .stamp = target {
-        model.selection = target
+      if case .stamp(let id) = target {
+        model.selectObject(.stamp(id))
       } else if model.inputMode == .tap {
         model.addStamp(at: normalized(point))
       }
     case .hold:
       if let target {
-        model.selection = target
+        model.selectObject(target)
       } else if model.inputMode == .tap {
         enqueueHold(at: normalized(point))
       }
@@ -668,7 +668,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       if case .text(let id) = target,
         let text = model.content.texts.first(where: { $0.id == id })
       {
-        model.selection = target
+        model.selectObject(.text(id))
         model.promptText(at: text.position, id: id)
       } else {
         model.selection = nil
@@ -737,7 +737,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     holdPlacementTask = Task { [weak self, model] in
       while !Task.isCancelled, let position = self?.nextHoldPosition(), model.tool == .hold {
         if let target = self?.targetForHoldPlacement(at: position) {
-          model.selection = target
+          model.selectObject(target)
         } else {
           await model.addHold(at: position)
         }
@@ -914,7 +914,16 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       return true
     }
     resizeHandle = resizeHandle(at: start)
-    if resizeHandle == nil { model.selection = hit(start) }
+    if resizeHandle == nil {
+      let target = hit(start)
+      if model.tool == .hold || model.tool == .stamp || model.tool == .text,
+        let target
+      {
+        model.selectObject(target)
+      } else {
+        model.selection = target
+      }
+    }
     guard model.selection != nil,
       model.tool == .hold || model.tool == .stamp || model.tool == .text
     else { return false }

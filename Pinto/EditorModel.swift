@@ -201,6 +201,15 @@ final class EditorModel: ObservableObject {
     }
   }
 
+  func selectObject(_ selection: EditorSelection) {
+    self.selection = selection
+    switch selection {
+    case .hold: tool = .hold
+    case .stamp: tool = .stamp
+    case .text: tool = .text
+    }
+  }
+
   func addDrawnHold(_ hold: Hold) {
     guard tool == .hold else { return }
     change { $0.holds.append(hold) }

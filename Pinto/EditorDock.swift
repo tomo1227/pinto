@@ -147,7 +147,10 @@ struct EditorDock: View {
   private func selectTool(_ tool: EditorTool) {
     let isCurrentTool = model.tool == tool
     model.isDoodling = false
-    model.tool = tool
+    if !isCurrentTool {
+      model.selection = nil
+      model.tool = tool
+    }
     if activeToolHasEditingControls {
       setEditorDockExpanded(!isCurrentTool || !editorDockExpanded)
     }

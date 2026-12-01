@@ -561,6 +561,41 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.content.stamps, [stamp])
   }
 
+  func testSelectingObjectSwitchesToMatchingEditorTool() throws {
+    let textPosition = WallPoint(x: 0.25, y: 0.25)
+    let holdPosition = WallPoint(x: 0.5, y: 0.5)
+    let stampPosition = WallPoint(x: 0.75, y: 0.75)
+    var document = try makeDocument()
+    let text = WallText(position: textPosition, text: "選択")
+    let hold = Hold(position: holdPosition, radiusX: 0.05, radiusY: 0.05)
+    let stamp = WallStamp(position: stampPosition, kind: .japaneseStart)
+    document.content.texts = [text]
+    document.content.holds = [hold]
+    document.content.stamps = [stamp]
+
+    let model = try EditorModel(document: document)
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let imageFrame = CanvasViewport().imageRect(in: canvas.bounds, imageSize: model.image.size)
+    let selections: [(WallPoint, EditorSelection, EditorTool)] = [
+      (textPosition, .text(text.id), .text),
+      (holdPosition, .hold(hold.id), .hold),
+      (stampPosition, .stamp(stamp.id), .stamp),
+    ]
+
+    for (position, selection, tool) in selections {
+      model.tool = .hold
+      model.selection = nil
+      let tap = SimulatedTap()
+      tap.testLocation = CanvasViewport.canvasPoint(position, in: imageFrame)
+      canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+
+      XCTAssertEqual(model.selection, selection)
+      XCTAssertEqual(model.tool, tool)
+    }
+  }
+
   func testDoodleGestureRendersPersistsAndSupportsUndoRedo() throws {
     let model = try EditorModel(document: makeDocument())
     model.tool = .text

@@ -137,7 +137,6 @@ struct EditorView: View {
     } message: {
       Text(model.errorMessage ?? "")
     }
-    .onChange(of: model.tool) { _, _ in model.selection = nil }
     .onChange(of: model.content) { _, _ in status = nil }
     .task(id: model.content) { await autosave() }
     .onChange(of: scenePhase) { _, phase in saveWhenInactive(phase) }
