@@ -87,6 +87,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var annotationViewport = CGRect.null
   private var annotationImageFrame = CGRect.null
   private var displayedContent: WallContent?
+  private var displayedAnnotationContent: WallContent?
+  private var displayedAnnotationStampID: UUID?
+  private var annotationExcludedStampID: UUID?
   private var displayedSelection: EditorSelection?
   private var displayedTool: EditorTool?
   private var indexedRoute: [UUID] = []
@@ -110,7 +113,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     addSubview(annotations)
     addSubview(selectionOverlay)
     annotations.paint = { [weak self] context in self?.drawAnnotations(in: context) }
-    selectionOverlay.paint = { [weak self] _ in self?.drawSelection() }
+    selectionOverlay.paint = { [weak self] context in self?.drawSelection(in: context) }
     accessibilityLabel = "課題の編集キャンバス"
     accessibilityHint =
       "タップして配置。ドラッグして移動。選択枠の四角い点をドラッグしてサイズ変更。選択物を長押ししてゴミ箱へドラッグすると削除。選択中は2本指でもサイズ変更。キャンバスを2本指で移動・拡大。"
@@ -202,12 +205,26 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     let content = model.canvasContent
     let viewportChanged = wallPhoto.frame != frame
     let contentChanged = displayedContent != content
+    let selectedStampID: UUID?
+    if case .stamp(let id) = model.selection {
+      selectedStampID = id
+    } else {
+      selectedStampID = nil
+    }
+    let annotationContentChanged =
+      displayedAnnotationContent != model.content
+      || displayedAnnotationStampID != selectedStampID
     let scale = max(1, traitCollection.displayScale)
     let displayImage = model.displayImage(
       forPixelSize: CGSize(width: frame.width * scale, height: frame.height * scale))
     if wallPhoto.image !== displayImage { wallPhoto.image = displayImage }
     if viewportChanged { wallPhoto.frame = frame }
-    updateAnnotationLayer(frame: frame, contentChanged: contentChanged)
+    annotationExcludedStampID = selectedStampID
+    updateAnnotationLayer(frame: frame, contentChanged: annotationContentChanged)
+    if annotationContentChanged {
+      displayedAnnotationContent = model.content
+      displayedAnnotationStampID = selectedStampID
+    }
     if contentChanged { displayedContent = content }
     if viewportChanged || contentChanged || displayedSelection != model.selection
       || displayedTool != model.tool
@@ -242,7 +259,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private func drawAnnotations(in context: CGContext) {
     let imageFrame = annotationImageFrame
     guard imageFrame.width > 0 else { return }
-    let content = model.canvasContent
+    // Keep gesture previews out of this layer; the selection overlay draws the active stamp.
+    let content = model.content
     if indexedRoute != content.route {
       indexedRoute = content.route
       routeNumbers = SceneRenderer.routeNumbers(for: indexedRoute)
@@ -252,12 +270,21 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       x: imageFrame.minX - annotationViewport.minX,
       y: imageFrame.minY - annotationViewport.minY)
     SceneRenderer.drawAnnotations(
-      content: content, size: imageFrame.size, context: context, routeNumbers: routeNumbers)
+      content: content, size: imageFrame.size, context: context, routeNumbers: routeNumbers,
+      excludingStampID: annotationExcludedStampID)
     context.restoreGState()
   }
 
-  private func drawSelection() {
+  private func drawSelection(in context: CGContext) {
     guard imageRect.width > 0 else { return }
+    if case .stamp(let id) = model.selection,
+      let stamp = model.canvasContent.stamps?.first(where: { $0.id == id })
+    {
+      context.saveGState()
+      context.translateBy(x: imageRect.minX, y: imageRect.minY)
+      SceneRenderer.drawStamp(stamp, size: imageRect.size)
+      context.restoreGState()
+    }
     if let frame = selectionRect() {
       UIColor.systemBlue.setStroke()
       let selectionFrame = frame.insetBy(dx: -5, dy: -5)

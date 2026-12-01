@@ -534,6 +534,38 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(try files.read(files.url(for: saved.id)).content, model.content)
   }
 
+  func testExcludedSelectedStampDoesNotChangeStaticAnnotationRendering() throws {
+    let selected = WallStamp(
+      position: WallPoint(x: 0.3, y: 0.4), kind: .japaneseStart, size: 56)
+    let other = WallStamp(
+      position: WallPoint(x: 0.7, y: 0.6), kind: .englishGoal, size: 72)
+    var content = WallContent(name: "テスト壁")
+    content.stamps = [selected, other]
+    let changedContent = {
+      var changed = content
+      changed.stamps?[0].position = WallPoint(x: 0.5, y: 0.5)
+      changed.stamps?[0].size = 180
+      return changed
+    }()
+
+    func renderAnnotations(_ content: WallContent) throws -> Data {
+      let size = CGSize(width: 600, height: 800)
+      let format = UIGraphicsImageRendererFormat()
+      format.scale = 1
+      let renderedImage = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+        SceneRenderer.drawAnnotations(
+          content: content, size: size, context: renderer.cgContext,
+          excludingStampID: selected.id)
+      }
+      return try XCTUnwrap(renderedImage.pngData())
+    }
+
+    XCTAssertEqual(try renderAnnotations(content), try renderAnnotations(changedContent))
+    var withoutStamps = content
+    withoutStamps.stamps = nil
+    XCTAssertNotEqual(try renderAnnotations(content), try renderAnnotations(withoutStamps))
+  }
+
   func testStampGestureMovesAndResizesInOneUndoStep() throws {
     let model = try EditorModel(document: makeDocument())
     model.addStamp(at: WallPoint(x: 0.5, y: 0.5))

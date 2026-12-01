@@ -147,7 +147,7 @@ enum SceneRenderer {
     return path
   }
 
-  private static func draw(_ stamp: WallStamp, size: CGSize) {
+  static func drawStamp(_ stamp: WallStamp, size: CGSize) {
     let rect = stampRect(stamp, size: size)
     let height = rect.height
     let isArrow = stamp.kind == .arrow
@@ -208,7 +208,7 @@ enum SceneRenderer {
       renderer.cgContext.saveGState()
       renderer.cgContext.translateBy(
         x: padding - stampFrame.minX, y: padding - stampFrame.minY)
-      draw(stamp, size: drawingSize)
+      drawStamp(stamp, size: drawingSize)
       renderer.cgContext.restoreGState()
     }
   }
@@ -238,7 +238,8 @@ enum SceneRenderer {
   }
 
   static func drawAnnotations(
-    content: WallContent, size: CGSize, context: CGContext, routeNumbers: [UUID: Int]? = nil
+    content: WallContent, size: CGSize, context: CGContext, routeNumbers: [UUID: Int]? = nil,
+    excludingStampID: UUID? = nil
   ) {
     context.saveGState()
     context.clip(to: CGRect(origin: .zero, size: size))
@@ -289,8 +290,8 @@ enum SceneRenderer {
       }
       label.draw(at: rect.origin, withAttributes: attributes)
     }
-    for stamp in content.stamps ?? [] {
-      draw(stamp, size: size)
+    for stamp in content.stamps ?? [] where stamp.id != excludingStampID {
+      drawStamp(stamp, size: size)
     }
     context.restoreGState()
   }
