@@ -60,6 +60,24 @@ private final class SimulatedPinch: UIPinchGestureRecognizer {
   override func location(in view: UIView?) -> CGPoint { testLocation }
 }
 
+private final class SimulatedRotation: UIRotationGestureRecognizer {
+  var testState: UIGestureRecognizer.State = .possible
+  var testLocation = CGPoint.zero
+  var testRotation: CGFloat = 0
+
+  override var state: UIGestureRecognizer.State {
+    get { testState }
+    set { testState = newValue }
+  }
+
+  override var rotation: CGFloat {
+    get { testRotation }
+    set { testRotation = newValue }
+  }
+
+  override func location(in view: UIView?) -> CGPoint { testLocation }
+}
+
 @MainActor
 final class PintoTests: XCTestCase {
   #if DEBUG
@@ -465,7 +483,13 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(EditorTool.allCases, [.pan, .hold, .stamp, .text, .eraser])
     XCTAssertEqual(
       WallStampKind.allCases.map(\.title),
-      ["スタート", "ゴール", "核心", "Start", "Goal", "Crux", "がんば！", "Fight!", "→"])
+      [
+        "スタート", "ゴール", "核心", "Start", "Goal", "Crux", "がんば！", "Fight!",
+        "一撃!?", "オンサイト!!", "ナイス!", "→",
+      ])
+    XCTAssertGreaterThan(Set(WallStampKind.allCases.map(\.design)).count, 4)
+    XCTAssertEqual(WallStampKind.japaneseCrux.design, .flameFrame)
+    XCTAssertEqual(WallStampKind.englishCrux.design, .flameFrame)
   }
 
   func testArrowStampPreviewIsUnenclosed() {
@@ -473,6 +497,11 @@ final class PintoTests: XCTestCase {
     let start = SceneRenderer.stampPreviewImage(for: .japaneseStart)
     XCTAssertLessThan(arrow.size.width, arrow.size.height)
     XCTAssertGreaterThan(start.size.width, start.size.height)
+  }
+
+  func testCruxStampPreviewUsesFlameSilhouette() {
+    let crux = SceneRenderer.stampPreviewImage(for: .japaneseCrux)
+    XCTAssertGreaterThan(crux.size.width, crux.size.height)
   }
 
   func testStampToolPlacesSelectsAndErasesStamps() throws {
@@ -499,6 +528,67 @@ final class PintoTests: XCTestCase {
     XCTAssertTrue(model.content.stamps?.isEmpty == true)
     model.undo()
     XCTAssertEqual(model.content.stamps, [stamp])
+  }
+
+  func testDoodleGestureRendersPersistsAndSupportsUndoRedo() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .text
+    model.isDoodling = true
+    model.content.textStyle.color = "#E55050"
+    model.content.textStyle.width = 6
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    let gesture = SimulatedPan()
+
+    gesture.testState = .began
+    gesture.testLocation = CGPoint(x: 100, y: 200)
+    canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+    gesture.testState = .changed
+    gesture.testLocation = CGPoint(x: 200, y: 300)
+    gesture.testTranslation = CGPoint(x: 100, y: 100)
+    canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+    XCTAssertEqual(model.activeDoodle?.points.count, 2)
+    XCTAssertNil(model.content.doodles)
+
+    gesture.testState = .ended
+    gesture.testLocation = CGPoint(x: 240, y: 320)
+    canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+
+    let doodle = try XCTUnwrap(model.content.doodles?.first)
+    XCTAssertEqual(doodle.color, "#E55050")
+    XCTAssertEqual(
+      doodle.points,
+      [
+        WallPoint(x: 100.0 / 600, y: 200.0 / 800),
+        WallPoint(x: 200.0 / 600, y: 300.0 / 800),
+        WallPoint(x: 240.0 / 600, y: 320.0 / 800),
+      ])
+    XCTAssertEqual(
+      try JSONDecoder().decode(WallContent.self, from: JSONEncoder().encode(model.content)),
+      model.content)
+    var legacyContent = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: JSONEncoder().encode(model.content)) as? [String: Any])
+    legacyContent.removeValue(forKey: "doodles")
+    let restoredLegacyContent = try JSONDecoder().decode(
+      WallContent.self, from: JSONSerialization.data(withJSONObject: legacyContent))
+    XCTAssertNil(restoredLegacyContent.doodles)
+    XCTAssertNotEqual(
+      SceneRenderer.render(image: image(), content: model.content).pngData(),
+      image().pngData())
+    XCTAssertEqual(model.history.past.count, 1)
+
+    model.undo()
+    XCTAssertNil(model.content.doodles)
+    model.redo()
+    XCTAssertEqual(model.content.doodles, [doodle])
+
+    model.tool = .eraser
+    let tap = SimulatedTap()
+    tap.testLocation = CGPoint(x: 200, y: 300)
+    canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    XCTAssertTrue(model.content.doodles?.isEmpty == true)
+    model.undo()
+    XCTAssertEqual(model.content.doodles, [doodle])
   }
 
   func testStampPinchSizePersistsRendersAndSupportsUndoRedo() throws {
@@ -532,6 +622,128 @@ final class PintoTests: XCTestCase {
     saved.content = model.content
     try files.save(saved)
     XCTAssertEqual(try files.read(files.url(for: saved.id)).content, model.content)
+  }
+
+  func testSelectedStampOffersVoiceOverRotationActions() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .stamp
+    model.addStamp(at: WallPoint(x: 0.5, y: 0.5))
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.refresh()
+    XCTAssertEqual(
+      canvas.accessibilityCustomActions?.map(\.name),
+      ["90度時計回りに回転", "90度反時計回りに回転"])
+  }
+
+  func testTwoFingerRotationSnapsHorizontallyAndCombinesWithPinch() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .stamp
+    model.addStamp(at: WallPoint(x: 0.5, y: 0.5))
+    let stamp = try XCTUnwrap(model.selectedStamp)
+    let historyCount = model.history.past.count
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.refresh()
+    let frame = SceneRenderer.stampDrawingRect(stamp, size: canvas.bounds.size)
+    let center = CGPoint(x: frame.midX, y: frame.midY)
+
+    let pinch = SimulatedPinch()
+    pinch.testLocation = center
+    let rotation = SimulatedRotation()
+    rotation.testLocation = center
+    XCTAssertTrue(canvas.gestureRecognizer(pinch, shouldRecognizeSimultaneouslyWith: rotation))
+
+    pinch.testState = .began
+    canvas.perform(NSSelectorFromString("pinched:"), with: pinch)
+    rotation.testState = .began
+    canvas.perform(NSSelectorFromString("rotated:"), with: rotation)
+    rotation.testRotation = 176 * .pi / 180
+    rotation.testState = .changed
+    canvas.perform(NSSelectorFromString("rotated:"), with: rotation)
+    XCTAssertEqual(model.canvasContent.stamps?.first?.effectiveRotation ?? 0, 180, accuracy: 0.01)
+
+    rotation.testState = .ended
+    canvas.perform(NSSelectorFromString("rotated:"), with: rotation)
+    XCTAssertEqual(model.content.stamps?.first?.effectiveRotation, 0)
+    pinch.testScale = 1.5
+    pinch.testState = .changed
+    canvas.perform(NSSelectorFromString("pinched:"), with: pinch)
+    XCTAssertEqual(model.canvasContent.stamps?.first?.size ?? 0, 84, accuracy: 0.01)
+    pinch.testState = .ended
+    canvas.perform(NSSelectorFromString("pinched:"), with: pinch)
+    XCTAssertEqual(model.content.stamps?.first?.effectiveRotation ?? 0, 180, accuracy: 0.01)
+    XCTAssertEqual(model.content.stamps?.first?.size ?? 0, 84, accuracy: 0.01)
+    XCTAssertEqual(model.history.past.count, historyCount + 1)
+    model.undo()
+    XCTAssertEqual(model.content.stamps?.first?.effectiveRotation, 0)
+    XCTAssertEqual(model.content.stamps?.first?.size, WallContent.defaultStampSize)
+  }
+
+  func testHoldsTextsAndStampsRotateRenderAndRoundTrip() throws {
+    var document = try makeDocument()
+    let hold = Hold(
+      position: WallPoint(x: 0.2, y: 0.3), radiusX: 0.1, radiusY: 0.04, shape: .rectangle)
+    let text = WallText(position: WallPoint(x: 0.5, y: 0.5), text: "Pinto")
+    let stamp = WallStamp(
+      position: WallPoint(x: 0.8, y: 0.7), kind: .arrow, size: 72)
+    document.content.holds = [hold]
+    document.content.texts = [text]
+    document.content.stamps = [stamp]
+    let model = try EditorModel(document: document)
+
+    let originalImage = SceneRenderer.render(image: image(), content: model.content)
+    let selections: [(EditorSelection, Double)] = [
+      (.hold(hold.id), 35),
+      (.text(text.id), -25),
+      (.stamp(stamp.id), 90),
+    ]
+    for (selection, degrees) in selections {
+      model.selection = selection
+      let original = model.content
+      model.beginGesture()
+      model.rotateSelection(by: degrees, from: original)
+      XCTAssertNotEqual(model.canvasContent, original)
+      model.endGesture()
+      XCTAssertNotEqual(
+        SceneRenderer.render(image: image(), content: model.content).pngData(),
+        originalImage.pngData())
+      model.undo()
+      XCTAssertEqual(model.content, original)
+      model.redo()
+    }
+
+    let encoded = try JSONEncoder().encode(model.content)
+    XCTAssertEqual(try JSONDecoder().decode(WallContent.self, from: encoded), model.content)
+  }
+
+  func testLegacyAnnotationsDecodeWithoutRotationFields() throws {
+    var document = try makeDocument()
+    document.content.holds = [Hold(position: WallPoint(x: 0.2, y: 0.3))]
+    document.content.texts = [
+      WallText(position: WallPoint(x: 0.5, y: 0.5), text: "Old")
+    ]
+    document.content.stamps = [
+      WallStamp(position: WallPoint(x: 0.8, y: 0.7), kind: .japaneseStart)
+    ]
+    let encoded = try JSONEncoder().encode(document)
+    var root = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+    var content = try XCTUnwrap(root["content"] as? [String: Any])
+    for key in ["holds", "texts", "stamps"] {
+      let annotations = try XCTUnwrap(content[key] as? [[String: Any]])
+      content[key] = annotations.map { annotation in
+        var annotation = annotation
+        annotation.removeValue(forKey: "rotation")
+        return annotation
+      }
+    }
+    root["content"] = content
+
+    let legacyData = try JSONSerialization.data(withJSONObject: root)
+    let restored = try JSONDecoder().decode(WallDocument.self, from: legacyData)
+    XCTAssertEqual(restored.content.holds.first?.effectiveRotation, 0)
+    XCTAssertEqual(restored.content.texts.first?.effectiveRotation, 0)
+    XCTAssertEqual(restored.content.stamps?.first?.effectiveRotation, 0)
   }
 
   func testExcludedSelectedStampDoesNotChangeStaticAnnotationRendering() throws {

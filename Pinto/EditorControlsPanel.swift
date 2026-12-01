@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct EditorControlsPanel<HoldControls: View, Content: View>: View {
+  var contentAlignment: Alignment = .bottom
   @ViewBuilder let holdControls: HoldControls
   @ViewBuilder let content: Content
 
@@ -12,7 +13,7 @@ struct EditorControlsPanel<HoldControls: View, Content: View>: View {
       GeometryReader { viewport in
         ScrollView(.vertical, showsIndicators: false) {
           paddedControls(content)
-            .frame(minHeight: viewport.size.height, alignment: .bottom)
+            .frame(minHeight: viewport.size.height, alignment: contentAlignment)
         }
         .scrollBounceBehavior(.basedOnSize)
       }

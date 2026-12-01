@@ -108,7 +108,7 @@ struct EditorView: View {
 
           Button("キャンセル", role: .cancel) {}
         } message: {
-          Text("ホールド・文字・スタンプ・ルートをすべて削除します。\n壁の写真と設定は残ります。操作後は「元に戻す」で取り消せます。")
+          Text("ホールド・文字・スタンプ・ラクガキ・ルートをすべて削除します。\n壁の写真と設定は残ります。操作後は「元に戻す」で取り消せます。")
         }
         .tint(Color(uiColor: .label))
     }
@@ -142,6 +142,7 @@ struct EditorView: View {
       $0.holds = []
       $0.texts = []
       $0.stamps = []
+      $0.doodles = []
       $0.route = []
     }
     model.selection = nil
