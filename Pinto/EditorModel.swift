@@ -419,7 +419,8 @@ final class EditorModel: ObservableObject {
       if let old = original.stamps?.first(where: { $0.id == id }),
         let index = gesturePreview?.stamps?.firstIndex(where: { $0.id == id })
       {
-        gesturePreview?.stamps?[index].rotation = normalizedRotation(old.effectiveRotation + degrees)
+        gesturePreview?.stamps?[index].rotation = normalizedRotation(
+          old.effectiveRotation + degrees)
       }
     case nil: break
     }
