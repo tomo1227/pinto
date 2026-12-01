@@ -1252,8 +1252,7 @@ final class PintoTests: XCTestCase {
       if isText {
         model.tool = .text
         model.promptText(at: WallPoint(x: 0.4, y: 0.5))
-        model.textDraft = "削除"
-        model.commitText()
+        model.commitText("削除")
         model.textPrompt = false
       } else {
         model.content.autoDetectHolds = false
@@ -1360,8 +1359,7 @@ final class PintoTests: XCTestCase {
     model.promptText(at: WallPoint(x: 0.5, y: 0.5))
 
     XCTAssertEqual(model.activeStyle.color, "#FFFEFA")
-    model.textDraft = "テキスト"
-    model.commitText()
+    model.commitText("テキスト")
     XCTAssertEqual(model.content.texts.first?.style.color, "#FFFEFA")
     XCTAssertEqual(model.content.holdStyle.color, "#202522")
   }
@@ -1370,7 +1368,6 @@ final class PintoTests: XCTestCase {
     let model = try EditorModel(document: makeDocument())
     model.tool = .text
     model.promptText(at: WallPoint(x: 0.5, y: 0.5))
-    model.textDraft = "文字装飾"
     model.updateStyle {
       $0.color = "#E55050"
       $0.fontFamily = .serif
@@ -1383,26 +1380,64 @@ final class PintoTests: XCTestCase {
     let newStyle = model.activeStyle
     XCTAssertTrue(model.textPrompt)
     XCTAssertTrue(model.editingText)
-    model.commitText()
+    model.commitText("文字装飾")
     let text = try XCTUnwrap(model.content.texts.first)
     XCTAssertEqual(text.style, newStyle)
     XCTAssertEqual(model.content.textStyle, newStyle)
 
     model.promptText(at: text.position, id: text.id)
-    model.textDraft = "再編集"
+    XCTAssertEqual(model.initialTextDraft, "文字装飾")
     model.updateStyle {
       $0.fontFamily = .monospace
       $0.fontWeight = 900
       $0.outlineWidth = 6
     }
     let editedStyle = model.activeStyle
-    model.commitText()
+    model.commitText("再編集")
     XCTAssertEqual(model.content.texts.count, 1)
     XCTAssertEqual(model.content.texts[0].id, text.id)
     XCTAssertEqual(model.content.texts[0].text, "再編集")
     XCTAssertEqual(model.content.texts[0].style.color, "#E55050")
     XCTAssertEqual(model.content.texts[0].style, editedStyle)
     XCTAssertEqual(model.content.textStyle, editedStyle)
+  }
+
+  func testTextToolOpensDraftsOverHolds() throws {
+    let existingPosition = WallPoint(x: 0.3, y: 0.4)
+    let newPosition = WallPoint(x: 0.7, y: 0.6)
+    let text = WallText(position: existingPosition, text: "元の文字")
+    var document = try makeDocument()
+    document.content.texts = [
+      text,
+      WallText(position: WallPoint(x: 0.8, y: 0.2), text: "別の文字"),
+    ]
+    document.content.holds = [existingPosition, newPosition].map {
+      Hold(position: $0, radiusX: 0.1, radiusY: 0.1)
+    }
+    let model = try EditorModel(document: document)
+    model.tool = .text
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let frame = CanvasViewport().imageRect(in: canvas.bounds, imageSize: model.image.size)
+    let tap = SimulatedTap()
+
+    tap.testLocation = CanvasViewport.canvasPoint(existingPosition, in: frame)
+    canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    XCTAssertTrue(model.textPrompt)
+    XCTAssertEqual(model.selection, .text(text.id))
+    XCTAssertEqual(model.initialTextDraft, text.text)
+
+    model.textPrompt = false
+    tap.testLocation = CanvasViewport.canvasPoint(newPosition, in: frame)
+    canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    XCTAssertTrue(model.textPrompt)
+    XCTAssertNil(model.selection)
+    XCTAssertTrue(model.initialTextDraft.isEmpty)
+    model.commitText("新しい文字")
+    let placed = try XCTUnwrap(model.content.texts.last)
+    XCTAssertEqual(placed.position.x, newPosition.x, accuracy: 0.001)
+    XCTAssertEqual(placed.position.y, newPosition.y, accuracy: 0.001)
   }
 
   func testEditorControlsPanelMatchesHoldHeightForShortAndTallContent() {
@@ -1600,9 +1635,7 @@ final class PintoTests: XCTestCase {
       let model = try EditorModel(document: document)
       model.selection = .text(text.id)
       model.promptText(at: text.position, id: text.id)
-      model.textDraft = draft
-
-      model.commitText()
+      model.commitText(draft)
 
       XCTAssertEqual(model.content.texts, [other])
       XCTAssertNil(model.selection)
@@ -1620,9 +1653,7 @@ final class PintoTests: XCTestCase {
       let model = try EditorModel(document: makeDocument())
       let original = model.content
       model.promptText(at: WallPoint(x: 0.5, y: 0.5))
-      model.textDraft = draft
-
-      model.commitText()
+      model.commitText(draft)
 
       XCTAssertEqual(model.content, original)
       XCTAssertNil(model.selection)
@@ -1634,14 +1665,12 @@ final class PintoTests: XCTestCase {
   func testTextCompletionTrimsWhitespaceWithoutDeletingNonemptyText() throws {
     let model = try EditorModel(document: makeDocument())
     model.promptText(at: WallPoint(x: 0.5, y: 0.5))
-    model.textDraft = " \n文字　"
-    model.commitText()
+    model.commitText(" \n文字　")
     let text = try XCTUnwrap(model.content.texts.first)
     XCTAssertEqual(text.text, "文字")
 
     model.promptText(at: text.position, id: text.id)
-    model.textDraft = "　更新 \n"
-    model.commitText()
+    model.commitText("　更新 \n")
     XCTAssertEqual(model.content.texts.count, 1)
     XCTAssertEqual(model.content.texts[0].id, text.id)
     XCTAssertEqual(model.content.texts[0].text, "更新")
@@ -1717,8 +1746,7 @@ final class PintoTests: XCTestCase {
         if isText {
           model.tool = .text
           model.promptText(at: WallPoint(x: 0.5, y: 0.5))
-          model.textDraft = "サイズ変更"
-          model.commitText()
+          model.commitText("サイズ変更")
         } else {
           model.content.autoDetectHolds = false
           await model.addHold(at: WallPoint(x: 0.5, y: 0.5))

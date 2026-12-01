@@ -4,9 +4,21 @@ import SwiftUI
 struct EditorTextEntryOverlay<Controls: View>: View {
   let style: MarkStyle
   let cancelTextEntry: () -> Void
-  let finishTextEntry: () -> Void
-  @Binding var text: String
-  @ViewBuilder let controls: Controls
+  let finishTextEntry: (String) -> Void
+  let controls: Controls
+  @State private var text: String
+
+  init(
+    style: MarkStyle, cancelTextEntry: @escaping () -> Void,
+    finishTextEntry: @escaping (String) -> Void, initialText: String,
+    @ViewBuilder controls: () -> Controls
+  ) {
+    self.style = style
+    self.cancelTextEntry = cancelTextEntry
+    self.finishTextEntry = finishTextEntry
+    self.controls = controls()
+    _text = State(initialValue: initialText)
+  }
 
   var body: some View {
     VStack(spacing: 12) {
@@ -30,11 +42,11 @@ struct EditorTextEntryOverlay<Controls: View>: View {
       // Taps outside the buttons and text entry end the input like Done.
       Color.black.opacity(0.76)
         .ignoresSafeArea()
-        .onTapGesture(perform: finishTextEntry)
+        .onTapGesture(perform: submit)
         // The Done button already exposes this action to VoiceOver.
         .accessibilityHidden(true)
     }
-    .preferredColorScheme(.dark)
+    .environment(\.colorScheme, .dark)
   }
 
   @ViewBuilder
@@ -60,12 +72,12 @@ struct EditorTextEntryOverlay<Controls: View>: View {
   @ViewBuilder
   private var doneButton: some View {
     if #available(iOS 26, *) {
-      Button("完了", action: finishTextEntry)
+      Button("完了", action: submit)
         .buttonStyle(.glassProminent)
         .buttonBorderShape(.capsule)
         .controlSize(.large)
     } else {
-      Button(action: finishTextEntry) {
+      Button(action: submit) {
         Text("完了")
           .font(.headline)
           .foregroundStyle(.primary)
@@ -83,5 +95,9 @@ struct EditorTextEntryOverlay<Controls: View>: View {
     } else {
       controls.background(.regularMaterial, in: .rect(cornerRadius: 12))
     }
+  }
+
+  private func submit() {
+    finishTextEntry(text)
   }
 }

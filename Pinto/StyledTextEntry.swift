@@ -5,7 +5,9 @@ struct StyledTextEntry: UIViewRepresentable {
   let style: MarkStyle
 
   func makeUIView(context: Context) -> StyledTextEntryView {
-    StyledTextEntryView(frame: .zero)
+    let view = StyledTextEntryView(frame: .zero)
+    view.overrideUserInterfaceStyle = context.environment.colorScheme == .dark ? .dark : .light
+    return view
   }
 
   func updateUIView(_ view: StyledTextEntryView, context: Context) {

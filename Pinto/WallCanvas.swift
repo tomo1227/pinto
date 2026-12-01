@@ -317,7 +317,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     return rect?.offsetBy(dx: imageRect.minX, dy: imageRect.minY)
   }
 
-  private func hit(_ point: CGPoint) -> EditorSelection? {
+  private func hit(_ point: CGPoint, includingHolds: Bool = true) -> EditorSelection? {
     let p = local(point)
     let size = imageRect.size
     let content = model.canvasContent
@@ -326,6 +326,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         return .text(text.id)
       }
     }
+    guard includingHolds else { return nil }
     for hold in content.holds.reversed() {
       if SceneRenderer.holdPath(hold, content: content, size: size, padding: 8).contains(p) {
         return .hold(hold.id)
@@ -340,7 +341,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       model.selection = nil
       return
     }
-    let target = hit(point)
+    let target = hit(point, includingHolds: model.tool != .text)
     switch model.tool {
     case .pan: model.selection = nil
     case .eraser:

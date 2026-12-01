@@ -25,10 +25,11 @@ struct EditorView: View {
           }
         }
         .allowsHitTesting(!model.textPrompt)
+        .ignoresSafeArea(.keyboard)
       if model.textPrompt {
         EditorTextEntryOverlay(
           style: model.activeStyle, cancelTextEntry: cancelTextEntry,
-          finishTextEntry: finishTextEntry, text: $model.textDraft
+          finishTextEntry: finishTextEntry, initialText: model.initialTextDraft
         ) {
           EditorToolControlsPanel(model: model, mode: .textEntry)
         }
@@ -176,8 +177,8 @@ struct EditorView: View {
     model.textPrompt = false
   }
 
-  private func finishTextEntry() {
-    model.commitText()
+  private func finishTextEntry(_ draft: String) {
+    model.commitText(draft)
     model.textPrompt = false
   }
 
