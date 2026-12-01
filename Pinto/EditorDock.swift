@@ -20,7 +20,7 @@ struct EditorDock: View {
 
   private var activeToolHasEditingControls: Bool {
     switch model.tool {
-    case .hold, .route, .stamp, .text: return true
+    case .hold, .stamp, .text: return true
     case .pan, .eraser: return false
     }
   }
@@ -63,8 +63,13 @@ struct EditorDock: View {
       ForEach(EditorTool.allCases, id: \.self) { tool in
         let isTextDoodling = tool == .text && model.isDoodling
         let label = VStack(spacing: 4) {
-          Image(systemName: isTextDoodling ? "scribble.variable" : tool.icon).font(.title3)
-          Text(isTextDoodling ? "ラクガキ" : tool.title).font(.caption2)
+          Image(systemName: isTextDoodling ? "scribble.variable" : tool.icon)
+            .font(.title3)
+            .frame(height: 24)
+          Text(isTextDoodling ? "ラクガキ" : tool.title)
+            .font(.caption2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 10)
         .foregroundStyle(model.tool == tool ? Color.accentColor : .secondary)
@@ -147,7 +152,10 @@ struct EditorDock: View {
   private func selectTool(_ tool: EditorTool) {
     let isCurrentTool = model.tool == tool
     model.isDoodling = false
-    model.tool = tool
+    if !isCurrentTool {
+      model.selection = nil
+      model.tool = tool
+    }
     if activeToolHasEditingControls {
       setEditorDockExpanded(!isCurrentTool || !editorDockExpanded)
     }

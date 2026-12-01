@@ -39,9 +39,7 @@ struct EditorToolControlsPanel: View {
 
   private func dockControls(for tool: EditorTool, editingText: Bool) -> some View {
     VStack(alignment: .leading, spacing: 10) {
-      if tool == .route {
-        colorControls(title: "線の色")
-      } else if tool == .stamp {
+      if tool == .stamp {
         stampControls
       } else if tool == .text && model.isDoodling {
         VStack(alignment: .leading, spacing: 10) {
@@ -63,8 +61,14 @@ struct EditorToolControlsPanel: View {
       if tool != .stamp && !(tool == .text && model.isDoodling) {
         styleControls(editingText: editingText && !model.isDoodling)
       }
-      if tool == .route {
-        routeControls
+      HStack {
+        Spacer()
+        Button(role: .destructive) {
+          model.removeSelection()
+        } label: {
+          Label("削除", systemImage: "trash")
+        }
+        .disabled(model.selection == nil)
       }
     }
   }
@@ -96,53 +100,6 @@ struct EditorToolControlsPanel: View {
         .buttonStyle(.plain)
         .accessibilityLabel(kind == .arrow ? "矢印" : kind.title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-      }
-    }
-  }
-
-  private var routeControls: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      VStack(alignment: .leading, spacing: 8) {
-        if let color = model.content.routeNumberColor {
-          EditorColorPalette(selectedColor: color, title: "ルートの数字色") { hex in
-            model.change { $0.routeNumberColor = hex }
-          }
-        } else {
-          EditorControlLabel(title: "ルートの数字色")
-        }
-        Toggle(
-          "ホールドと同じ色",
-          isOn: Binding(
-            get: { model.content.routeNumberColor == nil },
-            set: { sameColor in
-              model.change { $0.routeNumberColor = sameColor ? nil : $0.holdStyle.color }
-            }
-          ))
-      }
-      EditorSliderRow(
-        title:
-          "ルートの数字サイズ",
-        value: Binding(
-          get: { model.content.effectiveRouteNumberSize },
-          set: { value in model.change { $0.routeNumberSize = value } }
-        ),
-        range: 6...60, onReset: model.resetRouteNumberSize)
-      HStack {
-        Button {
-          model.change { $0.showLines.toggle() }
-        } label: {
-          Label("ルート線", systemImage: model.content.showLines ? "eye" : "eye.slash")
-        }
-        .accessibilityValue(model.content.showLines ? "表示" : "非表示")
-        Spacer()
-        Button {
-          model.change { $0.showRouteNumbers = !$0.effectiveShowRouteNumbers }
-        } label: {
-          Label(
-            "ルートの数字",
-            systemImage: model.content.effectiveShowRouteNumbers ? "eye" : "eye.slash")
-        }
-        .accessibilityValue(model.content.effectiveShowRouteNumbers ? "表示" : "非表示")
       }
     }
   }
@@ -233,7 +190,7 @@ struct EditorToolControlsPanel: View {
           }
           .scrollBounceBehavior(.basedOnSize)
         }
-        styleSliderRow("文字サイズ", \.fontSize, in: 6...120)
+        styleSliderRow("文字サイズ", \.fontSize, in: MarkStyle.fontSizeRange)
       } else {
         styleSliderRow("線の太さ", \.width, in: 1...20)
       }

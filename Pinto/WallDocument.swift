@@ -26,11 +26,13 @@ enum TextFamily: String, Codable, CaseIterable {
 }
 
 struct MarkStyle: Codable, Equatable {
+  static let fontSizeRange: ClosedRange<Double> = 6...240
+
   var color = "#202522"
-  var width = 3.0
+  var width = 8.0
   var outlineColor = "#FFFEFA"
   var outlineWidth = 0.0
-  var fontSize = 24.0
+  var fontSize = 40.0
   var fontWeight = 600
   var fontFamily: TextFamily = .sans
   var fontItalic: Bool? = nil
@@ -78,6 +80,7 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
   case englishStart, englishGoal, englishCrux
   case japaneseFight, englishFight
   case japaneseOneShot, japaneseOnSight, japaneseNice
+  case englishAnyFeet, japaneseKante
   case arrow
 
   var id: Self { self }
@@ -95,6 +98,8 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     case .japaneseOneShot: return "一撃!?"
     case .japaneseOnSight: return "オンサイト!!"
     case .japaneseNice: return "ナイス!"
+    case .englishAnyFeet: return "Any\nFeet"
+    case .japaneseKante: return "カンテ\nあり"
     case .arrow: return "→"
     }
   }
@@ -108,6 +113,8 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     case .japaneseFight, .englishFight: return .speech
     case .japaneseOnSight: return .comicBubble
     case .japaneseNice: return .ovalBubble
+    case .englishAnyFeet: return .tag
+    case .japaneseKante: return .speech
     case .arrow: return .none
     }
   }
@@ -120,6 +127,8 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     case .japaneseFight, .englishFight, .japaneseOneShot: return "#F2D13D"
     case .japaneseOnSight: return "#168C81"
     case .japaneseNice: return "#E66C79"
+    case .englishAnyFeet: return "#2589C7"
+    case .japaneseKante: return "#7654A6"
     }
   }
 
@@ -162,7 +171,7 @@ struct WallDoodle: Codable, Equatable, Identifiable {
 
 struct WallContent: Codable, Equatable {
   static let defaultLineStyle = MarkStyle(
-    color: "#F2D13D", width: 4, outlineColor: "#202522", outlineWidth: 0)
+    color: "#F2D13D", width: 8, outlineColor: "#202522", outlineWidth: 0)
   static let defaultRouteNumberSize = 13.0
   static let defaultStampSize = 56.0
 
@@ -203,11 +212,6 @@ struct WallContent: Codable, Equatable {
 
   mutating func removeStamp(_ id: UUID) {
     stamps?.removeAll { $0.id == id }
-  }
-
-  mutating func appendToRoute(_ id: UUID) {
-    guard holds.contains(where: { $0.id == id }), !route.contains(id) else { return }
-    route.append(id)
   }
 
   var grade: String {
@@ -316,7 +320,23 @@ enum WallCatalog {
     ("タイプ", ["スラブ", "オーバーハング", "垂壁", "ルーフ"]),
   ]
   static let colors = [
-    "#202522", "#FFFEFA", "#E55050", "#EF8C31",
-    "#F2D13D", "#2F7A68", "#2589C7", "#7654A6",
+    "#202522", "#FFFEFA", "#F24040", "#F58B1C",
+    "#F9D72D", "#2B9A7A", "#1291DF", "#865EC2",
   ]
+
+  private static let previousColors = [
+    [
+      "#202522", "#FFFEFA", "#E55050", "#EF8C31",
+      "#F2D13D", "#2F7A68", "#2589C7", "#7654A6",
+    ],
+    [
+      "#202522", "#FFFEFA", "#F26464", "#F5A047",
+      "#F9DE56", "#419A80", "#329DDF", "#9272C2",
+    ],
+  ]
+
+  static func colorIndex(for color: String) -> Int? {
+    colors.firstIndex(of: color)
+      ?? previousColors.lazy.compactMap { $0.firstIndex(of: color) }.first
+  }
 }

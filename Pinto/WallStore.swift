@@ -96,7 +96,7 @@ struct WallFiles {
     func validStyle(_ style: MarkStyle) -> Bool {
       validColor(style.color) && validColor(style.outlineColor)
         && (1...20).contains(style.width) && (0...12).contains(style.outlineWidth)
-        && (6...120).contains(style.fontSize)
+        && MarkStyle.fontSizeRange.contains(style.fontSize)
         && [300, 400, 600, 700, 900].contains(style.fontWeight)
     }
     guard url.lastPathComponent == self.url(for: document.id).lastPathComponent,

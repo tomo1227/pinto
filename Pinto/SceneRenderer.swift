@@ -146,11 +146,9 @@ enum SceneRenderer {
   static func stampDrawingRect(_ stamp: WallStamp, size: CGSize) -> CGRect {
     let height = CGFloat(stamp.size) * markUnit(for: size)
     let isArrow = stamp.kind.design == .none
-    let font = UIFont.systemFont(
-      ofSize: height * (isArrow ? 0.72 : stamp.kind.design == .flameFrame ? 0.32 : 0.36),
-      weight: isArrow ? .bold : .black)
+    let font = stampFont(for: stamp.kind, height: height)
     let attributes: [NSAttributedString.Key: Any] = [.font: font]
-    let dimensions = (stamp.kind.title as NSString).size(withAttributes: attributes)
+    let dimensions = stampTextSize(stamp.kind.title, attributes: attributes)
     let width =
       isArrow
       ? max(height * 0.9, dimensions.width + height * 0.12)
@@ -163,6 +161,22 @@ enum SceneRenderer {
       y: max(0, min(size.height - height, center.y - height / 2)),
       width: width,
       height: height)
+  }
+
+  static func stampFont(for kind: WallStampKind, height: CGFloat) -> UIFont {
+    let isArrow = kind.design == .none
+    let isMultiline = kind.title.contains("\n")
+    let size =
+      height
+      * (isArrow ? 0.72 : kind.design == .flameFrame ? 0.32 : isMultiline ? 0.29 : 0.36)
+    let fallback = UIFont.systemFont(ofSize: size, weight: isArrow ? .bold : .black)
+    switch kind {
+    case .englishStart, .englishGoal, .englishAnyFeet:
+      return namedFont(
+        "AvenirNext-DemiBold", fallback: UIFont.systemFont(ofSize: size, weight: .bold))
+    default:
+      return fallback
+    }
   }
 
   static func stampRect(_ stamp: WallStamp, size: CGSize) -> CGRect {
@@ -279,6 +293,31 @@ enum SceneRenderer {
     return CGPoint(x: rect.midX, y: rect.midY + verticalOffset)
   }
 
+  private static func stampTextSize(
+    _ title: String, attributes: [NSAttributedString.Key: Any]
+  ) -> CGSize {
+    let lineSizes = title.components(separatedBy: "\n").map {
+      ($0 as NSString).size(withAttributes: attributes)
+    }
+    return CGSize(
+      width: lineSizes.map(\.width).max() ?? 0,
+      height: lineSizes.reduce(0) { $0 + $1.height })
+  }
+
+  private static func drawStampTitle(
+    _ title: String, centeredAt center: CGPoint, attributes: [NSAttributedString.Key: Any]
+  ) {
+    let lines = title.components(separatedBy: "\n")
+    let lineSizes = lines.map { ($0 as NSString).size(withAttributes: attributes) }
+    var y = center.y - lineSizes.reduce(0) { $0 + $1.height } / 2
+    for (line, dimensions) in zip(lines, lineSizes) {
+      (line as NSString).draw(
+        at: CGPoint(x: center.x - dimensions.width / 2, y: y),
+        withAttributes: attributes)
+      y += dimensions.height
+    }
+  }
+
   static func drawStamp(_ stamp: WallStamp, size: CGSize, context: CGContext) {
     let rect = stampDrawingRect(stamp, size: size)
     context.saveGState()
@@ -287,22 +326,15 @@ enum SceneRenderer {
     context.translateBy(x: -rect.midX, y: -rect.midY)
     let height = rect.height
     let isArrow = stamp.kind.design == .none
-    let font = UIFont.systemFont(
-      ofSize: height * (isArrow ? 0.72 : stamp.kind.design == .flameFrame ? 0.32 : 0.36),
-      weight: isArrow ? .bold : .black)
-    let title = stamp.kind.title as NSString
+    let font = stampFont(for: stamp.kind, height: height)
+    let title = stamp.kind.title
     if isArrow {
       let attributes: [NSAttributedString.Key: Any] = [
         .font: font,
         .foregroundColor: UIColor(hex: stamp.kind.color),
       ]
-      let dimensions = title.size(withAttributes: attributes)
       let center = stampTextCenter(in: rect, design: stamp.kind.design)
-      title.draw(
-        at: CGPoint(
-          x: center.x - dimensions.width / 2,
-          y: center.y - dimensions.height / 2),
-        withAttributes: attributes)
+      drawStampTitle(title, centeredAt: center, attributes: attributes)
       context.restoreGState()
       return
     }
@@ -326,13 +358,8 @@ enum SceneRenderer {
       .strokeColor: UIColor(hex: outline),
       .strokeWidth: -7.0,
     ]
-    let dimensions = title.size(withAttributes: attributes)
     let center = stampTextCenter(in: rect, design: stamp.kind.design)
-    title.draw(
-      at: CGPoint(
-        x: center.x - dimensions.width / 2,
-        y: center.y - dimensions.height / 2),
-      withAttributes: attributes)
+    drawStampTitle(title, centeredAt: center, attributes: attributes)
     context.restoreGState()
   }
 

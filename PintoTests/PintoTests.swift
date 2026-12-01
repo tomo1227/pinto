@@ -107,6 +107,19 @@ final class PintoTests: XCTestCase {
     WallDocument(imageData: try image().normalizedPNG(), content: WallContent(name: "テスト壁"))
   }
 
+  private func dragCanvas(_ canvas: CanvasView, from start: CGPoint, to end: CGPoint) {
+    let gesture = SimulatedPan()
+    gesture.testLocation = start
+    gesture.testState = .began
+    canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+    gesture.testLocation = end
+    gesture.testTranslation = CGPoint(x: end.x - start.x, y: end.y - start.y)
+    gesture.testState = .changed
+    canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+    gesture.testState = .ended
+    canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+  }
+
   func testSystemLaunchScreenShowsOnlyTheSharedBackground() throws {
     let bundle = Bundle.main
     XCTAssertNil(bundle.object(forInfoDictionaryKey: "UILaunchStoryboardName"))
@@ -479,17 +492,35 @@ final class PintoTests: XCTestCase {
     XCTAssertNotEqual(small, large)
   }
 
-  func testStampChoicesReplaceRouteTool() {
+  func testEditorToolListContainsOnlyAvailableTools() {
     XCTAssertEqual(EditorTool.allCases, [.pan, .hold, .stamp, .text, .eraser])
     XCTAssertEqual(
       WallStampKind.allCases.map(\.title),
       [
         "スタート", "ゴール", "核心", "Start", "Goal", "Crux", "がんば！", "Fight!",
-        "一撃!?", "オンサイト!!", "ナイス!", "→",
+        "一撃!?", "オンサイト!!", "ナイス!", "Any\nFeet", "カンテ\nあり", "→",
       ])
     XCTAssertGreaterThan(Set(WallStampKind.allCases.map(\.design)).count, 4)
     XCTAssertEqual(WallStampKind.japaneseCrux.design, .flameFrame)
     XCTAssertEqual(WallStampKind.englishCrux.design, .flameFrame)
+    XCTAssertTrue(WallStampKind.englishAnyFeet.title.contains("\n"))
+    XCTAssertTrue(WallStampKind.japaneseKante.title.contains("\n"))
+  }
+
+  func testTwoLineStampPreviewsRender() {
+    let anyFeet = SceneRenderer.stampPreviewImage(for: .englishAnyFeet)
+    let kante = SceneRenderer.stampPreviewImage(for: .japaneseKante)
+
+    XCTAssertGreaterThan(anyFeet.size.width, 0)
+    XCTAssertGreaterThan(anyFeet.size.height, 0)
+    XCTAssertGreaterThan(kante.size.width, 0)
+    XCTAssertGreaterThan(kante.size.height, 0)
+  }
+
+  func testEnglishRouteStampsUseReadableFont() {
+    for kind in [WallStampKind.englishStart, .englishGoal, .englishAnyFeet] {
+      XCTAssertEqual(SceneRenderer.stampFont(for: kind, height: 56).fontName, "AvenirNext-DemiBold")
+    }
   }
 
   func testArrowStampPreviewIsUnenclosed() {
@@ -528,6 +559,41 @@ final class PintoTests: XCTestCase {
     XCTAssertTrue(model.content.stamps?.isEmpty == true)
     model.undo()
     XCTAssertEqual(model.content.stamps, [stamp])
+  }
+
+  func testSelectingObjectSwitchesToMatchingEditorTool() throws {
+    let textPosition = WallPoint(x: 0.25, y: 0.25)
+    let holdPosition = WallPoint(x: 0.5, y: 0.5)
+    let stampPosition = WallPoint(x: 0.75, y: 0.75)
+    var document = try makeDocument()
+    let text = WallText(position: textPosition, text: "選択")
+    let hold = Hold(position: holdPosition, radiusX: 0.05, radiusY: 0.05)
+    let stamp = WallStamp(position: stampPosition, kind: .japaneseStart)
+    document.content.texts = [text]
+    document.content.holds = [hold]
+    document.content.stamps = [stamp]
+
+    let model = try EditorModel(document: document)
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let imageFrame = CanvasViewport().imageRect(in: canvas.bounds, imageSize: model.image.size)
+    let selections: [(WallPoint, EditorSelection, EditorTool)] = [
+      (textPosition, .text(text.id), .text),
+      (holdPosition, .hold(hold.id), .hold),
+      (stampPosition, .stamp(stamp.id), .stamp),
+    ]
+
+    for (position, selection, tool) in selections {
+      model.tool = .hold
+      model.selection = nil
+      let tap = SimulatedTap()
+      tap.testLocation = CanvasViewport.canvasPoint(position, in: imageFrame)
+      canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+
+      XCTAssertEqual(model.selection, selection)
+      XCTAssertEqual(model.tool, tool)
+    }
   }
 
   func testDoodleGestureRendersPersistsAndSupportsUndoRedo() throws {
@@ -793,8 +859,11 @@ final class PintoTests: XCTestCase {
     let original = model.content
     let historyCount = model.history.past.count
 
+    XCTAssertFalse(model.isSelectionGestureActive)
     model.beginGesture()
+    XCTAssertTrue(model.isSelectionGestureActive)
     model.moveSelection(to: WallPoint(x: 0.6, y: 0.6))
+    XCTAssertTrue(model.isSelectionGestureActive)
     model.resizeSelection(x: 1.5, y: 1.5, from: original)
     XCTAssertEqual(model.content, original)
     XCTAssertEqual(model.canvasContent.stamps?.first?.position, WallPoint(x: 0.6, y: 0.6))
@@ -804,8 +873,27 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.history.past.count, historyCount + 1)
     XCTAssertEqual(model.content.stamps?.first?.position, WallPoint(x: 0.6, y: 0.6))
     XCTAssertEqual(model.content.stamps?.first?.size, 84)
+    XCTAssertFalse(model.isSelectionGestureActive)
     model.undo()
     XCTAssertEqual(model.content, original)
+  }
+
+  func testTextGestureCanResizeToExpandedFontSizeLimit() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .text
+    model.promptText(at: WallPoint(x: 0.5, y: 0.5))
+    model.commitText("サイズ変更")
+    model.updateStyle { $0.fontSize = 100 }
+    let original = model.content
+
+    model.beginGesture()
+    model.resizeSelection(x: 3, y: 3, from: original)
+
+    XCTAssertEqual(
+      model.canvasContent.texts.first?.style.fontSize,
+      MarkStyle.fontSizeRange.upperBound)
+    model.endGesture()
+    XCTAssertEqual(model.content.texts.first?.style.fontSize, MarkStyle.fontSizeRange.upperBound)
   }
 
   func testOlderWallDocumentsDecodeWithoutStampFields() throws {
@@ -854,6 +942,26 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(document.content.holds, [hold])
   }
 
+  func testPaletteRecognizesPreviousColors() {
+    let previousColors = [
+      [
+        "#202522", "#FFFEFA", "#E55050", "#EF8C31",
+        "#F2D13D", "#2F7A68", "#2589C7", "#7654A6",
+      ],
+      [
+        "#202522", "#FFFEFA", "#F26464", "#F5A047",
+        "#F9DE56", "#419A80", "#329DDF", "#9272C2",
+      ],
+    ]
+    for palette in previousColors {
+      for (index, color) in palette.enumerated() {
+        XCTAssertEqual(WallCatalog.colorIndex(for: color), index)
+        XCTAssertEqual(WallCatalog.colorIndex(for: WallCatalog.colors[index]), index)
+      }
+    }
+    XCTAssertNil(WallCatalog.colorIndex(for: "#123456"))
+  }
+
   func testRouteNumberColorPersistsAndSupportsUndoRedo() throws {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let files = try WallFiles(directory: directory)
@@ -897,7 +1005,6 @@ final class PintoTests: XCTestCase {
     for size in [6.0, 13.0, 60.0] {
       let document = try makeDocument()
       let model = try EditorModel(document: document)
-      model.tool = .route
       model.change { $0.routeNumberSize = size }
       var expected = document.content
       expected.routeNumberSize = size
@@ -927,7 +1034,7 @@ final class PintoTests: XCTestCase {
     }
     let holdBeforeReset = model.content
     model.resetStyleValue(\.width)
-    XCTAssertEqual(model.activeStyle.width, 3)
+    XCTAssertEqual(model.activeStyle.width, 8)
     XCTAssertEqual(model.activeStyle.outlineWidth, 6)
     model.undo()
     XCTAssertEqual(model.content, holdBeforeReset)
@@ -940,27 +1047,9 @@ final class PintoTests: XCTestCase {
     }
     model.resetStyleValue(\.fontSize)
     model.resetStyleValue(\.outlineWidth)
-    XCTAssertEqual(model.activeStyle.fontSize, 24)
+    XCTAssertEqual(model.activeStyle.fontSize, 40)
     XCTAssertEqual(model.activeStyle.outlineWidth, 0)
     XCTAssertTrue(model.activeStyle.isBold)
-
-    model.tool = .route
-    XCTAssertEqual(model.activeStyle.outlineWidth, 0)
-    model.updateStyle {
-      $0.width = 16
-      $0.outlineWidth = 5
-    }
-    model.change { $0.routeNumberSize = 42 }
-    model.resetStyleValue(\.width)
-    model.resetStyleValue(\.outlineWidth)
-    XCTAssertEqual(model.activeStyle.width, 4)
-    XCTAssertEqual(model.activeStyle.outlineWidth, 0)
-    model.resetRouteNumberSize()
-    XCTAssertEqual(model.content.effectiveRouteNumberSize, 13)
-    model.undo()
-    XCTAssertEqual(model.content.effectiveRouteNumberSize, 42)
-    model.redo()
-    XCTAssertNil(model.content.routeNumberSize)
   }
 
   func testSliderDoubleTapTargetsCurrentThumbAndNormalChangesDoNotReset() async throws {
@@ -1061,73 +1150,15 @@ final class PintoTests: XCTestCase {
     XCTAssertFalse(model.content.effectiveShowRouteNumbers)
   }
 
-  func testRouteUniquenessAndHoldRemoval() {
+  func testRemovingHoldAlsoRemovesItFromSavedRoute() {
     let first = Hold(position: WallPoint(x: 0.2, y: 0.3))
     let second = Hold(position: WallPoint(x: 0.6, y: 0.7))
     var content = WallContent(name: "壁")
     content.holds = [first, second]
-    content.appendToRoute(first.id)
-    content.appendToRoute(first.id)
-    content.appendToRoute(UUID())
-    content.appendToRoute(second.id)
-    XCTAssertEqual(content.route, [first.id, second.id])
+    content.route = [first.id, second.id]
     content.removeHold(first.id)
     XCTAssertEqual(content.holds.map(\.id), [second.id])
     XCTAssertEqual(content.route, [second.id])
-  }
-
-  func testRouteTapsToggleMembershipWithoutDeletingHoldsWithUndoAndRedo() throws {
-    var document = try makeDocument()
-    let first = Hold(position: WallPoint(x: 0.2, y: 0.5))
-    let second = Hold(position: WallPoint(x: 0.5, y: 0.5))
-    let third = Hold(position: WallPoint(x: 0.8, y: 0.5))
-    document.content.holds = [first, second, third]
-    let model = try EditorModel(document: document)
-    model.tool = .route
-    let canvas = CanvasView(model: model)
-    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
-    let gesture = SimulatedTap()
-    for hold in document.content.holds {
-      gesture.testLocation = SceneRenderer.point(hold.position, in: canvas.bounds.size)
-      canvas.perform(NSSelectorFromString("tapped:"), with: gesture)
-    }
-    XCTAssertEqual(model.content.route, [first.id, second.id, third.id])
-    let beforeRemoval = model.content
-    let historyCount = model.history.past.count
-    gesture.testLocation = SceneRenderer.point(second.position, in: canvas.bounds.size)
-    canvas.perform(NSSelectorFromString("tapped:"), with: gesture)
-    XCTAssertEqual(model.content.route, [first.id, third.id])
-    XCTAssertEqual(model.content.holds, document.content.holds)
-    XCTAssertEqual(model.history.past.count, historyCount + 1)
-    model.undo()
-    XCTAssertEqual(model.content, beforeRemoval)
-    model.redo()
-    XCTAssertEqual(model.content.route, [first.id, third.id])
-    canvas.perform(NSSelectorFromString("tapped:"), with: gesture)
-    XCTAssertEqual(model.content.route, [first.id, third.id, second.id])
-    XCTAssertEqual(model.content.holds, document.content.holds)
-    XCTAssertEqual(model.selection, .hold(second.id))
-  }
-
-  func testRouteIgnoresEmptySpaceTextAndUnknownHolds() throws {
-    var document = try makeDocument()
-    let hold = Hold(position: WallPoint(x: 0.2, y: 0.5))
-    document.content.holds = [hold]
-    document.content.route = [hold.id]
-    document.content.texts = [WallText(position: WallPoint(x: 0.5, y: 0.5), text: "文字")]
-    let model = try EditorModel(document: document)
-    model.tool = .route
-    let canvas = CanvasView(model: model)
-    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
-    let gesture = SimulatedTap()
-    for point in [CGPoint(x: 300, y: 400), CGPoint(x: 500, y: 600)] {
-      gesture.testLocation = point
-      canvas.perform(NSSelectorFromString("tapped:"), with: gesture)
-    }
-    model.appendToRoute(UUID())
-    XCTAssertEqual(model.content, document.content)
-    XCTAssertFalse(model.canUndo)
-    XCTAssertNil(model.selection)
   }
 
   func testHistorySupportsRedoBranchingAndBoundedMemory() {
@@ -1261,6 +1292,12 @@ final class PintoTests: XCTestCase {
     wall.content.textStyle.fontSize = -1
     try files.save(wall)
     XCTAssertThrowsError(try files.read(files.url(for: wall.id)))
+    wall.content.textStyle.fontSize = MarkStyle.fontSizeRange.upperBound
+    try files.save(wall)
+    XCTAssertNoThrow(try files.read(files.url(for: wall.id)))
+    wall.content.textStyle.fontSize = MarkStyle.fontSizeRange.upperBound + 1
+    try files.save(wall)
+    XCTAssertThrowsError(try files.read(files.url(for: wall.id)))
   }
 
   func testEditorGestureIsOneUndoStepAndStyleIsUndoable() async throws {
@@ -1350,6 +1387,129 @@ final class PintoTests: XCTestCase {
     }
   }
 
+  func testCanvasInputModeCanDrawHoldsByDraggingInsteadOfTapping() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.content.autoDetectHolds = false
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let start = CGPoint(x: 100, y: 160)
+    let end = CGPoint(x: 160, y: 200)
+
+    dragCanvas(canvas, from: start, to: end)
+    XCTAssertTrue(model.content.holds.isEmpty)
+
+    model.inputMode = .drag
+    canvas.refresh()
+    dragCanvas(canvas, from: start, to: end)
+
+    let hold = try XCTUnwrap(model.content.holds.first)
+    XCTAssertEqual(model.content.holds.count, 1)
+    XCTAssertEqual(hold.position.x, 130.0 / 600, accuracy: 0.001)
+    XCTAssertEqual(hold.position.y, 180.0 / 800, accuracy: 0.001)
+    XCTAssertEqual(hold.radiusX, 0.05, accuracy: 0.001)
+    XCTAssertEqual(hold.radiusY, 0.025, accuracy: 0.001)
+    XCTAssertEqual(model.selection, .hold(hold.id))
+    XCTAssertEqual(model.history.past.count, 1)
+
+    model.undo()
+    XCTAssertTrue(model.content.holds.isEmpty)
+  }
+
+  func testCanvasInputModeButtonTogglesOppositeResetButtonWithoutTitle() throws {
+    let model = try EditorModel(document: makeDocument())
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let button = try XCTUnwrap(
+      canvas.subviews.first { $0.accessibilityIdentifier == "canvasInputMode" } as? UIButton)
+    let resetButton = try XCTUnwrap(
+      canvas.subviews.first { $0.accessibilityIdentifier == "canvasResetViewport" } as? UIButton)
+
+    XCTAssertEqual(resetButton.frame, CGRect(x: 548, y: 748, width: 44, height: 44))
+    XCTAssertEqual(button.frame, CGRect(x: 8, y: 748, width: 44, height: 44))
+    XCTAssertNil(button.configuration?.title)
+    XCTAssertNotNil(button.configuration?.image)
+    XCTAssertEqual(button.accessibilityValue, "タップ")
+    button.sendActions(for: .touchUpInside)
+    XCTAssertEqual(model.inputMode, .drag)
+    XCTAssertNotNil(button.configuration?.image)
+    XCTAssertEqual(button.accessibilityValue, "ドラッグ")
+    button.sendActions(for: .touchUpInside)
+    XCTAssertEqual(model.inputMode, .tap)
+  }
+
+  func testCanvasInputModeDrawsStampWithinDraggedBounds() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .stamp
+    model.inputMode = .drag
+    model.selectedStampKind = .englishStart
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+
+    dragCanvas(canvas, from: CGPoint(x: 100, y: 100), to: CGPoint(x: 220, y: 180))
+
+    let stamp = try XCTUnwrap(model.content.stamps?.first)
+    let frame = SceneRenderer.stampDrawingRect(
+      stamp, size: CGSize(width: 600, height: 800))
+    XCTAssertEqual(frame.midX, 160, accuracy: 0.001)
+    XCTAssertEqual(frame.midY, 140, accuracy: 0.001)
+    XCTAssertLessThanOrEqual(frame.width, 120)
+    XCTAssertLessThanOrEqual(frame.height, 80)
+    XCTAssertEqual(model.selection, .stamp(stamp.id))
+    XCTAssertEqual(model.history.past.count, 1)
+  }
+
+  func testCanvasInputModeUsesDragHeightForNewTextSize() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .text
+    model.inputMode = .drag
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+
+    dragCanvas(canvas, from: CGPoint(x: 100, y: 200), to: CGPoint(x: 250, y: 260))
+
+    XCTAssertTrue(model.textPrompt)
+    XCTAssertEqual(model.activeStyle.fontSize, 60, accuracy: 0.001)
+    model.commitText("ドラッグ文字")
+    let text = try XCTUnwrap(model.content.texts.first)
+    XCTAssertEqual(text.position.x, 100.0 / 600, accuracy: 0.001)
+    XCTAssertEqual(text.position.y, 230.0 / 800, accuracy: 0.001)
+    XCTAssertEqual(text.style.fontSize, 60, accuracy: 0.001)
+  }
+
+  func testCancelingDraggedTextPromptClearsTemporaryFontSize() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .text
+    model.inputMode = .drag
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+
+    dragCanvas(canvas, from: CGPoint(x: 100, y: 200), to: CGPoint(x: 250, y: 260))
+    XCTAssertTrue(model.textPrompt)
+    XCTAssertEqual(model.activeStyle.fontSize, 60, accuracy: 0.001)
+
+    model.cancelTextPrompt()
+
+    XCTAssertFalse(model.textPrompt)
+    XCTAssertEqual(model.activeStyle.fontSize, model.content.textStyle.fontSize)
+    XCTAssertTrue(model.content.texts.isEmpty)
+  }
+
+  func testDraggedTextFontSizeCanBeAdjustedBeforeCommitting() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .text
+    model.promptText(at: WallPoint(x: 0.3, y: 0.4), fontSize: 60)
+    model.updateStyle { $0.fontSize = 32 }
+
+    XCTAssertEqual(model.activeStyle.fontSize, 32)
+    model.commitText("文字")
+    XCTAssertEqual(model.content.texts.first?.style.fontSize, 32)
+  }
+
   func testCircleHandleResizePreservesCircleAndCancellation() throws {
     for cancelled in [false, true] {
       var document = try makeDocument()
@@ -1431,14 +1591,12 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(frame.width, 120, accuracy: 0.001)
     XCTAssertEqual(frame.height, 96, accuracy: 0.001)
 
-    model.tool = .route
+    model.tool = .hold
     let tap = SimulatedTap()
     tap.testLocation = CGPoint(x: frame.maxX - 1, y: frame.maxY - 1)
     canvas.perform(NSSelectorFromString("tapped:"), with: tap)
-    XCTAssertEqual(model.content.route, [hold.id])
     XCTAssertEqual(model.selection, .hold(hold.id))
 
-    model.tool = .hold
     let pan = SimulatedPan()
     pan.testLocation = CanvasView.ResizeHandle.se.position(in: frame.insetBy(dx: -5, dy: -5))
     pan.testState = .began
@@ -1620,7 +1778,7 @@ final class PintoTests: XCTestCase {
     XCTAssertFalse(deleteButton.isEnabled)
   }
 
-  func testResizeHandlesDoNotStartTrashDragOrAppearInRouteTool() async throws {
+  func testResizeHandlesDoNotStartTrashDrag() async throws {
     let model = try EditorModel(document: makeDocument())
     model.content.autoDetectHolds = false
     await model.addHold(at: WallPoint(x: 0.5, y: 0.5))
@@ -1637,22 +1795,24 @@ final class PintoTests: XCTestCase {
     let trash = try XCTUnwrap(
       canvas.subviews.first { $0.accessibilityIdentifier == "canvasTrashTarget" })
     XCTAssertTrue(trash.isHidden)
-    model.tool = .route
-    XCTAssertNil(canvas.resizeHandle(at: start))
   }
 
-  func testLongPressTrashDeletesHoldsAndTextInOneUndoStep() async throws {
+  func testLongPressTrashDeletesHoldsAndTextInOneUndoStep() throws {
     for isText in [false, true] {
-      let model = try EditorModel(document: makeDocument())
+      var document = try makeDocument()
+      if !isText {
+        let hold = Hold(position: WallPoint(x: 0.5, y: 0.5))
+        document.content.holds = [hold]
+        document.content.route = [hold.id]
+      }
+      let model = try EditorModel(document: document)
       if isText {
         model.tool = .text
         model.promptText(at: WallPoint(x: 0.4, y: 0.5))
         model.commitText("削除")
         model.textPrompt = false
       } else {
-        model.content.autoDetectHolds = false
-        await model.addHold(at: WallPoint(x: 0.5, y: 0.5))
-        model.appendToRoute(try XCTUnwrap(model.content.holds.first).id)
+        model.selection = .hold(try XCTUnwrap(model.content.holds.first).id)
       }
       let original = model.content
       let count = model.history.past.count
@@ -1757,6 +1917,73 @@ final class PintoTests: XCTestCase {
     model.commitText("テキスト")
     XCTAssertEqual(model.content.texts.first?.style.color, "#FFFEFA")
     XCTAssertEqual(model.content.holdStyle.color, "#202522")
+  }
+
+  func testTextEntryBackgroundIsTransparentInDragModeAndDimmedInTapMode() throws {
+    let cancel: () -> Void = {}
+    let finish: (String) -> Void = { _ in }
+    for mode in [CanvasInputMode.tap, .drag] {
+      let overlay = EditorTextEntryOverlay(
+        style: MarkStyle(), cancelTextEntry: cancel, finishTextEntry: finish,
+        initialText: "", dimsBackground: mode != .drag
+      ) {
+        Color.clear.frame(height: 1)
+      }
+      let renderer = ImageRenderer(
+        content: ZStack {
+          Color.white
+          overlay
+        }.frame(width: 320, height: 480))
+      renderer.scale = 1
+      let snapshot = try XCTUnwrap(renderer.uiImage)
+      let background = pixel(snapshot, x: 5, y: 240)
+      if mode == .drag {
+        XCTAssertEqual(background, [255, 255, 255, 255])
+      } else {
+        XCTAssertLessThan(background[0], 100)
+      }
+    }
+  }
+
+  func testInlineTextEntryUsesCanvasPositionAndScale() async throws {
+    func entry(in view: UIView) -> StyledTextEntryView? {
+      if let entry = view as? StyledTextEntryView { return entry }
+      return view.subviews.lazy.compactMap { entry(in: $0) }.first
+    }
+
+    let position = WallPoint(x: 0.25, y: 0.4)
+    let imageFrame = CGRect(x: 120, y: 80, width: 300, height: 400)
+    let style = MarkStyle()
+    let cancel: () -> Void = {}
+    let finish: (String) -> Void = { _ in }
+    let overlay = EditorTextEntryOverlay(
+      style: style, cancelTextEntry: cancel, finishTextEntry: finish, initialText: "文字",
+      dimsBackground: false, inlinePosition: position, inlineImageFrame: imageFrame
+    ) {
+      Color.clear.frame(height: 1)
+    }
+    let controller = UIHostingController(rootView: overlay)
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 600, height: 800))
+    window.rootViewController = controller
+    window.isHidden = false
+    defer { window.isHidden = true }
+    controller.view.layoutIfNeeded()
+    await Task.yield()
+    controller.view.layoutIfNeeded()
+    let textView = try XCTUnwrap(entry(in: controller.view))
+    let frame = textView.convert(textView.bounds, to: controller.view)
+    let drawingRect = SceneRenderer.textDrawingRect(
+      WallText(position: position, text: "文字", style: style), size: imageFrame.size)
+    XCTAssertEqual(frame.minX, imageFrame.minX + drawingRect.minX, accuracy: 1)
+    XCTAssertEqual(
+      frame.minY, controller.view.safeAreaInsets.top + imageFrame.minY + drawingRect.minY,
+      accuracy: 1)
+    let font = try XCTUnwrap(textView.typingAttributes[.font] as? UIFont)
+    XCTAssertEqual(font.pointSize, style.fontSize * 0.5, accuracy: 0.01)
+    XCTAssertEqual(textView.textContainerInset, .zero)
+    let paragraph = try XCTUnwrap(
+      textView.typingAttributes[.paragraphStyle] as? NSParagraphStyle)
+    XCTAssertEqual(paragraph.alignment, .left)
   }
 
   func testTextEntryStylesApplyToNewAndExistingText() throws {
@@ -1899,6 +2126,21 @@ final class PintoTests: XCTestCase {
     let transparent = renderer.image { _ in }
     XCTAssertEqual(try XCTUnwrap(rendered.pngData()), try XCTUnwrap(transparent.pngData()))
     XCTAssertEqual(entry.accessibilityLabel, "文字を入力")
+  }
+
+  func testInlineTextEntryDefersScaleChangesDuringJapaneseComposition() throws {
+    let entry = StyledTextEntryView(frame: CGRect(x: 0, y: 0, width: 240, height: 100))
+    let style = MarkStyle()
+    entry.update(text: "", style: style, unit: 1, inline: true)
+    entry.setMarkedText("かな", selectedRange: NSRange(location: 2, length: 0))
+    entry.update(text: "かな", style: style, unit: 0.5, inline: true)
+
+    XCTAssertNotNil(entry.markedTextRange)
+    entry.unmarkText()
+    XCTAssertEqual(entry.text, "かな")
+    let font = try XCTUnwrap(
+      entry.textStorage.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)
+    XCTAssertEqual(font.pointSize, style.fontSize * 0.5, accuracy: 0.01)
   }
 
   func testTextEntryRendersOutlineColorAndFullFontSizeRange() throws {

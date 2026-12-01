@@ -4,8 +4,17 @@ import UIKit
 @MainActor
 struct WallCanvas: UIViewRepresentable {
   @ObservedObject var model: EditorModel
+  @Binding var imageFrame: CGRect
 
-  func makeUIView(context: Context) -> CanvasView { CanvasView(model: model) }
+  func makeUIView(context: Context) -> CanvasView {
+    let view = CanvasView(model: model)
+    view.imageFrameChanged = { frame in
+      DispatchQueue.main.async {
+        if imageFrame != frame { imageFrame = frame }
+      }
+    }
+    return view
+  }
 
   func updateUIView(_ view: CanvasView, context: Context) {
     view.refresh()
@@ -19,6 +28,7 @@ struct WallCanvas: UIViewRepresentable {
 @MainActor
 final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private static let doodlePointSpacing: CGFloat = 1.5
+  var imageFrameChanged: ((CGRect) -> Void)?
 
   enum ResizeHandle: CaseIterable {
     case nw, n, ne, e, se, s, sw, w
@@ -104,15 +114,23 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var annotationExcludedTextID: UUID?
   private var displayedSelection: EditorSelection?
   private var displayedTool: EditorTool?
+  private var displayedInlineTextEditing = false
   private var indexedRoute: [UUID] = []
   private var routeNumbers: [UUID: Int] = [:]
   private let resetViewportButton = UIButton(type: .system)
+  private let inputModeButton = UIButton(type: .system)
   private let deleteSelectionButton = UIButton(type: .system)
   private let trashTarget = UIImageView(image: UIImage(systemName: "trash.fill"))
   private var trashDragStart: CGPoint?
   private var trashHovered = false
   private var pendingHoldPositions: [WallPoint] = []
   private var holdPlacementTask: Task<Void, Never>?
+  private var placementDrawingStart: CGPoint?
+  private var holdDraft: Hold?
+  private var stampDraft: WallStamp?
+  private var textDraftRect: CGRect?
+  private var textDraftPosition: WallPoint?
+  private var textDraftFontSize: Double?
 
   init(model: EditorModel) {
     self.model = model
@@ -128,14 +146,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     annotations.paint = { [weak self] context in self?.drawAnnotations(in: context) }
     selectionOverlay.paint = { [weak self] context in self?.drawSelection(in: context) }
     accessibilityLabel = "課題の編集キャンバス"
-    accessibilityHint = [
-      "タップして配置。ドラッグして移動。",
-      "ラクガキモードではドラッグして線を描画。",
-      "選択枠の四角い点をドラッグしてサイズ変更。",
-      "選択中は2本指のピンチでサイズ変更、指を回して角度変更。",
-      "選択物を長押ししてゴミ箱へドラッグすると削除。",
-      "キャンバスを2本指で移動・拡大。",
-    ].joined()
+    updateAccessibilityHint()
     var resetConfiguration: UIButton.Configuration
     if #available(iOS 26, *) {
       resetConfiguration = .glass()
@@ -152,6 +163,22 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     resetViewportButton.accessibilityIdentifier = "canvasResetViewport"
     resetViewportButton.addTarget(self, action: #selector(resetViewport), for: .touchUpInside)
     addSubview(resetViewportButton)
+    var inputModeConfiguration: UIButton.Configuration
+    if #available(iOS 26, *) {
+      inputModeConfiguration = .glass()
+    } else {
+      inputModeConfiguration = .filled()
+      inputModeConfiguration.baseBackgroundColor = .secondarySystemBackground
+    }
+    inputModeConfiguration.cornerStyle = .capsule
+    inputModeConfiguration.imagePadding = 0
+    inputModeConfiguration.contentInsets = NSDirectionalEdgeInsets(
+      top: 6, leading: 6, bottom: 6, trailing: 6)
+    inputModeButton.configuration = inputModeConfiguration
+    inputModeButton.accessibilityIdentifier = "canvasInputMode"
+    inputModeButton.addTarget(self, action: #selector(toggleInputMode), for: .touchUpInside)
+    updateInputModeButton()
+    addSubview(inputModeButton)
     var deleteConfiguration: UIButton.Configuration
     if #available(iOS 26, *) {
       deleteConfiguration = .glass()
@@ -217,6 +244,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       x: max(bounds.minX, bounds.maxX - buttonSize - inset),
       y: max(bounds.minY, bounds.maxY - buttonSize - inset),
       width: buttonSize, height: buttonSize)
+    inputModeButton.frame = CGRect(
+      x: bounds.minX + inset,
+      y: max(bounds.minY, bounds.maxY - buttonSize - inset),
+      width: buttonSize, height: buttonSize)
     deleteSelectionButton.frame = CGRect(
       x: resetViewportButton.frame.minX,
       y: max(bounds.minY, resetViewportButton.frame.minY - buttonSize - inset),
@@ -227,6 +258,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
   func refresh() {
     if model.tool != .hold { cancelHoldPlacements() }
+    updateInputModeButton()
+    updateAccessibilityHint()
     deleteSelectionButton.isEnabled = model.selection != nil
     if lastRevision != model.viewportRevision {
       viewport = CanvasViewport()
@@ -235,9 +268,50 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     updateLayers()
   }
 
+  private func updateAccessibilityHint() {
+    let placementHint: String
+    if model.inputMode == .drag {
+      switch model.tool {
+      case .hold:
+        placementHint = "空白をドラッグしてホールドを描画。"
+      case .stamp:
+        placementHint = "空白をドラッグしてスタンプの位置と大きさを決めます。"
+      case .text where !model.isDoodling:
+        placementHint = "空白をドラッグして文字の位置と大きさを決めます。"
+      default:
+        placementHint = "タップして配置。ドラッグして移動。"
+      }
+    } else {
+      placementHint = "タップして配置。ドラッグして移動。"
+    }
+    accessibilityHint = [
+      placementHint,
+      "ラクガキモードではドラッグして線を描画。",
+      "選択枠の四角い点をドラッグしてサイズ変更。",
+      "選択中は2本指のピンチでサイズ変更、指を回して角度変更。",
+      "選択物を長押ししてゴミ箱へドラッグすると削除。",
+      "キャンバスを2本指で移動・拡大。",
+    ].joined()
+  }
+
   @objc private func resetViewport() {
     model.resetViewport()
     refresh()
+  }
+
+  @objc private func toggleInputMode() {
+    model.inputMode = model.inputMode == .tap ? .drag : .tap
+    refresh()
+  }
+
+  private func updateInputModeButton() {
+    guard var configuration = inputModeButton.configuration else { return }
+    configuration.title = nil
+    configuration.image = UIImage(systemName: model.inputMode.icon)
+    inputModeButton.configuration = configuration
+    inputModeButton.accessibilityLabel = "入力方法"
+    inputModeButton.accessibilityValue = model.inputMode.title
+    inputModeButton.accessibilityHint = "タップして入力方法を切り替えます"
   }
 
   @objc private func deleteSelection() {
@@ -252,22 +326,26 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private func updateLayers() {
     let frame = imageRect
     let content = model.canvasContent
+    let inlineTextEditing = model.textPrompt && model.inputMode == .drag
+    let selectionToExclude =
+      model.isSelectionGestureActive || model.textPrompt ? model.selection : nil
     let viewportChanged = wallPhoto.frame != frame
+    if viewportChanged { imageFrameChanged?(frame) }
     let contentChanged = displayedContent != content
     let selectedStampID: UUID?
-    if case .stamp(let id) = model.selection {
+    if case .stamp(let id) = selectionToExclude {
       selectedStampID = id
     } else {
       selectedStampID = nil
     }
     let selectedHoldID: UUID?
-    if case .hold(let id) = model.selection {
+    if case .hold(let id) = selectionToExclude {
       selectedHoldID = id
     } else {
       selectedHoldID = nil
     }
     let selectedTextID: UUID?
-    if case .text(let id) = model.selection {
+    if case .text(let id) = selectionToExclude {
       selectedTextID = id
     } else {
       selectedTextID = nil
@@ -301,10 +379,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       updateAccessibilityActions()
     }
     if viewportChanged || contentChanged || displayedSelection != model.selection
+      || displayedInlineTextEditing != inlineTextEditing
       || displayedTool != model.tool
     {
       displayedSelection = model.selection
       displayedTool = model.tool
+      displayedInlineTextEditing = inlineTextEditing
       selectionOverlay.setNeedsDisplay()
     }
   }
@@ -438,29 +518,47 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     context.saveGState()
     context.clip(to: imageRect)
     context.translateBy(x: imageRect.minX, y: imageRect.minY)
-    switch model.selection {
-    case .hold(let id):
-      if let hold = content.holds.first(where: { $0.id == id }) {
-        SceneRenderer.drawHold(
-          hold, content: content, size: imageRect.size,
-          routeNumber: content.effectiveShowRouteNumbers
-            ? content.route.firstIndex(of: id).map { $0 + 1 } : nil)
+    if model.isSelectionGestureActive || model.textPrompt {
+      switch model.selection {
+      case .hold(let id):
+        if let hold = content.holds.first(where: { $0.id == id }) {
+          SceneRenderer.drawHold(
+            hold, content: content, size: imageRect.size,
+            routeNumber: content.effectiveShowRouteNumbers
+              ? content.route.firstIndex(of: id).map { $0 + 1 } : nil)
+        }
+      case .text(let id):
+        if !(model.textPrompt && model.inputMode == .drag),
+          let text = content.texts.first(where: { $0.id == id })
+        {
+          SceneRenderer.drawText(text, size: imageRect.size, context: context)
+        }
+      case .stamp(let id):
+        if let stamp = content.stamps?.first(where: { $0.id == id }) {
+          SceneRenderer.drawStamp(stamp, size: imageRect.size, context: context)
+        }
+      case nil: break
       }
-    case .text(let id):
-      if let text = content.texts.first(where: { $0.id == id }) {
-        SceneRenderer.drawText(text, size: imageRect.size, context: context)
-      }
-    case .stamp(let id):
-      if let stamp = content.stamps?.first(where: { $0.id == id }) {
-        SceneRenderer.drawStamp(stamp, size: imageRect.size, context: context)
-      }
-    case nil: break
+    }
+    if let holdDraft {
+      SceneRenderer.drawHold(holdDraft, content: model.content, size: imageRect.size)
+    }
+    if let stampDraft {
+      SceneRenderer.drawStamp(stampDraft, size: imageRect.size, context: context)
     }
     if let doodle = model.activeDoodle {
       SceneRenderer.drawDoodle(doodle, size: imageRect.size, context: context)
     }
     context.restoreGState()
-    if let frame = selectionUnrotatedRect() {
+    if let textDraftRect {
+      let path = UIBezierPath(rect: textDraftRect)
+      path.lineWidth = 1
+      UIColor.systemBlue.withAlphaComponent(0.7).setStroke()
+      path.stroke()
+    }
+    if !(model.textPrompt && model.inputMode == .drag),
+      let frame = selectionUnrotatedRect()
+    {
       let selectionFrame = frame.insetBy(dx: -5, dy: -5)
       let transform = SceneRenderer.rotationTransform(around: frame, degrees: selectedRotation)
       let path = UIBezierPath(rect: selectionFrame)
@@ -585,18 +683,16 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         model.selection = target
         model.removeSelection()
       }
-    case .route:
-      if case .hold(let id) = target { model.appendToRoute(id) }
     case .stamp:
-      if case .stamp = target {
-        model.selection = target
-      } else {
+      if case .stamp(let id) = target {
+        model.selectObject(.stamp(id))
+      } else if model.inputMode == .tap {
         model.addStamp(at: normalized(point))
       }
     case .hold:
       if let target {
-        model.selection = target
-      } else {
+        model.selectObject(target)
+      } else if model.inputMode == .tap {
         enqueueHold(at: normalized(point))
       }
     case .text:
@@ -604,11 +700,13 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       if case .text(let id) = target,
         let text = model.content.texts.first(where: { $0.id == id })
       {
-        model.selection = target
+        model.selectObject(.text(id))
         model.promptText(at: text.position, id: id)
       } else {
         model.selection = nil
-        model.promptText(at: normalized(point))
+        if model.inputMode == .tap {
+          model.promptText(at: normalized(point))
+        }
       }
     }
     updateLayers()
@@ -671,7 +769,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     holdPlacementTask = Task { [weak self, model] in
       while !Task.isCancelled, let position = self?.nextHoldPosition(), model.tool == .hold {
         if let target = self?.targetForHoldPlacement(at: position) {
-          model.selection = target
+          model.selectObject(target)
         } else {
           await model.addHold(at: position)
         }
@@ -787,7 +885,22 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     case .changed:
       updatePan(translation: translation, location: gesture.location(in: self))
     case .ended:
-      if model.activeDoodle != nil {
+      if let start = placementDrawingStart {
+        updatePlacementDraft(from: start, to: gesture.location(in: self))
+        switch model.tool {
+        case .hold:
+          if let holdDraft { model.addDrawnHold(holdDraft) }
+        case .stamp:
+          if let stampDraft { model.addDrawnStamp(stampDraft) }
+        case .text:
+          if let textDraftPosition, let textDraftFontSize {
+            model.promptText(at: textDraftPosition, fontSize: textDraftFontSize)
+          }
+        case .pan, .eraser:
+          break
+        }
+        clearPlacementDraft()
+      } else if model.activeDoodle != nil {
         appendDoodlePoint(at: gesture.location(in: self))
         model.finishDoodle()
         lastDoodleSample = nil
@@ -798,6 +911,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     case .cancelled, .failed:
       if gestureOriginal != nil { model.cancelGesture() }
       gestureOriginal = nil
+      if placementDrawingStart != nil { clearPlacementDraft() }
       if model.activeDoodle != nil {
         model.cancelDoodle()
         lastDoodleSample = nil
@@ -820,8 +934,28 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       lastDoodleSample = start
       return true
     }
+
+    let supportsDragPlacement =
+      model.tool == .hold || model.tool == .stamp || model.tool == .text
+    if model.inputMode == .drag, supportsDragPlacement,
+      imageRect.contains(start), hit(start) == nil
+    {
+      model.selection = nil
+      placementDrawingStart = start
+      updatePlacementDraft(from: start, to: start)
+      return true
+    }
     resizeHandle = resizeHandle(at: start)
-    if resizeHandle == nil { model.selection = hit(start) }
+    if resizeHandle == nil {
+      let target = hit(start)
+      if model.tool == .hold || model.tool == .stamp || model.tool == .text,
+        let target
+      {
+        model.selectObject(target)
+      } else {
+        model.selection = target
+      }
+    }
     guard model.selection != nil,
       model.tool == .hold || model.tool == .stamp || model.tool == .text
     else { return false }
@@ -836,6 +970,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private func updatePan(translation: CGPoint, location: CGPoint) {
     if movingViewport {
       viewport.pan(by: translation, from: dragOrigin)
+      return
+    }
+    if let start = placementDrawingStart {
+      updatePlacementDraft(from: start, to: location)
       return
     }
     if model.activeDoodle != nil {
@@ -854,6 +992,92 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
           x: positionOrigin.x + translation.x / imageRect.width,
           y: positionOrigin.y + translation.y / imageRect.height))
     }
+  }
+
+  private func updatePlacementDraft(from start: CGPoint, to end: CGPoint) {
+    switch model.tool {
+    case .hold:
+      updateHoldDraft(from: start, to: end)
+    case .stamp:
+      updateStampDraft(from: start, to: end)
+    case .text:
+      updateTextDraft(from: start, to: end)
+    case .pan, .eraser:
+      break
+    }
+  }
+
+  private func drawingRect(from start: CGPoint, to end: CGPoint) -> CGRect? {
+    guard imageRect.width > 0, imageRect.height > 0 else { return nil }
+    let boundedStart = CGPoint(
+      x: min(max(start.x, imageRect.minX), imageRect.maxX),
+      y: min(max(start.y, imageRect.minY), imageRect.maxY))
+    let boundedEnd = CGPoint(
+      x: min(max(end.x, imageRect.minX), imageRect.maxX),
+      y: min(max(end.y, imageRect.minY), imageRect.maxY))
+    return CGRect(
+      x: min(boundedStart.x, boundedEnd.x),
+      y: min(boundedStart.y, boundedEnd.y),
+      width: abs(boundedEnd.x - boundedStart.x),
+      height: abs(boundedEnd.y - boundedStart.y))
+  }
+
+  private func updateHoldDraft(from start: CGPoint, to end: CGPoint) {
+    guard let rect = drawingRect(from: start, to: end) else { return }
+    var radiusX = max(3, rect.width / 2)
+    var radiusY = max(3, rect.height / 2)
+    let shape = model.content.newHoldShape ?? .oval
+    if shape == .oval && !model.content.allowEllipses {
+      let radius = max(radiusX, radiusY)
+      radiusX = radius
+      radiusY = radius
+    }
+    holdDraft = Hold(
+      position: normalized(CGPoint(x: rect.midX, y: rect.midY)),
+      radiusX: Double(radiusX / imageRect.width),
+      radiusY: Double(radiusY / imageRect.height),
+      style: model.content.holdStyle,
+      shape: model.content.newHoldShape)
+    selectionOverlay.setNeedsDisplay()
+  }
+
+  private func updateStampDraft(from start: CGPoint, to end: CGPoint) {
+    guard let rect = drawingRect(from: start, to: end) else { return }
+    let probe = WallStamp(
+      position: WallPoint(x: 0.5, y: 0.5), kind: model.selectedStampKind)
+    let probeRect = SceneRenderer.stampDrawingRect(probe, size: imageRect.size)
+    let aspectRatio = probeRect.width / max(probeRect.height, 1)
+    let height = max(12, min(rect.height, rect.width / aspectRatio))
+    let size = Double(height / SceneRenderer.markUnit(for: imageRect.size))
+    stampDraft = WallStamp(
+      position: normalized(CGPoint(x: rect.midX, y: rect.midY)),
+      kind: model.selectedStampKind, size: size)
+    selectionOverlay.setNeedsDisplay()
+  }
+
+  private func updateTextDraft(from start: CGPoint, to end: CGPoint) {
+    guard let rect = drawingRect(from: start, to: end) else { return }
+    let previewWidth = min(imageRect.width, max(6, rect.width))
+    let previewHeight = min(imageRect.height, max(6, rect.height))
+    let previewRect = CGRect(
+      x: min(max(rect.midX - previewWidth / 2, imageRect.minX), imageRect.maxX - previewWidth),
+      y: min(max(rect.midY - previewHeight / 2, imageRect.minY), imageRect.maxY - previewHeight),
+      width: previewWidth, height: previewHeight)
+    let unit = SceneRenderer.markUnit(for: imageRect.size)
+    textDraftRect = previewRect
+    textDraftPosition = normalized(CGPoint(x: rect.minX, y: rect.midY))
+    textDraftFontSize = min(120, max(6, Double(rect.height / unit)))
+    selectionOverlay.setNeedsDisplay()
+  }
+
+  private func clearPlacementDraft() {
+    placementDrawingStart = nil
+    holdDraft = nil
+    stampDraft = nil
+    textDraftRect = nil
+    textDraftPosition = nil
+    textDraftFontSize = nil
+    selectionOverlay.setNeedsDisplay()
   }
 
   @discardableResult
@@ -968,6 +1192,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch)
     -> Bool
   {
+    if touch.view?.isDescendant(of: inputModeButton) == true { return false }
     if touch.view?.isDescendant(of: resetViewportButton) == true { return false }
     if touch.view?.isDescendant(of: deleteSelectionButton) == true { return false }
     if gestureRecognizer is UIPanGestureRecognizer, gestureRecognizer !== viewportPan {

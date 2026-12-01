@@ -3,6 +3,8 @@ import SwiftUI
 struct StyledTextEntry: UIViewRepresentable {
   @Binding var text: String
   let style: MarkStyle
+  var unit: CGFloat = 1
+  var inline = false
 
   func makeUIView(context: Context) -> StyledTextEntryView {
     let view = StyledTextEntryView(frame: .zero)
@@ -15,7 +17,7 @@ struct StyledTextEntry: UIViewRepresentable {
     view.onTextChange = {
       if binding.wrappedValue != $0 { binding.wrappedValue = $0 }
     }
-    view.update(text: text, style: style)
+    view.update(text: text, style: style, unit: unit, inline: inline)
   }
 }
 
@@ -23,6 +25,10 @@ final class StyledTextEntryView: UITextView, UITextViewDelegate {
   var onTextChange: ((String) -> Void)?
   private var style = MarkStyle()
   private var appliedStyle: MarkStyle?
+  private var unit: CGFloat = 1
+  private var appliedUnit: CGFloat?
+  private var inline = false
+  private var appliedInline: Bool?
   private var didRequestFocus = false
 
   override init(frame: CGRect, textContainer: NSTextContainer? = nil) {
@@ -47,8 +53,12 @@ final class StyledTextEntryView: UITextView, UITextViewDelegate {
     becomeFirstResponder()
   }
 
-  func update(text: String, style: MarkStyle) {
+  func update(text: String, style: MarkStyle, unit: CGFloat = 1, inline: Bool = false) {
     self.style = style
+    self.unit = unit
+    self.inline = inline
+    textContainerInset = inline ? .zero : UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+    textContainer.lineFragmentPadding = inline ? 0 : 5
     if markedTextRange == nil, self.text != text {
       let attributes = entryAttributes()
       appliedStyle = style
@@ -74,16 +84,20 @@ final class StyledTextEntryView: UITextView, UITextViewDelegate {
 
   private func entryAttributes() -> [NSAttributedString.Key: Any] {
     let paragraph = NSMutableParagraphStyle()
-    paragraph.alignment = .center
-    var attributes = SceneRenderer.textAttributes(style, unit: 1)
+    paragraph.alignment = inline ? .left : .center
+    var attributes = SceneRenderer.textAttributes(style, unit: unit)
     attributes[.paragraphStyle] = paragraph
     return attributes
   }
 
   private func applyStyleIfNeeded() {
     // Replacing attributes while Japanese input is still marked can interrupt conversion.
-    guard appliedStyle != style, markedTextRange == nil else { return }
+    guard appliedStyle != style || appliedUnit != unit || appliedInline != inline,
+      markedTextRange == nil
+    else { return }
     appliedStyle = style
+    appliedUnit = unit
+    appliedInline = inline
     let attributes = entryAttributes()
     textStorage.setAttributes(attributes, range: NSRange(location: 0, length: textStorage.length))
     typingAttributes = attributes
