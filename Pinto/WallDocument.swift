@@ -71,6 +71,48 @@ struct Hold: Codable, Equatable, Identifiable {
   var effectiveShape: HoldShape { shape ?? .oval }
 }
 
+enum WallStampKind: String, Codable, CaseIterable, Identifiable {
+  case japaneseStart, japaneseGoal, japaneseCrux
+  case englishStart, englishGoal, englishCrux
+  case japaneseFight, englishFight, arrow
+
+  var id: Self { self }
+
+  var title: String {
+    switch self {
+    case .japaneseStart: return "スタート"
+    case .japaneseGoal: return "ゴール"
+    case .japaneseCrux: return "核心"
+    case .englishStart: return "Start"
+    case .englishGoal: return "Goal"
+    case .englishCrux: return "Crux"
+    case .japaneseFight: return "がんば！"
+    case .englishFight: return "Fight!"
+    case .arrow: return "→"
+    }
+  }
+
+  var color: String {
+    switch self {
+    case .japaneseStart, .englishStart, .arrow: return "#2589C7"
+    case .japaneseGoal, .englishGoal: return "#E55050"
+    case .japaneseCrux, .englishCrux: return "#7654A6"
+    case .japaneseFight, .englishFight: return "#F2D13D"
+    }
+  }
+
+  var usesDarkText: Bool {
+    self == .japaneseFight || self == .englishFight
+  }
+}
+
+struct WallStamp: Codable, Equatable, Identifiable {
+  var id = UUID()
+  var position: WallPoint
+  var kind: WallStampKind
+  var size = 56.0
+}
+
 struct WallText: Codable, Equatable, Identifiable {
   var id = UUID()
   var position: WallPoint
@@ -82,6 +124,7 @@ struct WallContent: Codable, Equatable {
   static let defaultLineStyle = MarkStyle(
     color: "#F2D13D", width: 4, outlineColor: "#202522", outlineWidth: 0)
   static let defaultRouteNumberSize = 13.0
+  static let defaultStampSize = 56.0
 
   var name: String
   var japaneseGrade = ""
@@ -96,6 +139,7 @@ struct WallContent: Codable, Equatable {
   var showRouteNumbers: Bool? = nil
   var holds: [Hold] = []
   var texts: [WallText] = []
+  var stamps: [WallStamp]? = nil
   var route: [UUID] = []
   var routeNumberSize: Double? = nil
   var routeNumberColor: String? = nil
@@ -114,6 +158,10 @@ struct WallContent: Codable, Equatable {
   mutating func removeHold(_ id: UUID) {
     holds.removeAll { $0.id == id }
     route.removeAll { $0 == id }
+  }
+
+  mutating func removeStamp(_ id: UUID) {
+    stamps?.removeAll { $0.id == id }
   }
 
   mutating func appendToRoute(_ id: UUID) {

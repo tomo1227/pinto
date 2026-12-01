@@ -107,6 +107,11 @@ struct WallFiles {
       content.route.allSatisfy({ ids.contains($0) }),
       content.routeNumberSize.map({ $0.isFinite && (6...60).contains($0) }) ?? true,
       content.routeNumberColor.map(validColor) ?? true,
+      content.stamps.map({ stamps in
+        stamps.allSatisfy({
+          valid($0.position) && $0.size.isFinite && (18...240).contains($0.size)
+        }) && Set(stamps.map(\.id)).count == stamps.count
+      }) ?? true,
       content.holds.allSatisfy({
         valid($0.position) && $0.radiusX.isFinite && $0.radiusX > 0 && $0.radiusX <= 1
           && $0.radiusY.isFinite && $0.radiusY > 0 && $0.radiusY <= 1 && validStyle($0.style)

@@ -1,7 +1,14 @@
 import SwiftUI
+import UIKit
 
 @MainActor
 struct EditorToolControlsPanel: View {
+  private static let stampPreviews = Dictionary(
+    uniqueKeysWithValues: WallStampKind.allCases.map {
+      ($0, SceneRenderer.stampPreviewImage(for: $0))
+    }
+  )
+
   enum Mode {
     case dock, textEntry
   }
@@ -9,13 +16,18 @@ struct EditorToolControlsPanel: View {
   @ObservedObject var model: EditorModel
   let mode: Mode
 
+  private var dockTool: EditorTool {
+    if case .stamp = model.selection { return .stamp }
+    return model.tool
+  }
+
   var body: some View {
     EditorControlsPanel {
       dockControls(for: .hold, editingText: false)
     } content: {
       switch mode {
       case .dock:
-        dockControls(for: model.tool, editingText: model.editingText)
+        dockControls(for: dockTool, editingText: model.editingText)
       case .textEntry:
         VStack(alignment: .leading, spacing: 10) {
           textColorControls
@@ -29,6 +41,8 @@ struct EditorToolControlsPanel: View {
     VStack(alignment: .leading, spacing: 10) {
       if tool == .route {
         colorControls(title: "線の色")
+      } else if tool == .stamp {
+        stampControls
       } else if editingText {
         textColorControls
       } else {
@@ -41,7 +55,9 @@ struct EditorToolControlsPanel: View {
           colorControls()
         }
       }
-      styleControls(editingText: editingText)
+      if tool != .stamp {
+        styleControls(editingText: editingText)
+      }
       if tool == .route {
         routeControls
       }
@@ -53,6 +69,37 @@ struct EditorToolControlsPanel: View {
           Label("削除", systemImage: "trash")
         }
         .disabled(model.selection == nil)
+      }
+    }
+  }
+
+  private var stampControls: some View {
+    LazyVGrid(
+      columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 8
+    ) {
+      ForEach(WallStampKind.allCases) { kind in
+        let isSelected = model.selectedStampKind == kind
+        Button {
+          model.selectedStampKind = kind
+        } label: {
+          if let preview = Self.stampPreviews[kind] {
+            Image(uiImage: preview)
+              .resizable()
+              .scaledToFit()
+              .frame(maxWidth: .infinity)
+              .frame(height: 64)
+              .overlay(alignment: .topTrailing) {
+                if isSelected {
+                  Image(systemName: "checkmark")
+                    .font(.caption.bold())
+                    .foregroundStyle(Color.accentColor)
+                }
+              }
+          }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(kind == .arrow ? "矢印" : kind.title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
       }
     }
   }

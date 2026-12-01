@@ -109,6 +109,110 @@ enum SceneRenderer {
       width: dimensions.width, height: dimensions.height)
   }
 
+  static func stampRect(_ stamp: WallStamp, size: CGSize) -> CGRect {
+    let height = CGFloat(stamp.size) * markUnit(for: size)
+    let isArrow = stamp.kind == .arrow
+    let font = UIFont.systemFont(
+      ofSize: height * (isArrow ? 0.72 : 0.36), weight: isArrow ? .bold : .black)
+    let attributes: [NSAttributedString.Key: Any] = [.font: font]
+    let dimensions = (stamp.kind.title as NSString).size(withAttributes: attributes)
+    let width =
+      isArrow
+      ? max(height * 0.9, dimensions.width + height * 0.12)
+      : max(height * 1.35, dimensions.width + height * 0.48)
+    let center = point(stamp.position, in: size)
+    return CGRect(
+      x: max(0, min(size.width - width, center.x - width / 2)),
+      y: max(0, min(size.height - height, center.y - height / 2)),
+      width: width,
+      height: height)
+  }
+
+  private static func stampPath(in rect: CGRect) -> UIBezierPath {
+    let path = UIBezierPath()
+    let pointCount = 32
+    for index in 0..<pointCount {
+      let angle = CGFloat(index) * .pi * 2 / CGFloat(pointCount) - .pi / 2
+      let radius = index.isMultiple(of: 2) ? 1.0 : 0.94
+      let point = CGPoint(
+        x: rect.midX + cos(angle) * rect.width * 0.5 * radius,
+        y: rect.midY + sin(angle) * rect.height * 0.5 * radius)
+      if index == 0 {
+        path.move(to: point)
+      } else {
+        path.addLine(to: point)
+      }
+    }
+    path.close()
+    return path
+  }
+
+  static func drawStamp(_ stamp: WallStamp, size: CGSize) {
+    let rect = stampRect(stamp, size: size)
+    let height = rect.height
+    let isArrow = stamp.kind == .arrow
+    let font = UIFont.systemFont(
+      ofSize: height * (isArrow ? 0.72 : 0.36), weight: isArrow ? .bold : .black)
+    let title = stamp.kind.title as NSString
+    if isArrow {
+      let attributes: [NSAttributedString.Key: Any] = [
+        .font: font,
+        .foregroundColor: UIColor(hex: stamp.kind.color),
+      ]
+      let dimensions = title.size(withAttributes: attributes)
+      title.draw(
+        at: CGPoint(
+          x: rect.midX - dimensions.width / 2,
+          y: rect.midY - dimensions.height / 2),
+        withAttributes: attributes)
+      return
+    }
+
+    let path = stampPath(in: rect)
+    let outline = stamp.kind.usesDarkText ? "#7C5B0A" : "#1C2732"
+    UIColor(hex: stamp.kind.color).setFill()
+    path.fill()
+    UIColor(hex: outline).setStroke()
+    path.lineWidth = max(1, height * 0.09)
+    path.stroke()
+    UIColor(hex: "#FFFEFA").setStroke()
+    path.lineWidth = max(1, height * 0.035)
+    path.stroke()
+
+    let foreground = UIColor(hex: stamp.kind.usesDarkText ? "#1C2732" : "#FFFEFA")
+    let attributes: [NSAttributedString.Key: Any] = [
+      .font: font,
+      .foregroundColor: foreground,
+      .strokeColor: UIColor(hex: outline),
+      .strokeWidth: -7.0,
+    ]
+    let dimensions = title.size(withAttributes: attributes)
+    title.draw(
+      at: CGPoint(
+        x: rect.midX - dimensions.width / 2,
+        y: rect.midY - dimensions.height / 2),
+      withAttributes: attributes)
+  }
+
+  static func stampPreviewImage(for kind: WallStampKind) -> UIImage {
+    let drawingSize = CGSize(width: 600, height: 600)
+    let stamp = WallStamp(
+      position: WallPoint(x: 0.5, y: 0.5), kind: kind, size: 52)
+    let stampFrame = stampRect(stamp, size: drawingSize)
+    let padding: CGFloat = 6
+    let previewSize = CGSize(
+      width: stampFrame.width + padding * 2, height: stampFrame.height + padding * 2)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 2
+    return UIGraphicsImageRenderer(size: previewSize, format: format).image { renderer in
+      renderer.cgContext.saveGState()
+      renderer.cgContext.translateBy(
+        x: padding - stampFrame.minX, y: padding - stampFrame.minY)
+      drawStamp(stamp, size: drawingSize)
+      renderer.cgContext.restoreGState()
+    }
+  }
+
   static func textAttributes(_ style: MarkStyle, unit: CGFloat) -> [NSAttributedString.Key: Any] {
     var attributes: [NSAttributedString.Key: Any] = [
       .font: font(style, unit: unit),
@@ -134,7 +238,8 @@ enum SceneRenderer {
   }
 
   static func drawAnnotations(
-    content: WallContent, size: CGSize, context: CGContext, routeNumbers: [UUID: Int]? = nil
+    content: WallContent, size: CGSize, context: CGContext, routeNumbers: [UUID: Int]? = nil,
+    excludingStampID: UUID? = nil
   ) {
     context.saveGState()
     context.clip(to: CGRect(origin: .zero, size: size))
@@ -184,6 +289,9 @@ enum SceneRenderer {
         attributes.removeValue(forKey: .strokeColor)
       }
       label.draw(at: rect.origin, withAttributes: attributes)
+    }
+    for stamp in content.stamps ?? [] where stamp.id != excludingStampID {
+      drawStamp(stamp, size: size)
     }
     context.restoreGState()
   }

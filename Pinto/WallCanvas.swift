@@ -87,6 +87,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var annotationViewport = CGRect.null
   private var annotationImageFrame = CGRect.null
   private var displayedContent: WallContent?
+  private var displayedAnnotationContent: WallContent?
+  private var displayedAnnotationStampID: UUID?
+  private var annotationExcludedStampID: UUID?
   private var displayedSelection: EditorSelection?
   private var displayedTool: EditorTool?
   private var indexedRoute: [UUID] = []
@@ -110,7 +113,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     addSubview(annotations)
     addSubview(selectionOverlay)
     annotations.paint = { [weak self] context in self?.drawAnnotations(in: context) }
-    selectionOverlay.paint = { [weak self] _ in self?.drawSelection() }
+    selectionOverlay.paint = { [weak self] context in self?.drawSelection(in: context) }
     accessibilityLabel = "課題の編集キャンバス"
     accessibilityHint =
       "タップして配置。ドラッグして移動。選択枠の四角い点をドラッグしてサイズ変更。選択物を長押ししてゴミ箱へドラッグすると削除。選択中は2本指でもサイズ変更。キャンバスを2本指で移動・拡大。"
@@ -202,12 +205,26 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     let content = model.canvasContent
     let viewportChanged = wallPhoto.frame != frame
     let contentChanged = displayedContent != content
+    let selectedStampID: UUID?
+    if case .stamp(let id) = model.selection {
+      selectedStampID = id
+    } else {
+      selectedStampID = nil
+    }
+    let annotationContentChanged =
+      displayedAnnotationContent != model.content
+      || displayedAnnotationStampID != selectedStampID
     let scale = max(1, traitCollection.displayScale)
     let displayImage = model.displayImage(
       forPixelSize: CGSize(width: frame.width * scale, height: frame.height * scale))
     if wallPhoto.image !== displayImage { wallPhoto.image = displayImage }
     if viewportChanged { wallPhoto.frame = frame }
-    updateAnnotationLayer(frame: frame, contentChanged: contentChanged)
+    annotationExcludedStampID = selectedStampID
+    updateAnnotationLayer(frame: frame, contentChanged: annotationContentChanged)
+    if annotationContentChanged {
+      displayedAnnotationContent = model.content
+      displayedAnnotationStampID = selectedStampID
+    }
     if contentChanged { displayedContent = content }
     if viewportChanged || contentChanged || displayedSelection != model.selection
       || displayedTool != model.tool
@@ -242,7 +259,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private func drawAnnotations(in context: CGContext) {
     let imageFrame = annotationImageFrame
     guard imageFrame.width > 0 else { return }
-    let content = model.canvasContent
+    // Keep gesture previews out of this layer; the selection overlay draws the active stamp.
+    let content = model.content
     if indexedRoute != content.route {
       indexedRoute = content.route
       routeNumbers = SceneRenderer.routeNumbers(for: indexedRoute)
@@ -252,12 +270,21 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       x: imageFrame.minX - annotationViewport.minX,
       y: imageFrame.minY - annotationViewport.minY)
     SceneRenderer.drawAnnotations(
-      content: content, size: imageFrame.size, context: context, routeNumbers: routeNumbers)
+      content: content, size: imageFrame.size, context: context, routeNumbers: routeNumbers,
+      excludingStampID: annotationExcludedStampID)
     context.restoreGState()
   }
 
-  private func drawSelection() {
+  private func drawSelection(in context: CGContext) {
     guard imageRect.width > 0 else { return }
+    if case .stamp(let id) = model.selection,
+      let stamp = model.canvasContent.stamps?.first(where: { $0.id == id })
+    {
+      context.saveGState()
+      context.translateBy(x: imageRect.minX, y: imageRect.minY)
+      SceneRenderer.drawStamp(stamp, size: imageRect.size)
+      context.restoreGState()
+    }
     if let frame = selectionRect() {
       UIColor.systemBlue.setStroke()
       let selectionFrame = frame.insetBy(dx: -5, dy: -5)
@@ -279,9 +306,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   }
 
   private var resizeHandles: [ResizeHandle] {
-    guard model.tool == .hold || model.tool == .text else { return [] }
+    guard model.tool == .hold || model.tool == .stamp || model.tool == .text else { return [] }
     switch model.selection {
-    case .hold, .text: return [.nw, .ne, .se, .sw]
+    case .hold, .stamp, .text: return [.nw, .ne, .se, .sw]
     case nil: return []
     }
   }
@@ -312,6 +339,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       rect = content.texts.first(where: { $0.id == id }).map {
         SceneRenderer.textRect($0, size: imageRect.size)
       }
+    case .stamp(let id):
+      rect = content.stamps?.first(where: { $0.id == id }).map {
+        SceneRenderer.stampRect($0, size: imageRect.size)
+      }
     case nil: rect = nil
     }
     return rect?.offsetBy(dx: imageRect.minX, dy: imageRect.minY)
@@ -321,6 +352,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     let p = local(point)
     let size = imageRect.size
     let content = model.canvasContent
+    for stamp in (content.stamps ?? []).reversed() {
+      if SceneRenderer.stampRect(stamp, size: size).insetBy(dx: -8, dy: -8).contains(p) {
+        return .stamp(stamp.id)
+      }
+    }
     for text in content.texts.reversed() {
       if SceneRenderer.textRect(text, size: size).insetBy(dx: -8, dy: -8).contains(p) {
         return .text(text.id)
@@ -349,6 +385,12 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       model.removeSelection()
     case .route:
       if case .hold(let id) = target { model.appendToRoute(id) }
+    case .stamp:
+      if case .stamp = target {
+        model.selection = target
+      } else {
+        model.addStamp(at: normalized(point))
+      }
     case .hold:
       if let target {
         model.selection = target
@@ -427,7 +469,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   }
 
   private func beginTrashDrag(at point: CGPoint) -> Bool {
-    guard model.tool == .hold || model.tool == .text, model.selection != nil,
+    guard model.tool == .hold || model.tool == .stamp || model.tool == .text,
+      model.selection != nil,
       resizeHandle(at: point) == nil,
       hit(point) == model.selection, let frame = selectionRect(),
       let position = selectionPosition()
@@ -448,6 +491,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       return model.content.holds.first(where: { $0.id == id })?.position
     case .text(let id):
       return model.content.texts.first(where: { $0.id == id })?.position
+    case .stamp(let id):
+      return model.content.stamps?.first(where: { $0.id == id })?.position
     case nil:
       return nil
     }
@@ -512,7 +557,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     guard !movingViewport else { return false }
     resizeHandle = resizeHandle(at: start)
     if resizeHandle == nil { model.selection = hit(start) }
-    guard model.selection != nil, model.tool == .hold || model.tool == .text else { return false }
+    guard model.selection != nil,
+      model.tool == .hold || model.tool == .stamp || model.tool == .text
+    else { return false }
     gestureOriginal = model.content
     model.beginGesture()
     if let frame = selectionRect() { resizeBase = frame.size }
@@ -602,7 +649,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
     guard gestureRecognizer === trashDrag else { return true }
     let point = touch.location(in: self)
-    return (model.tool == .hold || model.tool == .text) && model.selection != nil
+    return (model.tool == .hold || model.tool == .stamp || model.tool == .text)
+      && model.selection != nil
       && resizeHandle(at: point) == nil && hit(point) == model.selection
   }
 
@@ -614,12 +662,14 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   }
 
   private func shouldResize(at point: CGPoint) -> Bool {
-    (model.tool == .hold || model.tool == .text) && model.selection != nil
+    (model.tool == .hold || model.tool == .stamp || model.tool == .text)
+      && model.selection != nil
       && selectionRect()?.insetBy(dx: -20, dy: -20).contains(point) == true
   }
 
   private func shouldResize(with pinch: UIPinchGestureRecognizer) -> Bool {
-    guard model.tool == .hold || model.tool == .text, model.selection != nil,
+    guard model.tool == .hold || model.tool == .stamp || model.tool == .text,
+      model.selection != nil,
       let frame = selectionRect()?.insetBy(dx: -20, dy: -20)
     else { return false }
     if (0..<pinch.numberOfTouches).contains(where: {
