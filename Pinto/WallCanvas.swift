@@ -297,23 +297,25 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     let frame = imageRect
     let content = model.canvasContent
     let inlineTextEditing = model.textPrompt && model.inputMode == .drag
+    let selectionToExclude =
+      model.isSelectionGestureActive || model.textPrompt ? model.selection : nil
     let viewportChanged = wallPhoto.frame != frame
     if viewportChanged { imageFrameChanged?(frame) }
     let contentChanged = displayedContent != content
     let selectedStampID: UUID?
-    if case .stamp(let id) = model.selection {
+    if case .stamp(let id) = selectionToExclude {
       selectedStampID = id
     } else {
       selectedStampID = nil
     }
     let selectedHoldID: UUID?
-    if case .hold(let id) = model.selection {
+    if case .hold(let id) = selectionToExclude {
       selectedHoldID = id
     } else {
       selectedHoldID = nil
     }
     let selectedTextID: UUID?
-    if case .text(let id) = model.selection {
+    if case .text(let id) = selectionToExclude {
       selectedTextID = id
     } else {
       selectedTextID = nil
@@ -486,25 +488,27 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     context.saveGState()
     context.clip(to: imageRect)
     context.translateBy(x: imageRect.minX, y: imageRect.minY)
-    switch model.selection {
-    case .hold(let id):
-      if let hold = content.holds.first(where: { $0.id == id }) {
-        SceneRenderer.drawHold(
-          hold, content: content, size: imageRect.size,
-          routeNumber: content.effectiveShowRouteNumbers
-            ? content.route.firstIndex(of: id).map { $0 + 1 } : nil)
+    if model.isSelectionGestureActive || model.textPrompt {
+      switch model.selection {
+      case .hold(let id):
+        if let hold = content.holds.first(where: { $0.id == id }) {
+          SceneRenderer.drawHold(
+            hold, content: content, size: imageRect.size,
+            routeNumber: content.effectiveShowRouteNumbers
+              ? content.route.firstIndex(of: id).map { $0 + 1 } : nil)
+        }
+      case .text(let id):
+        if !(model.textPrompt && model.inputMode == .drag),
+          let text = content.texts.first(where: { $0.id == id })
+        {
+          SceneRenderer.drawText(text, size: imageRect.size, context: context)
+        }
+      case .stamp(let id):
+        if let stamp = content.stamps?.first(where: { $0.id == id }) {
+          SceneRenderer.drawStamp(stamp, size: imageRect.size, context: context)
+        }
+      case nil: break
       }
-    case .text(let id):
-      if !(model.textPrompt && model.inputMode == .drag),
-        let text = content.texts.first(where: { $0.id == id })
-      {
-        SceneRenderer.drawText(text, size: imageRect.size, context: context)
-      }
-    case .stamp(let id):
-      if let stamp = content.stamps?.first(where: { $0.id == id }) {
-        SceneRenderer.drawStamp(stamp, size: imageRect.size, context: context)
-      }
-    case nil: break
     }
     if let holdDraft {
       SceneRenderer.drawHold(holdDraft, content: model.content, size: imageRect.size)

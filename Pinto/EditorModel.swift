@@ -100,6 +100,10 @@ final class EditorModel: ObservableObject {
     return gesturePreview ?? content
   }
 
+  var isSelectionGestureActive: Bool {
+    gestureSelection == selection && gesturePreview != nil
+  }
+
   func beginGesture() {
     gestureStart = content
     gestureSelection = selection

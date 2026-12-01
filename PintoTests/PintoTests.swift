@@ -859,8 +859,11 @@ final class PintoTests: XCTestCase {
     let original = model.content
     let historyCount = model.history.past.count
 
+    XCTAssertFalse(model.isSelectionGestureActive)
     model.beginGesture()
+    XCTAssertTrue(model.isSelectionGestureActive)
     model.moveSelection(to: WallPoint(x: 0.6, y: 0.6))
+    XCTAssertTrue(model.isSelectionGestureActive)
     model.resizeSelection(x: 1.5, y: 1.5, from: original)
     XCTAssertEqual(model.content, original)
     XCTAssertEqual(model.canvasContent.stamps?.first?.position, WallPoint(x: 0.6, y: 0.6))
@@ -870,6 +873,7 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.history.past.count, historyCount + 1)
     XCTAssertEqual(model.content.stamps?.first?.position, WallPoint(x: 0.6, y: 0.6))
     XCTAssertEqual(model.content.stamps?.first?.size, 84)
+    XCTAssertFalse(model.isSelectionGestureActive)
     model.undo()
     XCTAssertEqual(model.content, original)
   }
