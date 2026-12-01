@@ -119,6 +119,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var routeNumbers: [UUID: Int] = [:]
   private let resetViewportButton = UIButton(type: .system)
   private let inputModeButton = UIButton(type: .system)
+  private let deleteSelectionButton = UIButton(type: .system)
   private let trashTarget = UIImageView(image: UIImage(systemName: "trash.fill"))
   private var trashDragStart: CGPoint?
   private var trashHovered = false
@@ -178,6 +179,25 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     inputModeButton.addTarget(self, action: #selector(toggleInputMode), for: .touchUpInside)
     updateInputModeButton()
     addSubview(inputModeButton)
+    var deleteConfiguration: UIButton.Configuration
+    if #available(iOS 26, *) {
+      deleteConfiguration = .glass()
+    } else {
+      deleteConfiguration = .filled()
+      deleteConfiguration.baseBackgroundColor = .secondarySystemBackground
+    }
+    deleteConfiguration.image = UIImage(systemName: "trash")?.withTintColor(
+      .systemRed, renderingMode: .alwaysOriginal)
+    deleteConfiguration.cornerStyle = .capsule
+    deleteConfiguration.baseForegroundColor = .systemRed
+    deleteSelectionButton.configuration = deleteConfiguration
+    deleteSelectionButton.accessibilityLabel = "削除"
+    deleteSelectionButton.accessibilityHint = "選択中の編集項目を削除します"
+    deleteSelectionButton.accessibilityIdentifier = "canvasDeleteSelection"
+    deleteSelectionButton.isEnabled = model.selection != nil
+    deleteSelectionButton.addTarget(
+      self, action: #selector(deleteSelection), for: .touchUpInside)
+    addSubview(deleteSelectionButton)
     trashTarget.contentMode = .center
     trashTarget.preferredSymbolConfiguration = UIImage.SymbolConfiguration(
       pointSize: 28, weight: .semibold)
@@ -228,6 +248,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       x: bounds.minX + inset,
       y: max(bounds.minY, bounds.maxY - buttonSize - inset),
       width: buttonSize, height: buttonSize)
+    deleteSelectionButton.frame = CGRect(
+      x: resetViewportButton.frame.minX,
+      y: max(bounds.minY, resetViewportButton.frame.minY - buttonSize - inset),
+      width: buttonSize, height: buttonSize)
     trashTarget.bounds = CGRect(x: 0, y: 0, width: 64, height: 64)
     trashTarget.center = CGPoint(x: bounds.midX, y: max(32, bounds.maxY - 56))
   }
@@ -236,6 +260,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     if model.tool != .hold { cancelHoldPlacements() }
     updateInputModeButton()
     updateAccessibilityHint()
+    deleteSelectionButton.isEnabled = model.selection != nil
     if lastRevision != model.viewportRevision {
       viewport = CanvasViewport()
       lastRevision = model.viewportRevision
@@ -287,6 +312,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     inputModeButton.accessibilityLabel = "入力方法"
     inputModeButton.accessibilityValue = model.inputMode.title
     inputModeButton.accessibilityHint = "タップして入力方法を切り替えます"
+  }
+
+  @objc private func deleteSelection() {
+    model.removeSelection()
+    refresh()
   }
 
   private var imageRect: CGRect {
@@ -1164,6 +1194,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   {
     if touch.view?.isDescendant(of: inputModeButton) == true { return false }
     if touch.view?.isDescendant(of: resetViewportButton) == true { return false }
+    if touch.view?.isDescendant(of: deleteSelectionButton) == true { return false }
     if gestureRecognizer is UIPanGestureRecognizer, gestureRecognizer !== viewportPan {
       // Recognition can begin after the finger has already left a small resize handle.
       panTouchStart = touch.location(in: self)

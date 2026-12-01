@@ -1753,6 +1753,31 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.history.past, history)
   }
 
+  func testDeleteSelectionButtonSitsAboveViewportResetAndRemovesSelection() throws {
+    var document = try makeDocument()
+    let hold = Hold(position: WallPoint(x: 0.5, y: 0.5))
+    document.content.holds = [hold]
+    let model = try EditorModel(document: document)
+    model.selection = .hold(hold.id)
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 800, height: 800)
+    canvas.layoutIfNeeded()
+
+    let deleteButton = try XCTUnwrap(
+      canvas.subviews.first { $0.accessibilityIdentifier == "canvasDeleteSelection" } as? UIButton)
+    let resetButton = try XCTUnwrap(
+      canvas.subviews.first { $0.accessibilityIdentifier == "canvasResetViewport" } as? UIButton)
+    XCTAssertEqual(deleteButton.frame, CGRect(x: 748, y: 696, width: 44, height: 44))
+    XCTAssertEqual(deleteButton.frame.maxY, resetButton.frame.minY - 8)
+    XCTAssertTrue(deleteButton.isEnabled)
+
+    deleteButton.sendActions(for: .touchUpInside)
+
+    XCTAssertTrue(model.content.holds.isEmpty)
+    XCTAssertNil(model.selection)
+    XCTAssertFalse(deleteButton.isEnabled)
+  }
+
   func testResizeHandlesDoNotStartTrashDrag() async throws {
     let model = try EditorModel(document: makeDocument())
     model.content.autoDetectHolds = false
