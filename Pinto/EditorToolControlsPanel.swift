@@ -61,15 +61,6 @@ struct EditorToolControlsPanel: View {
       if tool != .stamp && !(tool == .text && model.isDoodling) {
         styleControls(editingText: editingText && !model.isDoodling)
       }
-      HStack {
-        Spacer()
-        Button(role: .destructive) {
-          model.removeSelection()
-        } label: {
-          Label("削除", systemImage: "trash")
-        }
-        .disabled(model.selection == nil)
-      }
     }
   }
 
