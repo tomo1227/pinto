@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct EditorControlsPanel<HoldControls: View, Content: View>: View {
-  var contentInset: CGFloat = 0
   @ViewBuilder let holdControls: HoldControls
   @ViewBuilder let content: Content
 
@@ -16,7 +15,6 @@ struct EditorControlsPanel<HoldControls: View, Content: View>: View {
             .frame(minHeight: viewport.size.height, alignment: .bottom)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .padding(.horizontal, contentInset)
       }
     }
   }

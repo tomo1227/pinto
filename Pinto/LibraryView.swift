@@ -73,8 +73,13 @@ struct LibraryView: View {
             Button {
               showingFilters = true
             } label: {
-              Image(systemName: "line.3.horizontal.decrease.circle")
-                .symbolVariant(filters.isActive ? .fill : .none)
+              if #available(iOS 26, *) {
+                Image(systemName: "line.3.horizontal.decrease")
+                  .foregroundStyle(filters.isActive ? Color.accentColor : .primary)
+              } else {
+                Image(systemName: "line.3.horizontal.decrease.circle")
+                  .symbolVariant(filters.isActive ? .fill : .none)
+              }
             }
             .accessibilityLabel("絞り込み")
             .accessibilityValue(filters.isActive ? "適用中" : "なし")
@@ -82,15 +87,22 @@ struct LibraryView: View {
             Button {
               showingManual = true
             } label: {
-              Image(systemName: "questionmark.circle")
+              if #available(iOS 26, *) {
+                Image(systemName: "questionmark")
+              } else {
+                Image(systemName: "questionmark.circle")
+              }
             }
             .accessibilityLabel("ユーザーマニュアル")
-            Button {
-              registering = true
-            } label: {
-              Image(systemName: "plus")
+          }
+          if #available(iOS 26, *) {
+            ToolbarItem(placement: .primaryAction) {
+              registerButton
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.circle)
             }
-            .disabled(!store.ready).accessibilityLabel("課題を登録")
+          } else {
+            ToolbarItem(placement: .topBarTrailing) { registerButton }
           }
         }
       }
@@ -139,6 +151,14 @@ struct LibraryView: View {
       }
     }
     .task { if !store.ready { await store.load() } }
+  }
+
+  private var registerButton: some View {
+    Button("課題を登録", systemImage: "plus") {
+      registering = true
+    }
+    .labelStyle(.iconOnly)
+    .disabled(!store.ready)
   }
 
   private func libraryGrid(_ filtered: [WallMetadata]) -> some View {

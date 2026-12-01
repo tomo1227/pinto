@@ -2,6 +2,8 @@
 
 iOS 17 以上の iPhone 向けの SwiftUI + UIKit アプリです。サーバー・外部 DB・追加パッケージは必要ありません。
 
+iOS 26 以降では課題一覧のツールバーや編集パネル、文字入力の操作ボタンに Liquid Glass を使用します。iOS 17〜25 では従来の外観で同じ操作ができます。
+
 利用者向けの操作手順は [ユーザーマニュアル](./USER_GUIDE.md) を参照してください。アプリ内では課題一覧の右上の「？」から、通信なしで閲覧できます。
 
 お問い合わせは [Pinto サポート](https://tomo1227.github.io/pinto/)、データの取り扱いは [プライバシーポリシー](https://tomo1227.github.io/pinto/privacy.html) をご覧ください。
@@ -10,7 +12,7 @@ iOS 17 以上の iPhone 向けの SwiftUI + UIKit アプリです。サーバー
 
 ## Xcode で開く
 
-1. Mac の Xcode 15 以降で [Pinto.xcodeproj](./Pinto.xcodeproj) を開きます。
+1. Mac の Xcode 26 以降で [Pinto.xcodeproj](./Pinto.xcodeproj) を開きます。
 2. `PintoApp.swift` を開き、右上の **Canvas** を表示して **Resume** を押すと、ライブラリ画面を確認できます。
 3. Scheme を **Pinto** にし、iPhone の Simulator を選択します。
 4. **Run（⌘R）** で起動します。
