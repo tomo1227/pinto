@@ -32,7 +32,7 @@ jobs:
         run: make complex
 
       - name: Build
-        run: make build
+        run: make build-test
 
       - name: Test
-        run: make test
+        run: make test-prebuilt
