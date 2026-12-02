@@ -242,6 +242,19 @@ final class PintoTests: XCTestCase {
     XCTAssertThrowsError(try UserManual.blocks(markdown: ""))
   }
 
+  func testUserManualIncludesAnnouncementAndDiscordLinks() throws {
+    let blocks = try UserManual.load()
+    let links = blocks.flatMap { block in
+      block.text.runs.compactMap(\.link)
+    }
+
+    XCTAssertTrue(
+      links.contains {
+        $0.absoluteString == "https://tomo1227.github.io/pinto-support/releases.html"
+      })
+    XCTAssertTrue(links.contains { $0.absoluteString == "https://discord.gg/bq7ZQwmXsU" })
+  }
+
   func testUserManualOutlineKeepsIntroVisibleAndNestsSubheadings() throws {
     let blocks = try UserManual.blocks(
       markdown: """
