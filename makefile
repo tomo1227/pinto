@@ -9,10 +9,14 @@ XCODE_FLAGS = -project Pinto.xcodeproj -scheme Pinto \
 	CODE_SIGNING_ALLOWED=NO
 SWIFT_PATHS = Pinto PintoTests
 
-.PHONY: build test test-ios lint complex format fmt apm_ci apm_audit
+.PHONY: build build-test test test-ios test-prebuilt lint complex format fmt apm_ci apm_audit
 
 build:
 	xcodebuild $(XCODE_FLAGS) -destination 'generic/platform=iOS' build
+
+build-test:
+	xcodebuild $(XCODE_FLAGS) -destination '$(TEST_DESTINATION)' \
+		build-for-testing
 
 test: test-ios
 
@@ -21,6 +25,12 @@ test-ios:
 		-parallel-testing-enabled NO -test-timeouts-enabled YES \
 		-maximum-test-execution-time-allowance 120 \
 		-only-testing:PintoTests test
+
+test-prebuilt:
+	xcodebuild $(XCODE_FLAGS) -destination '$(TEST_DESTINATION)' \
+		-parallel-testing-enabled NO -test-timeouts-enabled YES \
+		-maximum-test-execution-time-allowance 120 \
+		-only-testing:PintoTests test-without-building
 
 lint:
 	xcrun swift-format lint --strict --recursive $(SWIFT_PATHS)
