@@ -6,7 +6,7 @@ iOS 26 以降では課題一覧のツールバーや編集パネル、文字入�
 
 操作手順は [ユーザーマニュアル](./USER_GUIDE.md) を参照してください。アプリ内では課題一覧の右上の「？」から、通信なしで閲覧できます。
 
-更新内容は [リリース一覧](https://github.com/tomo1227/pinto/releases) で確認できます。質問や不具合の報告は [Pinto の Discord サーバー](https://discord.gg/bq7ZQwmXsU)へお寄せください。
+更新内容は [リリースノート](https://tomo1227.github.io/pinto-support/releases.html) で確認できます。質問や不具合の報告は [Pinto の Discord サーバー](https://discord.gg/bq7ZQwmXsU)へお寄せください。
 
 ## Xcode で開く
 

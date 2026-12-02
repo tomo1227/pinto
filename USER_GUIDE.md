@@ -179,7 +179,7 @@ Pinto は、壁の写真にホールド・スタンプ・文字を書き込む i
 
 ## お知らせ
 
-Pinto の更新内容は [リリース一覧](https://github.com/tomo1227/pinto/releases) で確認できます。
+Pinto の更新内容は [リリースノート](https://tomo1227.github.io/pinto-support/releases.html) で確認できます。
 
 ## お問い合わせ
 

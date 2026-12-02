@@ -249,7 +249,9 @@ final class PintoTests: XCTestCase {
     }
 
     XCTAssertTrue(
-      links.contains { $0.absoluteString == "https://github.com/tomo1227/pinto/releases" })
+      links.contains {
+        $0.absoluteString == "https://tomo1227.github.io/pinto-support/releases.html"
+      })
     XCTAssertTrue(links.contains { $0.absoluteString == "https://discord.gg/bq7ZQwmXsU" })
   }
 
