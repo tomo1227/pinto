@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @MainActor
 struct EditorView: View {
@@ -11,6 +12,7 @@ struct EditorView: View {
   @State private var showLeave = false
   @State private var leaveSaveError = ""
   @State private var status: String?
+  @State private var photoSaveConfirmationID: UUID?
   @State private var isSavingImage = false
   @State private var shareSheet: ImageShareSheet?
   @State private var editorDockExpanded = true
@@ -23,6 +25,24 @@ struct EditorView: View {
           if let status {
             Text(status).font(.caption).padding(10)
               .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8)).padding(8)
+          }
+        }
+        .overlay(alignment: .top) {
+          if photoSaveConfirmationID != nil {
+            HStack(spacing: 8) {
+              Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(Color.accentColor)
+              Text("写真ライブラリに保存しました")
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(.regularMaterial, in: Capsule())
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
           }
         }
         .allowsHitTesting(!model.textPrompt)
@@ -139,6 +159,12 @@ struct EditorView: View {
     }
     .onChange(of: model.content) { _, _ in status = nil }
     .task(id: model.content) { await autosave() }
+    .task(id: photoSaveConfirmationID) {
+      guard let confirmationID = photoSaveConfirmationID else { return }
+      try? await Task.sleep(for: .seconds(3))
+      guard !Task.isCancelled, photoSaveConfirmationID == confirmationID else { return }
+      photoSaveConfirmationID = nil
+    }
     .onChange(of: scenePhase) { _, phase in saveWhenInactive(phase) }
   }
 
@@ -224,13 +250,17 @@ struct EditorView: View {
   private func saveToPhotos() {
     guard !isSavingImage else { return }
     isSavingImage = true
+    status = nil
+    photoSaveConfirmationID = nil
     Task {
       defer { isSavingImage = false }
       guard await save() else { return }
-      status = "写真ライブラリに保存中…"
+      status = nil
       do {
         try await model.saveImageToPhotos()
-        status = "写真ライブラリに画像を保存しました"
+        photoSaveConfirmationID = UUID()
+        UIAccessibility.post(
+          notification: .announcement, argument: "写真ライブラリに保存しました")
       } catch {
         status = nil
         model.errorMessage =
