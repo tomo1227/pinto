@@ -10,11 +10,12 @@ struct LibraryView: View {
   @State private var search = ""
   @State private var filters = LibraryFilters()
   @AppStorage("libraryGrid") private var grid = true
+  @AppStorage("librarySort") private var sort = LibrarySort.createdAt
   @State private var selectedIDs: Set<UUID>?
   @State private var pendingDeletion: Set<UUID> = []
 
   var body: some View {
-    let filtered = store.walls.filter { filters.matches($0.content, search: search) }
+    let filtered = sort.sorted(store.walls.filter { filters.matches($0.content, search: search) })
     NavigationStack(path: $path) {
       Group {
         if !grid, store.ready, !filtered.isEmpty {
@@ -61,13 +62,23 @@ struct LibraryView: View {
             .disabled(selectedIDs.isEmpty)
           }
         } else {
-          ToolbarItem(placement: .topBarLeading) {
+          ToolbarItemGroup(placement: .topBarLeading) {
             Button {
               grid.toggle()
             } label: {
               Image(systemName: grid ? "list.bullet" : "square.grid.2x2")
             }
             .accessibilityLabel(grid ? "リスト表示" : "グリッド表示")
+            Menu("並び替え", systemImage: "arrow.up.arrow.down") {
+              Picker("並び替え", selection: $sort) {
+                ForEach(LibrarySort.allCases, id: \.self) { option in
+                  Text(option.label).tag(option)
+                }
+              }
+            }
+            .labelStyle(.iconOnly)
+            .accessibilityValue(sort.label)
+            .disabled(!store.ready)
           }
           ToolbarItemGroup(placement: .topBarTrailing) {
             Button {
