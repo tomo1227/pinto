@@ -14,13 +14,16 @@ dependencies:
     - github.com/microsoft/**
     - github.com/github/**
     - github.com/anthropics/**
+    - github.com/coji/natural-japanese/skills/natural-japanese
     - github.com/dimillian/skills/swiftui-performance-audit
     - github.com/dimillian/skills/swiftui-view-refactor
     - github.com/emilkowalski/skills
     - github.com/flowritescode/fwc-swiftui-skills
+    - github.com/markdown-viewer/skills/documd-visuals
     - github.com/openai/**
     - github.com/twostraws/swiftui-agent-skill/swiftui-pro
     - github.com/vercel-labs/**
+    - github.com/wondelai/skills/plugins/wondelai-skills/skills/technical-documentation
   deny: []
   require_pinned_constraint: true
   max_depth: 20
