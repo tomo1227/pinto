@@ -2274,7 +2274,7 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(strokeWidth as? Double, -10)
   }
 
-  func testTextEntryDefersRestylingUntilJapaneseCompositionEnds() {
+  func testTextEntryDefersRestylingUntilJapaneseCompositionEnds() throws {
     let entry = StyledTextEntryView(frame: CGRect(x: 0, y: 0, width: 240, height: 144))
     var style = MarkStyle()
     entry.update(text: "", style: style)
@@ -2290,7 +2290,10 @@ final class PintoTests: XCTestCase {
     XCTAssertNil(entry.markedTextRange)
     XCTAssertEqual(entry.text, "かな")
     let width = entry.textStorage.attribute(.strokeWidth, at: 0, effectiveRange: nil)
-    XCTAssertEqual(width as? Double, -50)
+    let expectedWidth = try XCTUnwrap(
+      SceneRenderer.textAttributes(style, unit: 1)[.strokeWidth] as? Double)
+    XCTAssertEqual(width as? Double, expectedWidth)
+    XCTAssertEqual(entry.typingAttributes[.strokeWidth] as? Double, expectedWidth)
   }
 
   func testEmptyTextCompletionDeletesExistingTextWithUndoAndRedo() throws {
