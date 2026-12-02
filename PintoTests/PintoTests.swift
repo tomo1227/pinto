@@ -187,6 +187,36 @@ final class PintoTests: XCTestCase {
     XCTAssertTrue(cleared.matches(content, search: ""))
   }
 
+  func testLibrarySortUsesCreatedDateUpdatedDateAndNaturalNameOrder() {
+    let first = WallDocument(
+      createdAt: Date(timeIntervalSince1970: 1), updatedAt: Date(timeIntervalSince1970: 3),
+      imageData: Data(), content: WallContent(name: "課題10"))
+    let second = WallDocument(
+      createdAt: Date(timeIntervalSince1970: 3), updatedAt: Date(timeIntervalSince1970: 1),
+      imageData: Data(), content: WallContent(name: "課題2"))
+    let third = WallDocument(
+      createdAt: Date(timeIntervalSince1970: 2), updatedAt: Date(timeIntervalSince1970: 2),
+      imageData: Data(), content: WallContent(name: "課題1"))
+    let walls = [first.metadata, second.metadata, third.metadata]
+
+    XCTAssertEqual(LibrarySort.createdAt.sorted(walls).map(\.id), [second.id, third.id, first.id])
+    XCTAssertEqual(LibrarySort.updatedAt.sorted(walls).map(\.id), [first.id, third.id, second.id])
+    XCTAssertEqual(LibrarySort.name.sorted(walls).map(\.id), [third.id, second.id, first.id])
+  }
+
+  func testLibrarySortKeepsEqualKeysInDeterministicOrder() {
+    let first = WallDocument(imageData: Data(), content: WallContent(name: "同じ名前"))
+    var second = first
+    second.id = UUID()
+    let walls = [first.metadata, second.metadata]
+    let expected = walls.map(\.id).sorted { $0.uuidString < $1.uuidString }
+
+    for sort in LibrarySort.allCases {
+      XCTAssertEqual(sort.sorted(walls).map(\.id), expected)
+      XCTAssertEqual(sort.sorted(walls.reversed()).map(\.id), expected)
+    }
+  }
+
   func testUserManualPreservesHeadingsListsAndInlineFormatting() throws {
     let blocks = try UserManual.blocks(
       markdown: """

@@ -248,6 +248,36 @@ struct WallMetadata: Codable, Identifiable, Equatable {
   }
 }
 
+enum LibrarySort: String, CaseIterable {
+  case createdAt, updatedAt, name
+
+  var label: String {
+    switch self {
+    case .createdAt: return "作成日が新しい順"
+    case .updatedAt: return "更新日が新しい順"
+    case .name: return "名前順"
+    }
+  }
+
+  func sorted(_ walls: [WallMetadata]) -> [WallMetadata] {
+    walls.sorted { lhs, rhs in
+      let comparison: ComparisonResult
+      switch self {
+      case .createdAt:
+        comparison = rhs.createdAt.compare(lhs.createdAt)
+      case .updatedAt:
+        comparison = rhs.updatedAt.compare(lhs.updatedAt)
+      case .name:
+        comparison = lhs.content.name.localizedStandardCompare(rhs.content.name)
+      }
+      if comparison == .orderedSame {
+        return lhs.id.uuidString < rhs.id.uuidString
+      }
+      return comparison == .orderedAscending
+    }
+  }
+}
+
 struct LibraryFilters {
   var japaneseGrade = ""
   var vGrade = ""
