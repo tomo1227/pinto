@@ -1261,7 +1261,8 @@ final class PintoTests: XCTestCase {
       XCTAssertTrue(CGImageDestinationFinalize(destination))
       let imported = try await WallImageWorker.shared.registrationImages(data: encoded as Data)
       let normalized = try await WallImageWorker.shared.normalize(imported.original)
-      let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
+        UUID().uuidString)
       defer { removeTestDirectory(directory) }
       let store = WallStore()
       await store.load(directory: directory)
@@ -2628,11 +2629,13 @@ final class PintoTests: XCTestCase {
     let content = model.content
     var savedData: Data?
     var exportedURL: URL?
-    try await model.saveImageToPhotos(authorize: {}) { url in
-      exportedURL = url
-      XCTAssertEqual(url.pathExtension, "heic")
-      savedData = try Data(contentsOf: url)
-    }
+    try await model.saveImageToPhotos(
+      authorize: {},
+      using: { url in
+        exportedURL = url
+        XCTAssertEqual(url.pathExtension, "heic")
+        savedData = try Data(contentsOf: url)
+      })
     let url = try XCTUnwrap(exportedURL)
     XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     let data = try XCTUnwrap(savedData)
@@ -2667,18 +2670,21 @@ final class PintoTests: XCTestCase {
       content.route = [first.id, second.id]
       content.lineStyle = MarkStyle(color: "#E55050", width: 12, outlineWidth: 0)
       let model = try EditorModel(document: WallDocument(imageData: imageData, content: content))
-      try await model.saveImageToPhotos(authorize: {}) { url in
-        let savedImage = try XCTUnwrap(UIImage(contentsOfFile: url.path))
-        let expectedSize = size.width > size.height
-          ? CGSize(width: 2560, height: 1920) : CGSize(width: 1920, height: 2560)
-        XCTAssertEqual(savedImage.size, expectedSize)
-        let center = pixel(
-          savedImage, x: Int(expectedSize.width / 2), y: Int(expectedSize.height / 2))
-        XCTAssertEqual(center.count, 4)
-        XCTAssertGreaterThan(center[0], 180)
-        XCTAssertLessThan(center[1], 120)
-        XCTAssertLessThan(center[2], 120)
-      }
+      try await model.saveImageToPhotos(
+        authorize: {},
+        using: { url in
+          let savedImage = try XCTUnwrap(UIImage(contentsOfFile: url.path))
+          let expectedSize =
+            size.width > size.height
+            ? CGSize(width: 2560, height: 1920) : CGSize(width: 1920, height: 2560)
+          XCTAssertEqual(savedImage.size, expectedSize)
+          let center = pixel(
+            savedImage, x: Int(expectedSize.width / 2), y: Int(expectedSize.height / 2))
+          XCTAssertEqual(center.count, 4)
+          XCTAssertGreaterThan(center[0], 180)
+          XCTAssertLessThan(center[1], 120)
+          XCTAssertLessThan(center[2], 120)
+        })
       XCTAssertEqual(model.image.size, size)
       XCTAssertEqual(model.document.imageData, imageData)
       XCTAssertEqual(model.content, content)
@@ -2694,11 +2700,13 @@ final class PintoTests: XCTestCase {
     for expected in errors {
       var exportedURL: URL?
       do {
-        try await model.saveImageToPhotos(authorize: {}) { url in
-          exportedURL = url
-          XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
-          throw expected
-        }
+        try await model.saveImageToPhotos(
+          authorize: {},
+          using: { url in
+            exportedURL = url
+            XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+            throw expected
+          })
         XCTFail("Photo saving must report failures")
       } catch {
         XCTAssertEqual(error.localizedDescription, expected.localizedDescription)
@@ -2786,8 +2794,8 @@ final class PintoTests: XCTestCase {
     var didSave = false
     do {
       try await model.saveImageToPhotos(
-        authorize: { throw PintoError.photoLibraryAccessDenied }
-      ) { _ in didSave = true }
+        authorize: { throw PintoError.photoLibraryAccessDenied },
+        using: { _ in didSave = true })
       XCTFail("Denied authorization must fail before rendering")
     } catch PintoError.photoLibraryAccessDenied {
     }

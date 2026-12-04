@@ -6,7 +6,8 @@ struct ImageShareSheet: UIViewControllerRepresentable {
   let onCompletion: @MainActor (Error?) -> Void
 
   func makeUIViewController(context: Context) -> UIActivityViewController {
-    let controller = UIActivityViewController(activityItems: [image.url], applicationActivities: nil)
+    let controller = UIActivityViewController(
+      activityItems: [image.url], applicationActivities: nil)
     controller.completionWithItemsHandler = { [image] _, _, _, error in
       // Keep the file alive until the share extension finishes reading it.
       withExtendedLifetime(image) {
