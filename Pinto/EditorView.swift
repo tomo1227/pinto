@@ -14,7 +14,6 @@ struct EditorView: View {
   @State private var status: String?
   @State private var photoSaveConfirmationID: UUID?
   @State private var isSavingImage = false
-  @State private var shareSheet: ImageShareSheet?
   @State private var editorDockExpanded = true
   @State private var canvasImageFrame = CGRect.zero
 
@@ -101,20 +100,9 @@ struct EditorView: View {
           Image(systemName: "arrow.uturn.forward")
         }
         .disabled(!model.canRedo).accessibilityLabel("やり直す")
-        Button(action: saveToPhotos) {
-          if isSavingImage {
-            ProgressView()
-          } else {
-            Image(systemName: "square.and.arrow.down")
-          }
-        }
-        .disabled(isSavingImage)
-        .accessibilityLabel("画像を写真ライブラリに保存")
-        Button(action: shareImage) {
-          Image(systemName: "square.and.arrow.up")
-        }
-        .disabled(isSavingImage)
-        .accessibilityLabel("画像を共有")
+        EditorImageExportButtons(
+          model: model, isBusy: $isSavingImage, status: $status,
+          photoSaveConfirmationID: $photoSaveConfirmationID, saveEdits: save)
         Button {
           showSettings = true
         } label: {
@@ -128,7 +116,6 @@ struct EditorView: View {
         model.change { $0 = updated }
       }
     }
-    .sheet(item: $shareSheet) { $0 }
     .background {
       Color.clear
         .alert("編集をすべてリセットしますか？", isPresented: $showReset) {
@@ -245,46 +232,5 @@ struct EditorView: View {
 
   private func reportSaveFailure(_ error: Error) {
     model.errorMessage = "保存できませんでした。編集内容はこの画面に残っています。\n\(error.localizedDescription)"
-  }
-
-  private func saveToPhotos() {
-    guard !isSavingImage else { return }
-    isSavingImage = true
-    status = nil
-    photoSaveConfirmationID = nil
-    Task {
-      defer { isSavingImage = false }
-      guard await save() else { return }
-      status = nil
-      do {
-        try await model.saveImageToPhotos()
-        photoSaveConfirmationID = UUID()
-        UIAccessibility.post(
-          notification: .announcement, argument: "写真ライブラリに保存しました")
-      } catch {
-        status = nil
-        model.errorMessage =
-          "編集データは端末内に保存しましたが、写真ライブラリに画像を保存できませんでした。\n\(error.localizedDescription)"
-      }
-
-    }
-  }
-
-  private func shareImage() {
-    guard !isSavingImage else { return }
-    isSavingImage = true
-    Task {
-      defer { isSavingImage = false }
-      do {
-        let image = try await model.renderForSharing()
-        shareSheet = ImageShareSheet(image: image, onError: reportShareFailure)
-      } catch {
-        reportShareFailure(error)
-      }
-    }
-  }
-
-  private func reportShareFailure(_ error: Error) {
-    model.errorMessage = "画像を共有できませんでした。\n\(error.localizedDescription)"
   }
 }

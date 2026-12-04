@@ -15,7 +15,7 @@ enum PintoError: LocalizedError {
     case .invalidImage: return "画像を読み込めません。別の画像を選択してください。"
     case .unsupportedDocument: return "このデータ形式には対応していません。アプリの更新を確認してください。"
     case .invalidDocument: return "課題データが破損しているため読み込めません。元のファイルは変更していません。"
-    case .exportFailed: return "PNG画像を作成できませんでした。"
+    case .exportFailed: return "HEIC画像を作成できませんでした。"
     case .photoLibraryAccessDenied:
       return "写真への追加が許可されていません。設定アプリで Pinto の写真への追加を許可してください。"
     }
@@ -23,14 +23,14 @@ enum PintoError: LocalizedError {
 }
 
 enum PhotoLibrary {
-  static func savePNG(_ data: Data) async throws {
+  static func saveImageFile(_ url: URL) async throws {
     let authorization = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
     guard authorization == .authorized || authorization == .limited else {
       throw PintoError.photoLibraryAccessDenied
     }
     try await PHPhotoLibrary.shared().performChanges {
       let request = PHAssetCreationRequest.forAsset()
-      request.addResource(with: .photo, data: data, options: nil)
+      request.addResource(with: .photo, fileURL: url, options: nil)
     }
   }
 }
@@ -108,8 +108,9 @@ struct WallFiles {
       content.routeNumberSize.map({ $0.isFinite && (6...60).contains($0) }) ?? true,
       content.routeNumberColor.map(validColor) ?? true,
       content.stamps.map({ stamps in
+        // Earlier drag placement could save positive sizes outside the resize controls' range.
         stamps.allSatisfy({
-          valid($0.position) && $0.size.isFinite && (18...240).contains($0.size)
+          valid($0.position) && $0.size.isFinite && $0.size > 0
         }) && Set(stamps.map(\.id)).count == stamps.count
       }) ?? true,
       content.holds.allSatisfy({

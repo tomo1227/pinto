@@ -1051,7 +1051,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     let size = Double(height / SceneRenderer.markUnit(for: imageRect.size))
     stampDraft = WallStamp(
       position: normalized(CGPoint(x: rect.midX, y: rect.midY)),
-      kind: model.selectedStampKind, size: size)
+      kind: model.selectedStampKind,
+      size: min(WallStamp.sizeRange.upperBound, max(WallStamp.sizeRange.lowerBound, size)))
     selectionOverlay.setNeedsDisplay()
   }
 

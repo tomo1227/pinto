@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B10000000000000000000001 /* ExportedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* ExportedImage.swift */; };
+		B10000000000000000000002 /* EditorImageExportButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* EditorImageExportButtons.swift */; };
 		03EA9F6E9CC142C59BD6DFA7 /* LibraryWallCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0922896CE8704C5F839F572F /* LibraryWallCard.swift */; };
 		05231400DDE5492B946E7374 /* NewWallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3B223804F240388722ACDD /* NewWallView.swift */; };
 		18BFDD202EF14F32A73544D7 /* UserManualEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F4E7899504844718343C3F1 /* UserManualEntryView.swift */; };
@@ -56,6 +58,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B20000000000000000000001 /* ExportedImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportedImage.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 /* EditorImageExportButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorImageExportButtons.swift; sourceTree = "<group>"; };
 		004DD8A7F22C439F8E53FD87 /* CanvasViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasViewport.swift; sourceTree = "<group>"; };
 		08344693AB9744B9A1BC6D72 /* EditorDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorDestination.swift; sourceTree = "<group>"; };
 		0914A0A41F1A4E36B0CF4DD9 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
@@ -141,6 +145,8 @@
 				E519A3FD4B77454ABFE48C73 /* StyledTextEntry.swift */,
 				A0F703C6B9B54ADDAAE45053 /* ResettableSlider.swift */,
 				4AC4D304289E447BBE39588A /* ImageShareSheet.swift */,
+				B20000000000000000000001 /* ExportedImage.swift */,
+				B20000000000000000000002 /* EditorImageExportButtons.swift */,
 				AC501865FF8749D4BB3D5E2D /* EditorControlsPanel.swift */,
 				ACF3A7B7591A422C8D8FFF65 /* EditorTextEntryOverlay.swift */,
 				A3000C0DD5704BB79360D099 /* EditorDock.swift */,
@@ -299,6 +305,8 @@
 				9DBBECD252E247998E36FBAE /* StyledTextEntry.swift in Sources */,
 				CEF903823E114D7782F33664 /* ResettableSlider.swift in Sources */,
 				628C77EE7F3842CA90D31925 /* ImageShareSheet.swift in Sources */,
+				B10000000000000000000001 /* ExportedImage.swift in Sources */,
+				B10000000000000000000002 /* EditorImageExportButtons.swift in Sources */,
 				DDF2ECDB47014468AD9EBC61 /* EditorControlsPanel.swift in Sources */,
 				3B24CAA26C324AE79EA3AFD6 /* EditorTextEntryOverlay.swift in Sources */,
 				9282B4BA87894073806FEA3B /* EditorDock.swift in Sources */,

@@ -143,6 +143,8 @@ enum WallStampDesign: Hashable {
 }
 
 struct WallStamp: Codable, Equatable, Identifiable {
+  static let sizeRange: ClosedRange<Double> = 18...240
+
   var id = UUID()
   var position: WallPoint
   var kind: WallStampKind

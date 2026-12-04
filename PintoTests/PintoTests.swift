@@ -1,5 +1,7 @@
+import ImageIO
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 import XCTest
 
 @testable import Pinto
@@ -1242,6 +1244,57 @@ final class PintoTests: XCTestCase {
     XCTAssertFalse(FileManager.default.fileExists(atPath: photoURL.path))
   }
 
+  func testHEIFImportCanBeEditedSavedAndReopened() async throws {
+    let original = image(size: CGSize(width: 1200, height: 900))
+    for orientation in [1, 6, 8] {
+      let encoded = NSMutableData()
+      let destination = try XCTUnwrap(
+        CGImageDestinationCreateWithData(encoded, UTType.heic.identifier as CFString, 1, nil))
+      CGImageDestinationAddImage(
+        destination, try XCTUnwrap(original.cgImage),
+        [kCGImagePropertyOrientation: orientation] as CFDictionary)
+      XCTAssertTrue(CGImageDestinationFinalize(destination))
+      let imported = try await WallImageWorker.shared.registrationImages(data: encoded as Data)
+      let normalized = try await WallImageWorker.shared.normalize(imported.original)
+      let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+      defer { removeTestDirectory(directory) }
+      let store = WallStore()
+      await store.load(directory: directory)
+      let document = WallDocument(imageData: normalized, content: WallContent(name: "HEIF"))
+      try await store.save(document)
+      let reopened = try await store.document(for: document.id)
+      let model = try EditorModel(document: reopened)
+      await model.addHold(at: WallPoint(x: 0.4, y: 0.4))
+      model.tool = .stamp
+      model.addStamp(at: WallPoint(x: 0.5, y: 0.6))
+      model.inputMode = .drag
+      model.selectedStampKind = .arrow
+      let canvas = CanvasView(model: model)
+      let canvasSize = CGSize(
+        width: model.image.size.width / 2, height: model.image.size.height / 2)
+      canvas.frame = CGRect(origin: .zero, size: canvasSize)
+      canvas.layoutIfNeeded()
+      dragCanvas(
+        canvas, from: CGPoint(x: canvasSize.width * 0.05, y: canvasSize.height * 0.05),
+        to: CGPoint(x: canvasSize.width * 0.95, y: canvasSize.height * 0.95))
+      XCTAssertEqual(model.content.stamps?.count, 2)
+      XCTAssertLessThanOrEqual(try XCTUnwrap(model.content.stamps?.last).size, 240)
+      model.tool = .text
+      model.selection = nil
+      model.promptText(at: WallPoint(x: 0.2, y: 0.8))
+      model.commitText("HEIF の課題")
+      try await model.save(to: store)
+      let restored = try await store.document(for: document.id)
+      XCTAssertEqual(restored.content, model.content)
+      XCTAssertEqual(restored.imageData, normalized)
+      let reloadedStore = WallStore()
+      await reloadedStore.load(directory: directory)
+      XCTAssertNil(reloadedStore.errorMessage)
+      let restoredAfterReload = try await reloadedStore.document(for: document.id)
+      XCTAssertEqual(restoredAfterReload, restored)
+    }
+  }
+
   func testLegacyWallMigratesWithoutChangingImageOrEdits() async throws {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { removeTestDirectory(directory) }
@@ -1259,6 +1312,22 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(restored, wall)
     let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
     XCTAssertNil(json?["imageData"])
+  }
+
+  func testPreviouslyDrawnStampSizesReloadWithoutChangingSavedData() throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let files = try WallFiles(directory: directory)
+    defer { removeTestDirectory(directory) }
+    var wall = try makeDocument()
+    wall.content.stamps = [
+      WallStamp(position: WallPoint(x: 0.5, y: 0.5), kind: .arrow, size: 540),
+      WallStamp(position: WallPoint(x: 0.2, y: 0.3), kind: .englishStart, size: 12),
+    ]
+    try files.save(wall)
+    let url = files.url(for: wall.id)
+    let savedData = try Data(contentsOf: url)
+    XCTAssertEqual(try files.read(url), wall)
+    XCTAssertEqual(try Data(contentsOf: url), savedData)
   }
 
   func testStoreDeletesOnlySelectedWalls() async throws {
@@ -1327,8 +1396,11 @@ final class PintoTests: XCTestCase {
     XCTAssertThrowsError(try files.read(files.url(for: wall.id)))
     wall.content.routeNumberSize = nil
     wall.content.stamps = [
-      WallStamp(position: WallPoint(x: 0.5, y: 0.5), kind: .arrow, size: 241)
+      WallStamp(position: WallPoint(x: 0.5, y: 0.5), kind: .arrow, size: 0)
     ]
+    try files.save(wall)
+    XCTAssertThrowsError(try files.read(files.url(for: wall.id)))
+    wall.content.stamps?[0].size = -1
     try files.save(wall)
     XCTAssertThrowsError(try files.read(files.url(for: wall.id)))
     wall.content.stamps = nil
@@ -2537,7 +2609,7 @@ final class PintoTests: XCTestCase {
     }
   }
 
-  func testPhotoSaveExportsCurrentEditsAtOriginalSize() async throws {
+  func testPhotoSaveExportsCurrentEditsAsHEICWithoutUpscaling() async throws {
     let model = try EditorModel(document: makeDocument())
     let first = Hold(position: WallPoint(x: 0.25, y: 0.5))
     let second = Hold(position: WallPoint(x: 0.75, y: 0.5))
@@ -2550,18 +2622,62 @@ final class PintoTests: XCTestCase {
     model.selection = .hold(first.id)
     let content = model.content
     var savedData: Data?
-    try await model.saveImageToPhotos { savedData = $0 }
+    var exportedURL: URL?
+    try await model.saveImageToPhotos { url in
+      exportedURL = url
+      XCTAssertEqual(url.pathExtension, "heic")
+      savedData = try Data(contentsOf: url)
+    }
+    let url = try XCTUnwrap(exportedURL)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
     let data = try XCTUnwrap(savedData)
-    XCTAssertEqual(Array(data.prefix(8)), [137, 80, 78, 71, 13, 10, 26, 10])
+    let source = try XCTUnwrap(CGImageSourceCreateWithData(data as CFData, nil))
+    XCTAssertEqual(CGImageSourceGetType(source) as String?, UTType.heic.identifier)
     let savedImage = try XCTUnwrap(UIImage(data: data))
     XCTAssertEqual(savedImage.cgImage?.width, 600)
     XCTAssertEqual(savedImage.cgImage?.height, 800)
-    XCTAssertEqual(data, SceneRenderer.render(image: model.image, content: content).pngData())
+    let expected = SceneRenderer.render(image: model.image, content: content)
+    for (x, y) in [(10, 10), (300, 400)] {
+      let actualColor = pixel(savedImage, x: x, y: y)
+      let expectedColor = pixel(expected, x: x, y: y)
+      XCTAssertEqual(actualColor.count, 4)
+      for (actual, expected) in zip(actualColor.prefix(3), expectedColor.prefix(3)) {
+        XCTAssertEqual(Double(actual), Double(expected), accuracy: 18)
+      }
+    }
     XCTAssertNotEqual(pixel(savedImage, x: 300, y: 400), [255, 255, 255, 255])
     XCTAssertEqual(model.content, content)
     XCTAssertEqual(model.selection, .hold(first.id))
     XCTAssertTrue(model.dirty)
     XCTAssertTrue(model.canUndo)
+  }
+
+  func testPhotoSaveDownsamplesLargeOriginalBeforeRenderingAnnotations() async throws {
+    for size in [CGSize(width: 3000, height: 4000), CGSize(width: 4000, height: 3000)] {
+      let imageData = try image(size: size).normalizedPNG()
+      var content = WallContent(name: "大きな画像")
+      let first = Hold(position: WallPoint(x: 0.25, y: 0.5))
+      let second = Hold(position: WallPoint(x: 0.75, y: 0.5))
+      content.holds = [first, second]
+      content.route = [first.id, second.id]
+      content.lineStyle = MarkStyle(color: "#E55050", width: 12, outlineWidth: 0)
+      let model = try EditorModel(document: WallDocument(imageData: imageData, content: content))
+      try await model.saveImageToPhotos { url in
+        let savedImage = try XCTUnwrap(UIImage(contentsOfFile: url.path))
+        let expectedSize = size.width > size.height
+          ? CGSize(width: 2560, height: 1920) : CGSize(width: 1920, height: 2560)
+        XCTAssertEqual(savedImage.size, expectedSize)
+        let center = pixel(
+          savedImage, x: Int(expectedSize.width / 2), y: Int(expectedSize.height / 2))
+        XCTAssertEqual(center.count, 4)
+        XCTAssertGreaterThan(center[0], 180)
+        XCTAssertLessThan(center[1], 120)
+        XCTAssertLessThan(center[2], 120)
+      }
+      XCTAssertEqual(model.image.size, size)
+      XCTAssertEqual(model.document.imageData, imageData)
+      XCTAssertEqual(model.content, content)
+    }
   }
 
   func testPhotoSavePropagatesPermissionAndWriteErrorsWithoutChangingEdits() async throws {
@@ -2571,16 +2687,95 @@ final class PintoTests: XCTestCase {
     let savedContent = model.savedContent
     let errors: [Error] = [PintoError.photoLibraryAccessDenied, CocoaError(.fileWriteUnknown)]
     for expected in errors {
+      var exportedURL: URL?
       do {
-        try await model.saveImageToPhotos { _ in throw expected }
+        try await model.saveImageToPhotos { url in
+          exportedURL = url
+          XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+          throw expected
+        }
         XCTFail("Photo saving must report failures")
       } catch {
         XCTAssertEqual(error.localizedDescription, expected.localizedDescription)
       }
+      let url = try XCTUnwrap(exportedURL)
+      XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
       XCTAssertEqual(model.content, content)
       XCTAssertEqual(model.savedContent, savedContent)
       XCTAssertTrue(model.dirty)
     }
+  }
+
+  func testShareExportUsesBoundedHEICAndCleansUpWhenReleased() async throws {
+    let originalData = try image(size: CGSize(width: 3000, height: 4000)).normalizedPNG()
+    let model = try EditorModel(
+      document: WallDocument(imageData: originalData, content: WallContent(name: "共有")))
+    let first = Hold(position: WallPoint(x: 0.25, y: 0.5))
+    let second = Hold(position: WallPoint(x: 0.75, y: 0.5))
+    model.change {
+      $0.holds = [first, second]
+      $0.route = [first.id, second.id]
+      $0.lineStyle = MarkStyle(color: "#E55050", width: 12, outlineWidth: 0)
+    }
+    let content = model.content
+    var exported: ExportedImage? = try await model.exportImage()
+    let url = try XCTUnwrap(exported?.url)
+    XCTAssertEqual(url.pathExtension, "heic")
+    let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
+    XCTAssertEqual(CGImageSourceGetType(source) as String?, UTType.heic.identifier)
+    let shared = try XCTUnwrap(UIImage(contentsOfFile: url.path))
+    XCTAssertEqual(shared.size, CGSize(width: 1920, height: 2560))
+    let center = pixel(shared, x: 960, y: 1280)
+    XCTAssertEqual(center.count, 4)
+    XCTAssertGreaterThan(center[0], 180)
+    XCTAssertLessThan(center[1], 120)
+    XCTAssertLessThan(center[2], 120)
+    XCTAssertEqual(model.document.imageData, originalData)
+    XCTAssertEqual(model.content, content)
+    XCTAssertTrue(model.dirty)
+    XCTAssertTrue(model.canUndo)
+    XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+    exported = nil
+    XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+  }
+
+  func testShareSheetPresentsActivityControllerWithLiveExport() async throws {
+    let model = try EditorModel(document: makeDocument())
+    let exported = try await model.exportImage()
+    let controller = UIHostingController(
+      rootView: NavigationStack {
+        Color.clear.toolbar {
+          ToolbarItem(placement: .topBarTrailing) {
+            Button("共有") {}
+              .sheet(item: .constant(Optional(exported))) { image in
+                ImageShareSheet(image: image) { error in
+                  XCTFail("Sharing failed: \(error)")
+                }
+              }
+          }
+        }
+      })
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    window.rootViewController = controller
+    window.isHidden = false
+    defer {
+      controller.dismiss(animated: false)
+      window.isHidden = true
+      window.rootViewController = nil
+    }
+    let presented = expectation(
+      for: NSPredicate(format: "presentedViewController != nil"), evaluatedWith: controller)
+    await fulfillment(of: [presented], timeout: 5)
+    let sheet = try XCTUnwrap(controller.presentedViewController)
+    func activity(in controller: UIViewController) -> UIActivityViewController? {
+      if let activity = controller as? UIActivityViewController { return activity }
+      return controller.children.lazy.compactMap { activity(in: $0) }.first
+    }
+    let activityController = try XCTUnwrap(activity(in: sheet))
+    XCTAssertNotNil(activityController.view.window)
+    XCTAssertTrue(FileManager.default.fileExists(atPath: exported.url.path))
+    activityController.completionWithItemsHandler?(nil, false, nil, nil)
+    XCTAssertTrue(FileManager.default.fileExists(atPath: exported.url.path))
   }
 
   func testFileImportPreparesSmallPreviewAndPreservesOriginalPixels() async throws {
@@ -2614,8 +2809,6 @@ final class PintoTests: XCTestCase {
     XCTAssertTrue(model.displayImage(forPixelSize: CGSize(width: 600, height: 1200)) === preview)
     XCTAssertTrue(model.displayImage(forPixelSize: originalSize) === model.image)
     XCTAssertTrue(model.displayImage(forPixelSize: CGSize(width: 600, height: 1200)) === preview)
-    let rendered = try await model.renderForSharing()
-    XCTAssertEqual(rendered.size, originalSize)
   }
 
   func testPNGRetainsOriginalPixelSizeAndOmitsSelectionAndTitle() throws {

@@ -161,16 +161,19 @@ final class EditorModel: ObservableObject {
     if dirty { try await save(to: store) }
   }
 
-  func saveImageToPhotos(using saveImage: (Data) async throws -> Void = PhotoLibrary.savePNG)
+  func saveImageToPhotos(using saveImage: (URL) async throws -> Void = PhotoLibrary.saveImageFile)
     async throws
   {
-    let data = try await WallImageWorker.shared.exportPNG(image: image, content: content)
-    try Task.checkCancellation()
-    try await saveImage(data)
+    let image = try await exportImage()
+    defer { image.removeFile() }
+    try await saveImage(image.url)
   }
 
-  func renderForSharing() async throws -> UIImage {
-    try await WallImageWorker.shared.render(image: image, content: content)
+  func exportImage() async throws -> ExportedImage {
+    let image = ExportedImage()
+    try await WallImageWorker.writeHEIC(imageData: document.imageData, content: content, to: image.url)
+    try Task.checkCancellation()
+    return image
   }
 
   func resetViewport() { viewportRevision += 1 }
@@ -429,7 +432,9 @@ final class EditorModel: ObservableObject {
       if let old = original.stamps?.first(where: { $0.id == id }),
         let index = gesturePreview?.stamps?.firstIndex(where: { $0.id == id })
       {
-        gesturePreview?.stamps?[index].size = min(240, max(18, old.size * max(x, y)))
+        gesturePreview?.stamps?[index].size = min(
+          WallStamp.sizeRange.upperBound,
+          max(WallStamp.sizeRange.lowerBound, old.size * max(x, y)))
       }
     case nil: break
     }
