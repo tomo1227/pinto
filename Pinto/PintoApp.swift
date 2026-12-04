@@ -12,13 +12,26 @@ struct PintoApp: App {
 
   var body: some Scene {
     WindowGroup {
-      StartupView()
+      rootView
         .environmentObject(store)
         .tint(Color.accentColor)
         #if DEBUG
           .overlay(alignment: .topTrailing, content: debugMemoryOverlay)
         #endif
     }
+  }
+
+  @ViewBuilder
+  private var rootView: some View {
+    #if DEBUG
+      if ProcessInfo.processInfo.environment["PINTO_IMAGE_EXPORT_UI_TEST"] == "1" {
+        DebugImageExportScene()
+      } else {
+        StartupView()
+      }
+    #else
+      StartupView()
+    #endif
   }
 
   #if DEBUG

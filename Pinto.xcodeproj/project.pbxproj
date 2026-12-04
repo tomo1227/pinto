@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B10000000000000000000003 /* DebugImageExportScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* DebugImageExportScene.swift */; };
+		B10000000000000000000004 /* ImageExportUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* ImageExportUITests.swift */; };
 		B10000000000000000000001 /* ExportedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* ExportedImage.swift */; };
 		B10000000000000000000002 /* EditorImageExportButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* EditorImageExportButtons.swift */; };
 		03EA9F6E9CC142C59BD6DFA7 /* LibraryWallCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0922896CE8704C5F839F572F /* LibraryWallCard.swift */; };
@@ -58,6 +60,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B20000000000000000000003 /* DebugImageExportScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugImageExportScene.swift; sourceTree = "<group>"; };
+		B20000000000000000000004 /* ImageExportUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageExportUITests.swift; sourceTree = "<group>"; };
+		B20000000000000000000005 /* PintoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = PintoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B20000000000000000000001 /* ExportedImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportedImage.swift; sourceTree = "<group>"; };
 		B20000000000000000000002 /* EditorImageExportButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorImageExportButtons.swift; sourceTree = "<group>"; };
 		004DD8A7F22C439F8E53FD87 /* CanvasViewport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasViewport.swift; sourceTree = "<group>"; };
@@ -124,6 +129,7 @@
 			children = (
 				A70000000000000000000002 /* Pinto */,
 				A70000000000000000000003 /* PintoTests */,
+				B70000000000000000000001 /* PintoUITests */,
 				A70000000000000000000004 /* Products */,
 				A20000000000000000000011 /* USER_GUIDE.md */,
 			);
@@ -133,6 +139,7 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000001 /* PintoApp.swift */,
+				B20000000000000000000003 /* DebugImageExportScene.swift */,
 				A20000000000000000000002 /* WallDocument.swift */,
 				A20000000000000000000003 /* WallStore.swift */,
 				A20000000000000000000004 /* SceneRenderer.swift */,
@@ -186,13 +193,31 @@
 			children = (
 				A2000000000000000000000E /* Pinto.app */,
 				A2000000000000000000000F /* PintoTests.xctest */,
+				B20000000000000000000005 /* PintoUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B70000000000000000000001 /* PintoUITests */ = {
+			isa = PBXGroup;
+			children = (B20000000000000000000004 /* ImageExportUITests.swift */,);
+			path = PintoUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		B50000000000000000000001 /* PintoUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB0000000000000000000001;
+			buildPhases = (B80000000000000000000001,);
+			buildRules = ();
+			dependencies = (AC0000000000000000000001 /* PBXTargetDependency */,);
+			name = PintoUITests;
+			productName = PintoUITests;
+			productReference = B20000000000000000000005 /* PintoUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		A50000000000000000000001 /* Pinto */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AB0000000000000000000002 /* Build configuration list for PBXNativeTarget "Pinto" */;
@@ -238,6 +263,10 @@
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 2710;
 				TargetAttributes = {
+					B50000000000000000000001 = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = A50000000000000000000001;
+					};
 					A50000000000000000000001 = {
 						CreatedOnToolsVersion = 15.0;
 					};
@@ -263,6 +292,7 @@
 			targets = (
 				A50000000000000000000001 /* Pinto */,
 				A50000000000000000000002 /* PintoTests */,
+				B50000000000000000000001 /* PintoUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -288,11 +318,18 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		B80000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (B10000000000000000000004 /* ImageExportUITests.swift in Sources */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A80000000000000000000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000001 /* PintoApp.swift in Sources */,
+				B10000000000000000000003 /* DebugImageExportScene.swift in Sources */,
 				A10000000000000000000002 /* WallDocument.swift in Sources */,
 				A10000000000000000000003 /* WallStore.swift in Sources */,
 				A10000000000000000000004 /* SceneRenderer.swift in Sources */,
@@ -348,6 +385,32 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		BA0000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pinto.local.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Pinto;
+			};
+			name = Debug;
+		};
+		BA0000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pinto.local.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Pinto;
+			};
+			name = Release;
+		};
 		AA0000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -535,6 +598,12 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		BB0000000000000000000001 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (BA0000000000000000000001, BA0000000000000000000002,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		AB0000000000000000000001 /* Build configuration list for PBXProject "Pinto" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
