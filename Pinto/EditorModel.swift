@@ -55,7 +55,7 @@ final class EditorModel: ObservableObject {
   @Published private(set) var viewportRevision = 0
   private(set) var activeDoodle: WallDoodle?
   let image: UIImage
-  private let preview: UIImage
+  private var preview: UIImage
   private(set) var document: WallDocument
   private(set) var initialTextDraft = ""
   private var gestureStart: WallContent?
@@ -161,19 +161,31 @@ final class EditorModel: ObservableObject {
     if dirty { try await save(to: store) }
   }
 
-  func saveImageToPhotos(using saveImage: (URL) async throws -> Void = PhotoLibrary.saveImageFile)
-    async throws
-  {
+  func saveImageToPhotos(
+    authorize: () async throws -> Void = PhotoLibrary.requestAddAuthorization,
+    using saveImage: (URL) async throws -> Void = PhotoLibrary.saveImageFile
+  ) async throws {
+    try await authorize()
+    try Task.checkCancellation()
     let image = try await exportImage()
     defer { image.removeFile() }
     try await saveImage(image.url)
   }
 
   func exportImage() async throws -> ExportedImage {
-    let image = ExportedImage()
-    try await WallImageWorker.writeHEIC(imageData: document.imageData, content: content, to: image.url)
+    let content = content
+    let originalPixels = max(image.size.width, image.size.height) * image.scale
+    let requiredPixels = min(originalPixels, CGFloat(WallImageWorker.editorPreviewMaxPixels))
+    let previewPixels = max(preview.size.width, preview.size.height) * preview.scale
+    if previewPixels != requiredPixels {
+      let prepared = try await WallImageWorker.shared.editorPreview(data: document.imageData)
+      try Task.checkCancellation()
+      preview = prepared
+    }
+    let exported = ExportedImage()
+    try await WallImageWorker.writeHEIC(image: preview, content: content, to: exported.url)
     try Task.checkCancellation()
-    return image
+    return exported
   }
 
   func resetViewport() { viewportRevision += 1 }

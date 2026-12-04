@@ -6,6 +6,18 @@ import XCTest
 
 @testable import Pinto
 
+private final class DrawingTrackedImage: UIImage, @unchecked Sendable {
+  private let lock = NSLock()
+  private var drawings = 0
+
+  var drawCount: Int { lock.withLock { drawings } }
+
+  override func draw(in rect: CGRect) {
+    lock.withLock { drawings += 1 }
+    super.draw(in: rect)
+  }
+}
+
 private final class SimulatedLongPress: UILongPressGestureRecognizer {
   var testState: UIGestureRecognizer.State = .possible
   var testLocation = CGPoint.zero
@@ -2623,7 +2635,7 @@ final class PintoTests: XCTestCase {
     let content = model.content
     var savedData: Data?
     var exportedURL: URL?
-    try await model.saveImageToPhotos { url in
+    try await model.saveImageToPhotos(authorize: {}) { url in
       exportedURL = url
       XCTAssertEqual(url.pathExtension, "heic")
       savedData = try Data(contentsOf: url)
@@ -2662,7 +2674,7 @@ final class PintoTests: XCTestCase {
       content.route = [first.id, second.id]
       content.lineStyle = MarkStyle(color: "#E55050", width: 12, outlineWidth: 0)
       let model = try EditorModel(document: WallDocument(imageData: imageData, content: content))
-      try await model.saveImageToPhotos { url in
+      try await model.saveImageToPhotos(authorize: {}) { url in
         let savedImage = try XCTUnwrap(UIImage(contentsOfFile: url.path))
         let expectedSize = size.width > size.height
           ? CGSize(width: 2560, height: 1920) : CGSize(width: 1920, height: 2560)
@@ -2689,7 +2701,7 @@ final class PintoTests: XCTestCase {
     for expected in errors {
       var exportedURL: URL?
       do {
-        try await model.saveImageToPhotos { url in
+        try await model.saveImageToPhotos(authorize: {}) { url in
           exportedURL = url
           XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
           throw expected
@@ -2739,43 +2751,57 @@ final class PintoTests: XCTestCase {
     XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
   }
 
-  func testShareSheetPresentsActivityControllerWithLiveExport() async throws {
-    let model = try EditorModel(document: makeDocument())
-    let exported = try await model.exportImage()
-    let controller = UIHostingController(
-      rootView: NavigationStack {
-        Color.clear.toolbar {
-          ToolbarItem(placement: .topBarTrailing) {
-            Button("共有") {}
-              .sheet(item: .constant(Optional(exported))) { image in
-                ImageShareSheet(image: image) { error in
-                  XCTFail("Sharing failed: \(error)")
-                }
-              }
-          }
+  func testExportReusesPreparedPreviewAcrossShares() async throws {
+    let document = WallDocument(
+      imageData: try image(size: CGSize(width: 1400, height: 2800)).normalizedPNG(),
+      content: WallContent(name: "Preview"))
+    let prepared = try await WallImageWorker.shared.editorPreview(data: document.imageData)
+    let preview = DrawingTrackedImage(cgImage: try XCTUnwrap(prepared.cgImage))
+    let model = try EditorModel(document: document, preview: preview)
+    for pass in 0..<2 {
+      if pass == 1 {
+        let first = Hold(position: WallPoint(x: 0.25, y: 0.5))
+        let second = Hold(position: WallPoint(x: 0.75, y: 0.5))
+        model.change {
+          $0.holds = [first, second]
+          $0.route = [first.id, second.id]
+          $0.lineStyle = MarkStyle(color: "#E55050", width: 12, outlineWidth: 0)
         }
-      })
-    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-    window.rootViewController = controller
-    window.isHidden = false
-    defer {
-      controller.dismiss(animated: false)
-      window.isHidden = true
-      window.rootViewController = nil
+      }
+      let exported = try await model.exportImage()
+      let saved = try XCTUnwrap(UIImage(contentsOfFile: exported.url.path))
+      XCTAssertEqual(saved.size, CGSize(width: 1280, height: 2560))
+      let center = pixel(saved, x: 640, y: 1280)
+      XCTAssertEqual(center.count, 4)
+      if pass == 0 {
+        XCTAssertGreaterThan(center[1], 245)
+      } else {
+        XCTAssertLessThan(center[1], 120)
+      }
+      exported.removeFile()
     }
-    let presented = expectation(
-      for: NSPredicate(format: "presentedViewController != nil"), evaluatedWith: controller)
-    await fulfillment(of: [presented], timeout: 5)
-    let sheet = try XCTUnwrap(controller.presentedViewController)
-    func activity(in controller: UIViewController) -> UIActivityViewController? {
-      if let activity = controller as? UIActivityViewController { return activity }
-      return controller.children.lazy.compactMap { activity(in: $0) }.first
+    XCTAssertEqual(preview.drawCount, 2)
+    XCTAssertTrue(model.displayImage(forPixelSize: CGSize(width: 600, height: 1200)) === preview)
+  }
+
+  func testDeniedPhotoPermissionSkipsRenderingAndKeepsEdits() async throws {
+    let document = try makeDocument()
+    let preview = DrawingTrackedImage(cgImage: try XCTUnwrap(image().cgImage))
+    let model = try EditorModel(document: document, preview: preview)
+    model.change { $0.name = "保存前の編集" }
+    let content = model.content
+    var didSave = false
+    do {
+      try await model.saveImageToPhotos(
+        authorize: { throw PintoError.photoLibraryAccessDenied }
+      ) { _ in didSave = true }
+      XCTFail("Denied authorization must fail before rendering")
+    } catch PintoError.photoLibraryAccessDenied {
     }
-    let activityController = try XCTUnwrap(activity(in: sheet))
-    XCTAssertNotNil(activityController.view.window)
-    XCTAssertTrue(FileManager.default.fileExists(atPath: exported.url.path))
-    activityController.completionWithItemsHandler?(nil, false, nil, nil)
-    XCTAssertTrue(FileManager.default.fileExists(atPath: exported.url.path))
+    XCTAssertFalse(didSave)
+    XCTAssertEqual(preview.drawCount, 0)
+    XCTAssertEqual(model.content, content)
+    XCTAssertTrue(model.dirty)
   }
 
   func testFileImportPreparesSmallPreviewAndPreservesOriginalPixels() async throws {

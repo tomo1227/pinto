@@ -23,11 +23,14 @@ enum PintoError: LocalizedError {
 }
 
 enum PhotoLibrary {
-  static func saveImageFile(_ url: URL) async throws {
+  static func requestAddAuthorization() async throws {
     let authorization = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
     guard authorization == .authorized || authorization == .limited else {
       throw PintoError.photoLibraryAccessDenied
     }
+  }
+
+  static func saveImageFile(_ url: URL) async throws {
     try await PHPhotoLibrary.shared().performChanges {
       let request = PHAssetCreationRequest.forAsset()
       request.addResource(with: .photo, fileURL: url, options: nil)

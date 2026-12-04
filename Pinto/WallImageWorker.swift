@@ -48,11 +48,12 @@ actor WallImageWorker {
   }
 
   @concurrent
-  static func writeHEIC(imageData: Data, content: WallContent, to url: URL) async throws {
+  static func writeHEIC(image: UIImage, content: WallContent, to url: URL) async throws {
     try Task.checkCancellation()
     try autoreleasepool {
-      let image = try downsample(data: imageData, maxPixels: 2560)
-      guard let rendered = SceneRenderer.render(image: image, content: content).cgImage,
+      guard let rendered = SceneRenderer.render(
+        image: image, content: content, maxDimension: CGFloat(editorPreviewMaxPixels)
+      ).cgImage,
         let destination = CGImageDestinationCreateWithURL(
           url as CFURL, UTType.heic.identifier as CFString, 1, nil)
       else { throw PintoError.exportFailed }
