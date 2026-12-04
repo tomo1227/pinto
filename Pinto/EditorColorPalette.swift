@@ -26,6 +26,7 @@ struct EditorColorPalette: View {
             .accessibilityLabel(
               (accessibilityTitle ?? title).map { "\($0): \(colorLabel(hex))" } ?? colorLabel(hex)
             )
+            .accessibilityIdentifier("palette-color-\(hex)")
             .accessibilityAddTraits(isSelected(hex) ? .isSelected : [])
           }
         }
@@ -36,8 +37,7 @@ struct EditorColorPalette: View {
   }
 
   private func isSelected(_ hex: String) -> Bool {
-    guard let selectedIndex = WallCatalog.colorIndex(for: selectedColor) else { return false }
-    return selectedIndex == WallCatalog.colorIndex(for: hex)
+    selectedColor == hex
   }
 
   private func colorLabel(_ hex: String) -> String {

@@ -2,6 +2,22 @@ import XCTest
 
 @MainActor
 final class ImageExportUITests: XCTestCase {
+  func testEditorUsesFluorescentPaletteWithoutLibrarySettings() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchArguments += ["-editorColorPaletteSet", "standard"]
+    app.launch()
+    defer { app.terminate() }
+
+    XCTAssertTrue(app.buttons["ユーザーマニュアル"].waitForExistence(timeout: 10))
+    XCTAssertFalse(app.buttons["設定"].exists)
+    app.terminate()
+    app.launchEnvironment["PINTO_IMAGE_EXPORT_UI_TEST"] = "1"
+    app.launch()
+    XCTAssertTrue(app.buttons["palette-color-#FF1744"].firstMatch.waitForExistence(timeout: 10))
+    XCTAssertFalse(app.buttons["palette-color-#F24040"].firstMatch.exists)
+  }
+
   func testShareDismissAndShareAgainReleasesTemporaryFiles() {
     continueAfterFailure = false
     let app = XCUIApplication()

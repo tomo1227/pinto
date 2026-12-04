@@ -999,24 +999,17 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(document.content.holds, [hold])
   }
 
-  func testPaletteRecognizesPreviousColors() {
-    let previousColors = [
-      [
-        "#202522", "#FFFEFA", "#E55050", "#EF8C31",
-        "#F2D13D", "#2F7A68", "#2589C7", "#7654A6",
-      ],
-      [
-        "#202522", "#FFFEFA", "#F26464", "#F5A047",
-        "#F9DE56", "#419A80", "#329DDF", "#9272C2",
-      ],
-    ]
-    for palette in previousColors {
-      for (index, color) in palette.enumerated() {
-        XCTAssertEqual(WallCatalog.colorIndex(for: color), index)
-        XCTAssertEqual(WallCatalog.colorIndex(for: WallCatalog.colors[index]), index)
-      }
-    }
-    XCTAssertNil(WallCatalog.colorIndex(for: "#123456"))
+  func testPreviousColorIsPreservedUntilChanged() throws {
+    var document = try makeDocument()
+    document.content.holdStyle.color = "#F24040"
+    let restored = try JSONDecoder().decode(WallDocument.self, from: JSONEncoder().encode(document))
+    let model = try EditorModel(document: restored)
+
+    XCTAssertEqual(model.activeStyle.color, "#F24040")
+    model.updateStyle { $0.color = WallCatalog.colors[2] }
+    XCTAssertEqual(model.activeStyle.color, "#FF1744")
+    model.undo()
+    XCTAssertEqual(model.activeStyle.color, "#F24040")
   }
 
   func testRouteNumberColorPersistsAndSupportsUndoRedo() throws {

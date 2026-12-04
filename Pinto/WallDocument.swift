@@ -352,23 +352,7 @@ enum WallCatalog {
     ("タイプ", ["スラブ", "オーバーハング", "垂壁", "ルーフ"]),
   ]
   static let colors = [
-    "#202522", "#FFFEFA", "#F24040", "#F58B1C",
-    "#F9D72D", "#2B9A7A", "#1291DF", "#865EC2",
+    "#202522", "#FFFEFA", "#FF1744", "#FF9100",
+    "#F4FF00", "#39FF14", "#00D9FF", "#D500F9",
   ]
-
-  private static let previousColors = [
-    [
-      "#202522", "#FFFEFA", "#E55050", "#EF8C31",
-      "#F2D13D", "#2F7A68", "#2589C7", "#7654A6",
-    ],
-    [
-      "#202522", "#FFFEFA", "#F26464", "#F5A047",
-      "#F9DE56", "#419A80", "#329DDF", "#9272C2",
-    ],
-  ]
-
-  static func colorIndex(for color: String) -> Int? {
-    colors.firstIndex(of: color)
-      ?? previousColors.lazy.compactMap { $0.firstIndex(of: color) }.first
-  }
 }
