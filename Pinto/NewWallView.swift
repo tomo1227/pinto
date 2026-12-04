@@ -42,7 +42,7 @@ struct NewWallView: View {
         }
         .disabled(busy)
         Section {
-          Text("ログイン・通信は不要です。写真と編集データはこの端末に保存されます。アプリを削除するとデータも消えるため、必要な画像はPNGで書き出してください。")
+          Text("ログイン・通信は不要です。写真と編集データはこの端末に保存されます。アプリを削除するとデータも消えるため、必要な画像は写真ライブラリに保存してください。")
             .font(.footnote).foregroundStyle(.secondary)
         }
         if busy { ProgressView("画像を読み込み中…") }

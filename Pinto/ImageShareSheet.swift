@@ -1,16 +1,16 @@
 import SwiftUI
 
 @MainActor
-struct ImageShareSheet: UIViewControllerRepresentable, Identifiable {
-  let id = UUID()
-  let image: UIImage
-  let onError: @MainActor (Error) -> Void
+struct ImageShareSheet: UIViewControllerRepresentable {
+  let image: ExportedImage
+  let onCompletion: @MainActor (Error?) -> Void
 
   func makeUIViewController(context: Context) -> UIActivityViewController {
-    let controller = UIActivityViewController(activityItems: [image], applicationActivities: nil)
-    controller.completionWithItemsHandler = { _, _, _, error in
-      if let error {
-        Task { @MainActor in onError(error) }
+    let controller = UIActivityViewController(activityItems: [image.url], applicationActivities: nil)
+    controller.completionWithItemsHandler = { [image] _, _, _, error in
+      // Keep the file alive until the share extension finishes reading it.
+      withExtendedLifetime(image) {
+        _ = Task { @MainActor in onCompletion(error) }
       }
     }
     return controller

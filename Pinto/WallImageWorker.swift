@@ -1,5 +1,6 @@
 import ImageIO
 import UIKit
+import UniformTypeIdentifiers
 
 actor WallImageWorker {
   static let shared = WallImageWorker()
@@ -46,16 +47,21 @@ actor WallImageWorker {
     return try HoldDetection.detect(image: image, position: position, style: style, shape: shape)
   }
 
-  func render(image: UIImage, content: WallContent) throws -> UIImage {
+  @concurrent
+  static func writeHEIC(image: UIImage, content: WallContent, to url: URL) async throws {
     try Task.checkCancellation()
-    return SceneRenderer.render(image: image, content: content)
-  }
-
-  func exportPNG(image: UIImage, content: WallContent) throws -> Data {
-    let rendered = try render(image: image, content: content)
-    try Task.checkCancellation()
-    guard let data = rendered.pngData() else { throw PintoError.exportFailed }
-    return data
+    try autoreleasepool {
+      guard let rendered = SceneRenderer.render(
+        image: image, content: content, maxDimension: CGFloat(editorPreviewMaxPixels)
+      ).cgImage,
+        let destination = CGImageDestinationCreateWithURL(
+          url as CFURL, UTType.heic.identifier as CFString, 1, nil)
+      else { throw PintoError.exportFailed }
+      try Task.checkCancellation()
+      let options = [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary
+      CGImageDestinationAddImage(destination, rendered, options)
+      guard CGImageDestinationFinalize(destination) else { throw PintoError.exportFailed }
+    }
   }
 
   func normalize(_ image: UIImage) throws -> Data {

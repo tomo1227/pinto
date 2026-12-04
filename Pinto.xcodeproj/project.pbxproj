@@ -38,6 +38,10 @@
 		A1000000000000000000000F /* WallThumbnailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* WallThumbnailCache.swift */; };
 		A10000000000000000000010 /* WallImageWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* WallImageWorker.swift */; };
 		A107CAC78B614AD9AF313CE5 /* EditorSliderRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4415297065C244FFA975811A /* EditorSliderRow.swift */; };
+		B10000000000000000000001 /* ExportedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* ExportedImage.swift */; };
+		B10000000000000000000002 /* EditorImageExportButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* EditorImageExportButtons.swift */; };
+		B10000000000000000000003 /* DebugImageExportScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* DebugImageExportScene.swift */; };
+		B10000000000000000000004 /* ImageExportUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* ImageExportUITests.swift */; };
 		B793DA8ED5574E7A9B700A69 /* WallThumbnail.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8CCBFD600CC4227A140FEAD /* WallThumbnail.swift */; };
 		CEF903823E114D7782F33664 /* ResettableSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F703C6B9B54ADDAAE45053 /* ResettableSlider.swift */; };
 		DDF2ECDB47014468AD9EBC61 /* EditorControlsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC501865FF8749D4BB3D5E2D /* EditorControlsPanel.swift */; };
@@ -90,6 +94,11 @@
 		A3000C0DD5704BB79360D099 /* EditorDock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorDock.swift; sourceTree = "<group>"; };
 		AC501865FF8749D4BB3D5E2D /* EditorControlsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorControlsPanel.swift; sourceTree = "<group>"; };
 		ACF3A7B7591A422C8D8FFF65 /* EditorTextEntryOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorTextEntryOverlay.swift; sourceTree = "<group>"; };
+		B20000000000000000000001 /* ExportedImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportedImage.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 /* EditorImageExportButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorImageExportButtons.swift; sourceTree = "<group>"; };
+		B20000000000000000000003 /* DebugImageExportScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugImageExportScene.swift; sourceTree = "<group>"; };
+		B20000000000000000000004 /* ImageExportUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageExportUITests.swift; sourceTree = "<group>"; };
+		B20000000000000000000005 /* PintoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = PintoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B6F55ACAD7174B93A4A3C0B6 /* LibraryFilterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFilterView.swift; sourceTree = "<group>"; };
 		B8CCBFD600CC4227A140FEAD /* WallThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallThumbnail.swift; sourceTree = "<group>"; };
 		DBDD14BCCECA4FE889F01022 /* UserManual.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserManual.swift; sourceTree = "<group>"; };
@@ -120,6 +129,7 @@
 			children = (
 				A70000000000000000000002 /* Pinto */,
 				A70000000000000000000003 /* PintoTests */,
+				B70000000000000000000001 /* PintoUITests */,
 				A70000000000000000000004 /* Products */,
 				A20000000000000000000011 /* USER_GUIDE.md */,
 			);
@@ -129,6 +139,7 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000001 /* PintoApp.swift */,
+				B20000000000000000000003 /* DebugImageExportScene.swift */,
 				A20000000000000000000002 /* WallDocument.swift */,
 				A20000000000000000000003 /* WallStore.swift */,
 				A20000000000000000000004 /* SceneRenderer.swift */,
@@ -141,6 +152,8 @@
 				E519A3FD4B77454ABFE48C73 /* StyledTextEntry.swift */,
 				A0F703C6B9B54ADDAAE45053 /* ResettableSlider.swift */,
 				4AC4D304289E447BBE39588A /* ImageShareSheet.swift */,
+				B20000000000000000000001 /* ExportedImage.swift */,
+				B20000000000000000000002 /* EditorImageExportButtons.swift */,
 				AC501865FF8749D4BB3D5E2D /* EditorControlsPanel.swift */,
 				ACF3A7B7591A422C8D8FFF65 /* EditorTextEntryOverlay.swift */,
 				A3000C0DD5704BB79360D099 /* EditorDock.swift */,
@@ -180,8 +193,17 @@
 			children = (
 				A2000000000000000000000E /* Pinto.app */,
 				A2000000000000000000000F /* PintoTests.xctest */,
+				B20000000000000000000005 /* PintoUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B70000000000000000000001 /* PintoUITests */ = {
+			isa = PBXGroup;
+			children = (
+				B20000000000000000000004 /* ImageExportUITests.swift */,
+			);
+			path = PintoUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -222,6 +244,22 @@
 			productReference = A2000000000000000000000F /* PintoTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		B50000000000000000000001 /* PintoUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB0000000000000000000001 /* Build configuration list for PBXNativeTarget "PintoUITests" */;
+			buildPhases = (
+				B80000000000000000000001 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AC0000000000000000000001 /* PBXTargetDependency */,
+			);
+			name = PintoUITests;
+			productName = PintoUITests;
+			productReference = B20000000000000000000005 /* PintoUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -237,6 +275,10 @@
 					};
 					A50000000000000000000002 = {
 						CreatedOnToolsVersion = 15.0;
+						TestTargetID = A50000000000000000000001;
+					};
+					B50000000000000000000001 = {
+						CreatedOnToolsVersion = 27.1;
 						TestTargetID = A50000000000000000000001;
 					};
 				};
@@ -257,6 +299,7 @@
 			targets = (
 				A50000000000000000000001 /* Pinto */,
 				A50000000000000000000002 /* PintoTests */,
+				B50000000000000000000001 /* PintoUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -287,6 +330,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000001 /* PintoApp.swift in Sources */,
+				B10000000000000000000003 /* DebugImageExportScene.swift in Sources */,
 				A10000000000000000000002 /* WallDocument.swift in Sources */,
 				A10000000000000000000003 /* WallStore.swift in Sources */,
 				A10000000000000000000004 /* SceneRenderer.swift in Sources */,
@@ -299,6 +343,8 @@
 				9DBBECD252E247998E36FBAE /* StyledTextEntry.swift in Sources */,
 				CEF903823E114D7782F33664 /* ResettableSlider.swift in Sources */,
 				628C77EE7F3842CA90D31925 /* ImageShareSheet.swift in Sources */,
+				B10000000000000000000001 /* ExportedImage.swift in Sources */,
+				B10000000000000000000002 /* EditorImageExportButtons.swift in Sources */,
 				DDF2ECDB47014468AD9EBC61 /* EditorControlsPanel.swift in Sources */,
 				3B24CAA26C324AE79EA3AFD6 /* EditorTextEntryOverlay.swift in Sources */,
 				9282B4BA87894073806FEA3B /* EditorDock.swift in Sources */,
@@ -326,6 +372,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1000000000000000000000C /* PintoTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B80000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000004 /* ImageExportUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -449,7 +503,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomokiota.pinto;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -475,7 +529,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomokiota.pinto;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -524,6 +578,32 @@
 			};
 			name = Release;
 		};
+		BA0000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pinto.local.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Pinto;
+			};
+			name = Debug;
+		};
+		BA0000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pinto.local.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Pinto;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -550,6 +630,15 @@
 			buildConfigurations = (
 				AA0000000000000000000005 /* Debug */,
 				AA0000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB0000000000000000000001 /* Build configuration list for PBXNativeTarget "PintoUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA0000000000000000000001 /* Debug */,
+				BA0000000000000000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
