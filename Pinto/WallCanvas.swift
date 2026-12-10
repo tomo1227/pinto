@@ -937,28 +937,22 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
 
     let supportsDragPlacement =
       model.tool == .hold || model.tool == .stamp || model.tool == .text
-    if model.inputMode == .drag, supportsDragPlacement,
-      imageRect.contains(start), hit(start) == nil
-    {
-      model.selection = nil
-      placementDrawingStart = start
-      updatePlacementDraft(from: start, to: start)
-      return true
-    }
     resizeHandle = resizeHandle(at: start)
     if resizeHandle == nil {
       let target = hit(start)
-      if model.tool == .hold || model.tool == .stamp || model.tool == .text,
-        let target
-      {
+      if model.inputMode == .drag, supportsDragPlacement, imageRect.contains(start), target == nil {
+        model.selection = nil
+        placementDrawingStart = start
+        updatePlacementDraft(from: start, to: start)
+        return true
+      }
+      if supportsDragPlacement, let target {
         model.selectObject(target)
       } else {
         model.selection = target
       }
     }
-    guard model.selection != nil,
-      model.tool == .hold || model.tool == .stamp || model.tool == .text
-    else { return false }
+    guard model.selection != nil, supportsDragPlacement else { return false }
     gestureOriginal = model.content
     model.beginGesture()
     if let frame = selectionUnrotatedRect() { resizeBase = frame.size }

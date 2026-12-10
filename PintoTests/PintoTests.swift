@@ -1699,7 +1699,7 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.history.past.count, 1)
   }
 
-  func testRectangleCanBeTargetedAtCornerAndResizedWithEllipsesDisabled() throws {
+  func testDragModeResizesRectangleFromOutsideHoldInsteadOfDrawing() throws {
     var document = try makeDocument()
     let hold = Hold(
       position: WallPoint(x: 0.5, y: 0.5), radiusX: 0.1, radiusY: 0.06, shape: .rectangle)
@@ -1713,13 +1713,14 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(frame.height, 96, accuracy: 0.001)
 
     model.tool = .hold
+    model.inputMode = .drag
     let tap = SimulatedTap()
     tap.testLocation = CGPoint(x: frame.maxX - 1, y: frame.maxY - 1)
     canvas.perform(NSSelectorFromString("tapped:"), with: tap)
     XCTAssertEqual(model.selection, .hold(hold.id))
 
     let pan = SimulatedPan()
-    pan.testLocation = CanvasView.ResizeHandle.se.position(in: frame.insetBy(dx: -5, dy: -5))
+    pan.testLocation = CGPoint(x: frame.maxX + 12, y: frame.maxY + 12)
     pan.testState = .began
     canvas.perform(NSSelectorFromString("panned:"), with: pan)
     pan.testTranslation = CGPoint(x: 20, y: 0)
@@ -1727,6 +1728,8 @@ final class PintoTests: XCTestCase {
     canvas.perform(NSSelectorFromString("panned:"), with: pan)
     pan.testState = .ended
     canvas.perform(NSSelectorFromString("panned:"), with: pan)
+    XCTAssertEqual(model.content.holds.count, 1)
+    XCTAssertEqual(model.selection, .hold(hold.id))
     XCTAssertEqual(model.content.holds[0].radiusX * 600, 80, accuracy: 0.001)
     XCTAssertEqual(model.content.holds[0].radiusY, hold.radiusY, accuracy: 0.001)
   }
