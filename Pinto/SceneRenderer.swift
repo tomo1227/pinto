@@ -145,12 +145,12 @@ enum SceneRenderer {
 
   static func stampDrawingRect(_ stamp: WallStamp, size: CGSize) -> CGRect {
     let height = CGFloat(stamp.size) * markUnit(for: size)
-    let isArrow = stamp.kind.design == .none
+    let isUnframed = stamp.kind.design == .none
     let font = stampFont(for: stamp.kind, height: height)
     let attributes: [NSAttributedString.Key: Any] = [.font: font]
     let dimensions = stampTextSize(stamp.kind.title, attributes: attributes)
     let width =
-      isArrow
+      isUnframed
       ? max(height * 0.9, dimensions.width + height * 0.12)
       : stamp.kind.design == .flameFrame
         ? max(height * 1.8, dimensions.width + height * 0.85)
@@ -164,12 +164,12 @@ enum SceneRenderer {
   }
 
   static func stampFont(for kind: WallStampKind, height: CGFloat) -> UIFont {
-    let isArrow = kind.design == .none
+    let isUnframed = kind.design == .none
     let isMultiline = kind.title.contains("\n")
     let size =
       height
-      * (isArrow ? 0.72 : kind.design == .flameFrame ? 0.32 : isMultiline ? 0.29 : 0.36)
-    let fallback = UIFont.systemFont(ofSize: size, weight: isArrow ? .bold : .black)
+      * (isUnframed ? 0.72 : kind.design == .flameFrame ? 0.32 : isMultiline ? 0.29 : 0.36)
+    let fallback = UIFont.systemFont(ofSize: size, weight: isUnframed ? .bold : .black)
     switch kind {
     case .englishStart, .englishGoal, .englishAnyFeet:
       return namedFont(
@@ -325,10 +325,10 @@ enum SceneRenderer {
     context.rotate(by: CGFloat(stamp.effectiveRotation) * .pi / 180)
     context.translateBy(x: -rect.midX, y: -rect.midY)
     let height = rect.height
-    let isArrow = stamp.kind.design == .none
+    let isUnframed = stamp.kind.design == .none
     let font = stampFont(for: stamp.kind, height: height)
     let title = stamp.kind.title
-    if isArrow {
+    if isUnframed {
       let attributes: [NSAttributedString.Key: Any] = [
         .font: font,
         .foregroundColor: UIColor(hex: stamp.kind.color),
