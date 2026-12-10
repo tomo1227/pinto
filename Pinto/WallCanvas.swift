@@ -688,12 +688,16 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         model.selectObject(.stamp(id))
       } else if model.inputMode == .tap {
         model.addStamp(at: normalized(point))
+      } else {
+        model.selection = nil
       }
     case .hold:
       if let target {
         model.selectObject(target)
       } else if model.inputMode == .tap {
         enqueueHold(at: normalized(point))
+      } else {
+        model.selection = nil
       }
     case .text:
       guard !model.isDoodling else { return }

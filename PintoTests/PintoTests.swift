@@ -1537,6 +1537,32 @@ final class PintoTests: XCTestCase {
     XCTAssertTrue(model.content.holds.isEmpty)
   }
 
+  func testDragModeBackgroundTapClearsHoldAndStampSelectionWithoutChangingContent() throws {
+    for tool in [EditorTool.hold, .stamp] {
+      let model = try EditorModel(document: makeDocument())
+      model.tool = tool
+      model.inputMode = .drag
+      let canvas = CanvasView(model: model)
+      canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+      canvas.layoutIfNeeded()
+      dragCanvas(canvas, from: CGPoint(x: 100, y: 160), to: CGPoint(x: 220, y: 240))
+      let selection = try XCTUnwrap(model.selection)
+      let content = model.content
+      let historyCount = model.history.past.count
+      let tap = SimulatedTap()
+
+      tap.testLocation = CGPoint(x: 450, y: 600)
+      canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+      XCTAssertNil(model.selection, "Tool: \(tool)")
+      XCTAssertEqual(model.content, content)
+      XCTAssertEqual(model.history.past.count, historyCount)
+
+      tap.testLocation = CGPoint(x: 160, y: 200)
+      canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+      XCTAssertEqual(model.selection, selection)
+    }
+  }
+
   func testCanvasInputModeButtonTogglesOppositeResetButtonWithoutTitle() throws {
     let model = try EditorModel(document: makeDocument())
     let canvas = CanvasView(model: model)
