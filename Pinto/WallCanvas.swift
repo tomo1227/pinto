@@ -693,7 +693,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       }
     case .hold:
       if let target {
-        model.selectObject(target)
+        if case .hold = target { model.selection = target }
       } else if model.inputMode == .tap {
         enqueueHold(at: normalized(point))
       } else {
@@ -773,7 +773,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     holdPlacementTask = Task { [weak self, model] in
       while !Task.isCancelled, let position = self?.nextHoldPosition(), model.tool == .hold {
         if let target = self?.targetForHoldPlacement(at: position) {
-          model.selectObject(target)
+          if case .hold = target { model.selection = target }
         } else {
           await model.addHold(at: position)
         }
@@ -939,24 +939,24 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       return true
     }
 
-    let supportsDragPlacement =
+    let supportsObjectEditing =
       model.tool == .hold || model.tool == .stamp || model.tool == .text
     resizeHandle = resizeHandle(at: start)
     if resizeHandle == nil {
       let target = hit(start)
-      if model.inputMode == .drag, supportsDragPlacement, imageRect.contains(start), target == nil {
+      if model.inputMode == .drag, supportsObjectEditing, imageRect.contains(start), target == nil {
         model.selection = nil
         placementDrawingStart = start
         updatePlacementDraft(from: start, to: start)
         return true
       }
-      if supportsDragPlacement, let target {
+      if supportsObjectEditing, let target {
         model.selectObject(target)
       } else {
         model.selection = target
       }
     }
-    guard model.selection != nil, supportsDragPlacement else { return false }
+    guard model.selection != nil, supportsObjectEditing else { return false }
     gestureOriginal = model.content
     model.beginGesture()
     if let frame = selectionUnrotatedRect() { resizeBase = frame.size }

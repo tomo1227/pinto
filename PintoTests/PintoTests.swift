@@ -618,7 +618,7 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.content.stamps, [stamp])
   }
 
-  func testSelectingObjectSwitchesToMatchingEditorTool() throws {
+  func testHoldToolSwitchesToTextAndStampsOnDragButNotTap() throws {
     let textPosition = WallPoint(x: 0.25, y: 0.25)
     let holdPosition = WallPoint(x: 0.5, y: 0.5)
     let stampPosition = WallPoint(x: 0.75, y: 0.75)
@@ -635,21 +635,49 @@ final class PintoTests: XCTestCase {
     canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
     canvas.layoutIfNeeded()
     let imageFrame = CanvasViewport().imageRect(in: canvas.bounds, imageSize: model.image.size)
-    let selections: [(WallPoint, EditorSelection, EditorTool)] = [
+    let targets: [(WallPoint, EditorSelection, EditorTool)] = [
       (textPosition, .text(text.id), .text),
-      (holdPosition, .hold(hold.id), .hold),
       (stampPosition, .stamp(stamp.id), .stamp),
     ]
+    for inputMode: CanvasInputMode in [.tap, .drag] {
+      model.inputMode = inputMode
+      for (position, selection, tool) in targets {
+        model.tool = .hold
+        let tap = SimulatedTap()
+        tap.testLocation = CanvasViewport.canvasPoint(holdPosition, in: imageFrame)
+        canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+        XCTAssertEqual(model.selection, .hold(hold.id))
 
-    for (position, selection, tool) in selections {
-      model.tool = .hold
-      model.selection = nil
-      let tap = SimulatedTap()
-      tap.testLocation = CanvasViewport.canvasPoint(position, in: imageFrame)
-      canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+        let point = CanvasViewport.canvasPoint(position, in: imageFrame)
+        tap.testLocation = point
+        canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+        XCTAssertEqual(model.selection, .hold(hold.id))
+        XCTAssertEqual(model.tool, .hold)
 
-      XCTAssertEqual(model.selection, selection)
-      XCTAssertEqual(model.tool, tool)
+        let pan = SimulatedPan()
+        pan.testLocation = point
+        pan.testState = .began
+        canvas.perform(NSSelectorFromString("panned:"), with: pan)
+        pan.testTranslation = CGPoint(x: 24, y: 16)
+        pan.testState = .changed
+        canvas.perform(NSSelectorFromString("panned:"), with: pan)
+        pan.testState = .ended
+        canvas.perform(NSSelectorFromString("panned:"), with: pan)
+        XCTAssertEqual(model.selection, selection)
+        XCTAssertEqual(model.tool, tool)
+        XCTAssertFalse(model.textPrompt)
+        let movedPosition =
+          if tool == .text {
+            model.content.texts.first?.position
+          } else {
+            model.content.stamps?.first?.position
+          }
+        XCTAssertEqual(
+          movedPosition,
+          WallPoint(x: position.x + 24 / imageFrame.width, y: position.y + 16 / imageFrame.height))
+        model.undo()
+        XCTAssertEqual(model.content, document.content)
+      }
     }
   }
 
