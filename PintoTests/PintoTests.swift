@@ -2983,38 +2983,62 @@ final class PintoTests: XCTestCase {
     XCTAssertNil(model.errorMessage)
   }
 
-  func testDetectionFindsHoldAtCorrectImageCoordinatesAndRejectsFlatWall() async throws {
-    let size = CGSize(width: 600, height: 800)
+  func testSegmentationMapsTinyHoldFromCropAndAddsClearance() throws {
+    let size = CGSize(width: 60, height: 80)
+    let imageSize = CGSize(width: 600, height: 800)
+    let crop = CGRect(x: 100, y: 200, width: 384, height: 384)
     let format = UIGraphicsImageRendererFormat()
     format.scale = 1
-    let source = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
-      UIColor.white.setFill()
+    let mask = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+      UIColor.black.setFill()
       renderer.fill(CGRect(origin: .zero, size: size))
-      UIColor.red.setFill()
-      UIBezierPath(ovalIn: CGRect(x: 100, y: 120, width: 70, height: 40)).fill()
+      UIColor.white.setFill()
+      renderer.fill(CGRect(x: 10, y: 12, width: 1, height: 1))
     }
-    let detected = try XCTUnwrap(
-      HoldDetection.detect(
-        image: source, position: WallPoint(x: 135.0 / 600, y: 140.0 / 800), style: MarkStyle()
-      ))
-    XCTAssertEqual(detected.position.x, 135.0 / 600, accuracy: 0.01)
-    XCTAssertEqual(detected.position.y, 140.0 / 800, accuracy: 0.01)
-    XCTAssertGreaterThan(detected.radiusX * 600, detected.radiusY * 800)
-    var document = WallDocument(
-      imageData: try source.normalizedPNG(), content: WallContent(name: "自動検出"))
-    document.content.newHoldShape = .rectangle
-    let model = try EditorModel(document: document)
-    await model.addHold(at: WallPoint(x: 135.0 / 600, y: 140.0 / 800))
-    let rectangle = try XCTUnwrap(model.content.holds.first)
+    let rectangle = try XCTUnwrap(
+      HoldDetection.hold(
+        mask: try XCTUnwrap(mask.cgImage), crop: crop, imageSize: imageSize,
+        style: MarkStyle(width: 0), shape: .rectangle))
     XCTAssertEqual(rectangle.effectiveShape, .rectangle)
-    XCTAssertEqual(rectangle.position, detected.position)
-    XCTAssertEqual(rectangle.radiusY, detected.radiusY, accuracy: 1e-10)
-    XCTAssertNil(
-      try HoldDetection.detect(
-        image: image(), position: WallPoint(x: 0.5, y: 0.5), style: MarkStyle()))
+    XCTAssertEqual(rectangle.position.x, (100 + 10.5 * 6.4) / 600, accuracy: 0.001)
+    XCTAssertEqual(rectangle.position.y, (200 + 12.5 * 4.8) / 800, accuracy: 0.001)
+    XCTAssertEqual(rectangle.radiusX * 600, 3.2 + 3, accuracy: 0.001)
+    XCTAssertEqual(rectangle.radiusY * 800, 2.4 + 3, accuracy: 0.001)
   }
 
-  func testAutomaticHoldSizingKeepsPhotoClearOfThickLineAndOutline() async throws {
+  func testSegmentationRejectsEmptyClippedAndWallSizedMasks() throws {
+    let size = CGSize(width: 60, height: 60)
+    let bounds = CGRect(origin: .zero, size: size)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    for foreground in [
+      CGRect.zero, CGRect(x: 0, y: 20, width: 10, height: 10),
+      bounds, bounds.insetBy(dx: 4, dy: 4),
+    ] {
+      let mask = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+        UIColor.black.setFill()
+        renderer.fill(bounds)
+        UIColor.white.setFill()
+        renderer.fill(foreground)
+      }
+      XCTAssertNil(
+        try HoldDetection.hold(
+          mask: XCTUnwrap(mask.cgImage), crop: bounds, imageSize: size, style: MarkStyle(),
+          shape: .rectangle),
+        "\(foreground)")
+    }
+  }
+
+  func testSegmentationLimitsNativeResolutionCropAtPhotoEdges() {
+    let imageSize = CGSize(width: 4032, height: 3024)
+    let crop = HoldDetection.cropRect(for: WallPoint(x: 0.98, y: 0.02), in: imageSize)
+    XCTAssertEqual(crop, CGRect(x: 3008, y: 0, width: 1024, height: 1024))
+    let seed = HoldDetection.seedPoint(for: WallPoint(x: 0.2, y: 0.3))
+    XCTAssertEqual(seed.x, 0.2, accuracy: 0.001)
+    XCTAssertEqual(seed.y, 0.7, accuracy: 0.001)
+  }
+
+  func testAutomaticHoldSizingKeepsPhotoClearOfThickLineAndOutline() throws {
     let size = CGSize(width: 1200, height: 900)
     let silhouette = CGRect(x: 144, y: 210, width: 96, height: 36)
     let position = WallPoint(x: silhouette.midX / size.width, y: silhouette.midY / size.height)
@@ -3026,7 +3050,12 @@ final class PintoTests: XCTestCase {
       UIColor.red.setFill()
       UIBezierPath(ovalIn: silhouette).fill()
     }
-    let data = try source.normalizedPNG()
+    let mask = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+      UIColor.black.setFill()
+      renderer.fill(CGRect(origin: .zero, size: size))
+      UIColor.white.setFill()
+      UIBezierPath(ovalIn: silhouette).fill()
+    }
     for (shape, allowEllipses) in [
       (HoldShape.oval, true), (.oval, false), (.rectangle, false),
     ] {
@@ -3036,12 +3065,16 @@ final class PintoTests: XCTestCase {
         content.allowEllipses = allowEllipses
         content.holdStyle = MarkStyle(
           color: "#000000", width: 20, outlineColor: "#0000FF", outlineWidth: outlineWidth)
-        let model = try EditorModel(document: WallDocument(imageData: data, content: content))
-        await model.addHold(at: position)
-        let hold = try XCTUnwrap(model.selectedHold)
+        let hold = try XCTUnwrap(
+          HoldDetection.hold(
+            mask: XCTUnwrap(mask.cgImage), crop: CGRect(origin: .zero, size: size),
+            imageSize: size, style: content.holdStyle, shape: shape))
         XCTAssertEqual(hold.effectiveShape, shape)
-        let rect = SceneRenderer.holdRect(hold, content: model.content, size: size)
-        let rendered = SceneRenderer.render(image: model.image, content: model.content)
+        XCTAssertEqual(hold.position.x, position.x, accuracy: 0.002)
+        XCTAssertEqual(hold.position.y, position.y, accuracy: 0.002)
+        content.holds = [hold]
+        let rect = SceneRenderer.holdRect(hold, content: content, size: size)
+        let rendered = SceneRenderer.render(image: source, content: content)
         XCTAssertEqual(pixel(rendered, x: Int(rect.midX), y: Int(rect.minY)), [0, 0, 0, 255])
         for angle in stride(from: 0.0, to: 2 * Double.pi, by: Double.pi / 16) {
           let x = Int(silhouette.midX + cos(angle) * (silhouette.width / 2 - 2))
