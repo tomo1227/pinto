@@ -20,6 +20,846 @@ dependencies:
     .agents/skills/frontend-design/LICENSE.txt: sha256:0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594
     .agents/skills/frontend-design/SKILL.md: sha256:d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3
   content_hash: sha256:d43ace63d22e3502ab5c53b63138dafd0431ed5fd2fa63320285c8167ab27de6
+- repo_url: appeeky/aso-skills
+  name: ab-test-store-listing
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/ab-test-store-listing
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/ab-test-store-listing
+  - .agents/skills/ab-test-store-listing/LICENSE
+  - .agents/skills/ab-test-store-listing/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/ab-test-store-listing/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/ab-test-store-listing/SKILL.md: sha256:723fb073c2735bcd69671ada7899cdf0fbfa8f72addbfea40aad4a5ddd15e15c
+  content_hash: sha256:27f3013716d807db8b442d9c178e70fc683ea0bf11a48e961f156671a0e6d210
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: android-aso
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/android-aso
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/android-aso
+  - .agents/skills/android-aso/LICENSE
+  - .agents/skills/android-aso/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/android-aso/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/android-aso/SKILL.md: sha256:42418319b58a6a85995904fce6782cfc996e81757e8ec3c9f3841cbdabe2bd82
+  content_hash: sha256:ae3a88a716fe8a8858bf43572567e51f333160dc2934d9086254668ee5268354
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: app-analytics
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/app-analytics
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/app-analytics
+  - .agents/skills/app-analytics/LICENSE
+  - .agents/skills/app-analytics/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/app-analytics/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/app-analytics/SKILL.md: sha256:1ba3f5c86e9caa88dcfa9509564f2dc8beeddd9a20e4efb5fb7fb4221121b5d2
+  content_hash: sha256:1dfee5964973dbb1affc6e34fb4b16a94fe38b0ebd0141f06e8a4e05084599d0
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: app-clips
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/app-clips
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/app-clips
+  - .agents/skills/app-clips/LICENSE
+  - .agents/skills/app-clips/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/app-clips/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/app-clips/SKILL.md: sha256:c0c3134e0554b6e73ab3606f0e866fa872a4653922f8162789c8a0af91965617
+  content_hash: sha256:d07aafaca9cc2d820d9f1174598fdeca707740bce38dbf6d4a87916c23814c6b
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: app-icon-optimization
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/app-icon-optimization
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/app-icon-optimization
+  - .agents/skills/app-icon-optimization/LICENSE
+  - .agents/skills/app-icon-optimization/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/app-icon-optimization/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/app-icon-optimization/SKILL.md: sha256:c40d933fe5ab29376bf699b7830f914ab3f58ba250915eba1a298aebdadc7474
+  content_hash: sha256:adca800a19d13d80c282d042219efe05fa797362b1cb65a34d5249e7d93a92f7
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: app-launch
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/app-launch
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/app-launch
+  - .agents/skills/app-launch/LICENSE
+  - .agents/skills/app-launch/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/app-launch/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/app-launch/SKILL.md: sha256:b11fd5800af20caedff6ed472f70c126dfbcfd01159b4fdacd8b00981b65b292
+  content_hash: sha256:323d85a5ce601f529950a34ac8ab5d5588316fec4d75dde865627d3eb62c401d
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: app-marketing-context
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/app-marketing-context
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/app-marketing-context
+  - .agents/skills/app-marketing-context/LICENSE
+  - .agents/skills/app-marketing-context/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/app-marketing-context/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/app-marketing-context/SKILL.md: sha256:6ab2d22ca4b24c02aca84fd5ec65e07b8e43ec6ae11820a7f23c67db0650f7b4
+  content_hash: sha256:2af79682b5a3e850da522a1b5cb3b114985a8a877366a1bff1796f561cb500a5
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: app-preview-video
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/app-preview-video
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/app-preview-video
+  - .agents/skills/app-preview-video/LICENSE
+  - .agents/skills/app-preview-video/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/app-preview-video/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/app-preview-video/SKILL.md: sha256:d53cc71d1be58c576cf0bd920c929a087ae30970b62dc340726a5e7c55da5170
+  content_hash: sha256:4e9fc5a8d7a251593ea129d236f079b66774c83819d94bc694d7a779b41dcaf1
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: app-rejection-recovery
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/app-rejection-recovery
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/app-rejection-recovery
+  - .agents/skills/app-rejection-recovery/LICENSE
+  - .agents/skills/app-rejection-recovery/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/app-rejection-recovery/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/app-rejection-recovery/SKILL.md: sha256:19c64c811410007285d55755f9184ac08647a65ff6c8b1a9e63964666711a6b1
+  content_hash: sha256:ca47ee98b4b5575c904ab706d42d9f3e319cf3618726be6b23c720f51a480ab6
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: app-store-featured
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/app-store-featured
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/app-store-featured
+  - .agents/skills/app-store-featured/LICENSE
+  - .agents/skills/app-store-featured/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/app-store-featured/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/app-store-featured/SKILL.md: sha256:62d34491a0c5d0303a5035a2b011e47306814a400529cb86540620ccb749d5f9
+  content_hash: sha256:86c3527ebfb72b41b579fe70cef3594da969be2b05414a70f6bd018b05cf30c8
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: apple-search-ads
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/apple-search-ads
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/apple-search-ads
+  - .agents/skills/apple-search-ads/LICENSE
+  - .agents/skills/apple-search-ads/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/apple-search-ads/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/apple-search-ads/SKILL.md: sha256:8b0229682ca5c9024e1475ba2573f27953d90e931fe9f606a134083a08f27269
+  content_hash: sha256:519649431c0c42ec9e6a50ea1b321ab442bcf4cb6fae92d4a583d439181e1baa
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: asc-metrics
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/asc-metrics
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/asc-metrics
+  - .agents/skills/asc-metrics/LICENSE
+  - .agents/skills/asc-metrics/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/asc-metrics/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/asc-metrics/SKILL.md: sha256:2e440218a24ff510e11385a679694b8509ed3c1a6b518d1be83ed3d986493506
+  content_hash: sha256:5e2c2857c477ce231f6bd15113a364eacd01322c20245b092f7c5430d0ae81a6
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: aso-audit
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/aso-audit
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/aso-audit
+  - .agents/skills/aso-audit/LICENSE
+  - .agents/skills/aso-audit/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/aso-audit/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/aso-audit/SKILL.md: sha256:fe1df1be5558182ddbcd58d50ff002a8a1e44f8907d598ae8ea4c6a42e6ca17f
+  content_hash: sha256:3b9d72fa59031116ec7df2563c440d32bed789ffc7a287b338b4d00409f618df
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: aso-router
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/aso-router
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/aso-router
+  - .agents/skills/aso-router/LICENSE
+  - .agents/skills/aso-router/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/aso-router/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/aso-router/SKILL.md: sha256:38f738df898b2e8bc3279ef3e9cba869095dedae126c382deee2e9f14258d7a2
+  content_hash: sha256:7c2715c22a42d05a74f59fc88c30078574609fe0282b0e77bfd6b4cd4e003a2c
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: attribution-setup
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/attribution-setup
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/attribution-setup
+  - .agents/skills/attribution-setup/LICENSE
+  - .agents/skills/attribution-setup/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/attribution-setup/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/attribution-setup/SKILL.md: sha256:968d0aebb386a50716d2c729280c4aefa74c4317a2ba0fcbad4cb3c98736e0cb
+  content_hash: sha256:7624c01d9ea6d3789da2fd28d3c466392cadd8a7d60b247cc4b880082d264493
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: category-positioning
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/category-positioning
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/category-positioning
+  - .agents/skills/category-positioning/LICENSE
+  - .agents/skills/category-positioning/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/category-positioning/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/category-positioning/SKILL.md: sha256:4592ec2fff83f12aa06a95192f6e2a0fcec03e5939faf3bd9a8113ad28a0db43
+  content_hash: sha256:55f9737422cdfe23b00b56c1a5a9d3bd37e1d3b8f80782985557163296ebd358
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: competitor-analysis
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/competitor-analysis
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/competitor-analysis
+  - .agents/skills/competitor-analysis/LICENSE
+  - .agents/skills/competitor-analysis/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/competitor-analysis/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/competitor-analysis/SKILL.md: sha256:3ae77742405904d712dc0ed675ca61c81f0113f8d16ee2af7f27b7b4de5ca49d
+  content_hash: sha256:59ded9810ebedfeaccdd6518627482890aeb5dc0b7088d97426d3403583dd78a
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: competitor-tracking
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/competitor-tracking
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/competitor-tracking
+  - .agents/skills/competitor-tracking/LICENSE
+  - .agents/skills/competitor-tracking/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/competitor-tracking/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/competitor-tracking/SKILL.md: sha256:4f2ac677a24ad070dfb967f86bd172f5dadbd2507b0a9059e6948889d823a5c3
+  content_hash: sha256:a6571ada6ace9110896c86a814f10f711625ce83ad1c42aa8b74e3321a027d7b
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: crash-analytics
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/crash-analytics
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/crash-analytics
+  - .agents/skills/crash-analytics/LICENSE
+  - .agents/skills/crash-analytics/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/crash-analytics/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/crash-analytics/SKILL.md: sha256:717350102a5c585603bb2fd9eb0118d375046c10ca9169bacaa9c01e6f832ba0
+  content_hash: sha256:9bae8d0dae0108f9b11560cd2fe21c9e286d6fa4b56e7feeb8cfbc04e3621219
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: creator-ugc-marketing
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/creator-ugc-marketing
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/creator-ugc-marketing
+  - .agents/skills/creator-ugc-marketing/LICENSE
+  - .agents/skills/creator-ugc-marketing/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/creator-ugc-marketing/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/creator-ugc-marketing/SKILL.md: sha256:2b6bdc1b729be4bc3cd6ed002c5bc802f7cf9eff54cdcda3fe8f2bdcd00e6239
+  content_hash: sha256:5c2d19649ed47d9f24c7b002f43a5fc9c3880be1e0ba3e4d1b4ef1440d3ca80f
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: custom-product-pages
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/custom-product-pages
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/custom-product-pages
+  - .agents/skills/custom-product-pages/LICENSE
+  - .agents/skills/custom-product-pages/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/custom-product-pages/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/custom-product-pages/SKILL.md: sha256:da84e97aefef22a95439bb791a307ba20e727d7712a4083717185fc86fcbf237
+  content_hash: sha256:e8979a16a2a89400e469dd33b7ee3d863f55bf1bd9e22d49944fc01d69cbb4ee
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: in-app-events
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/in-app-events
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/in-app-events
+  - .agents/skills/in-app-events/LICENSE
+  - .agents/skills/in-app-events/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/in-app-events/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/in-app-events/SKILL.md: sha256:9d4d5a51a24a999ff06bf809228ca82299455726838cf9521ddd567933d4800b
+  content_hash: sha256:fee2fa4a3a8944ae0e0efa6ed2efd4d608fc1bb80a374c07324ac9e602013ee4
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: keyword-research
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/keyword-research
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/keyword-research
+  - .agents/skills/keyword-research/LICENSE
+  - .agents/skills/keyword-research/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/keyword-research/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/keyword-research/SKILL.md: sha256:fb938fd60bf6010efd127086fcb4391186c67afa06f34f474a6965850459046b
+  content_hash: sha256:0b1845a6cea38cad27019f1d0a07527eddac2c105236ad0e6d1261a8fd8f6c55
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: localization
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/localization
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/localization
+  - .agents/skills/localization/LICENSE
+  - .agents/skills/localization/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/localization/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/localization/SKILL.md: sha256:31db527619d95895c4a5f5440d7e35f5014ebe3801ec10566ff102fd74b31899
+  content_hash: sha256:8c5f56623f11e81643b96a51dd37c057a7e189e2096039c3e299921da272bef4
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: market-movers
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/market-movers
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/market-movers
+  - .agents/skills/market-movers/LICENSE
+  - .agents/skills/market-movers/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/market-movers/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/market-movers/SKILL.md: sha256:af98ebf0cb40c8b247c2baa7be6d80fcabef5af762d15e77a49821a92107a029
+  content_hash: sha256:3f46f4b624dfc70e017b08f81620a7905a62743c5dd8a00827be1e545208fed0
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: market-pulse
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/market-pulse
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/market-pulse
+  - .agents/skills/market-pulse/LICENSE
+  - .agents/skills/market-pulse/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/market-pulse/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/market-pulse/SKILL.md: sha256:940728433254583ab47d9d2bcc034c2278ad8dc3437634d0531fd6ed3c8a50eb
+  content_hash: sha256:fbebc1f1bb9bae9efa638e4880fa3dbb04ba7f1d173ba9bb6e02ef547190ac67
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: metadata-optimization
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/metadata-optimization
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/metadata-optimization
+  - .agents/skills/metadata-optimization/LICENSE
+  - .agents/skills/metadata-optimization/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/metadata-optimization/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/metadata-optimization/SKILL.md: sha256:ff6a41e06d2f04c46606efa7d8611728cc33f8b304843e963930753eee575e9c
+  content_hash: sha256:c559bd57d0c2d9402dff261d5a9c7e95bc6a8cf95f9784f74b1cfdf155d749ca
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: monetization-strategy
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/monetization-strategy
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/monetization-strategy
+  - .agents/skills/monetization-strategy/LICENSE
+  - .agents/skills/monetization-strategy/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/monetization-strategy/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/monetization-strategy/SKILL.md: sha256:327c3a965d83c536ad9e427de3ed8668cb260245c82b06cd397dc71b3e13364b
+  content_hash: sha256:20fe0dc8d233562d38ecc9ecff276eac8646b0c074f146d8df6e86876cb01390
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: onboarding-optimization
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/onboarding-optimization
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/onboarding-optimization
+  - .agents/skills/onboarding-optimization/LICENSE
+  - .agents/skills/onboarding-optimization/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/onboarding-optimization/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/onboarding-optimization/SKILL.md: sha256:2a46f45342f9442940da1d7cc77b228fd39e3ef1f1a3c05cdb14a2543044c5dd
+  content_hash: sha256:9beab18d38fabe51b831e2485b764fe0e100185d9d175feacec23f6ca4eac54f
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: paywall-optimization
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/paywall-optimization
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/paywall-optimization
+  - .agents/skills/paywall-optimization/LICENSE
+  - .agents/skills/paywall-optimization/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/paywall-optimization/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/paywall-optimization/SKILL.md: sha256:3e391c6f14bb18adaa010f6b2e949f22dbe1ad22284d5263b48e14438c1a54e3
+  content_hash: sha256:cbb5cb17fdbf8cd23f32938c6fb197a4accbba0e3ef80d9154c1f6499ac5e649
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: press-and-pr
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/press-and-pr
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/press-and-pr
+  - .agents/skills/press-and-pr/LICENSE
+  - .agents/skills/press-and-pr/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/press-and-pr/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/press-and-pr/SKILL.md: sha256:3db23eacf6572420b9db8536463525daab0899f6d9037aa0545ec3d07e3133ca
+  content_hash: sha256:fe2ffce56d7de4f325e41e7ce8d249a9a1e1fcf355af0e80d2fe89d89dbba290
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: rating-prompt-strategy
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/rating-prompt-strategy
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/rating-prompt-strategy
+  - .agents/skills/rating-prompt-strategy/LICENSE
+  - .agents/skills/rating-prompt-strategy/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/rating-prompt-strategy/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/rating-prompt-strategy/SKILL.md: sha256:e40e57f2036e208194609c70db597cf522869a6faf859971de19753598267b7e
+  content_hash: sha256:add6bd0a55f44b5eddcdc90b50165902829ec90c22bcd0fe0e1d879091787077
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: referral-program
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/referral-program
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/referral-program
+  - .agents/skills/referral-program/LICENSE
+  - .agents/skills/referral-program/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/referral-program/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/referral-program/SKILL.md: sha256:b4f565ba3f1cf58fb1bad4a72c5a56c6e101693ae967e4a2761176b1067623aa
+  content_hash: sha256:efc31c09d02ada2e61d3c4a1cd91b0dd1a8c96a21042eaeab181dbecc45615f5
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: retention-optimization
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/retention-optimization
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/retention-optimization
+  - .agents/skills/retention-optimization/LICENSE
+  - .agents/skills/retention-optimization/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/retention-optimization/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/retention-optimization/SKILL.md: sha256:cb31fede83a278b960d62d2b1725574aac9eb0e9f5f621b73a390aea5a2d557f
+  content_hash: sha256:257bf6f1f273fdf219d67d3047ec859d0f644679a506fbf0a552476106bcd1a0
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: review-management
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/review-management
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/review-management
+  - .agents/skills/review-management/LICENSE
+  - .agents/skills/review-management/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/review-management/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/review-management/SKILL.md: sha256:4f679270482886d8700cb063a8199c174faa97a7e52020002e7e555926bb107c
+  content_hash: sha256:3f4939a9b996f9215c1f3d7b0366392bb5febd87f202d9036166c37ed5c444f6
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: screenshot-optimization
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/screenshot-optimization
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/screenshot-optimization
+  - .agents/skills/screenshot-optimization/LICENSE
+  - .agents/skills/screenshot-optimization/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/screenshot-optimization/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/screenshot-optimization/SKILL.md: sha256:3347d82c1781799dda13d3a9622a4c2ff1b6dc0942d00b57ffe3b025d3af0180
+  content_hash: sha256:5366d0b1e9aca3470a04c7b9f0e79f06192c611a272f8600434084b9706e460a
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: seasonal-aso
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/seasonal-aso
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/seasonal-aso
+  - .agents/skills/seasonal-aso/LICENSE
+  - .agents/skills/seasonal-aso/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/seasonal-aso/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/seasonal-aso/SKILL.md: sha256:569b350ee4bb4916a912ea2d32af8f2d7ca151b7f2e7a61075ffceb01b446b26
+  content_hash: sha256:770911d4a12aa1101fb8ea7bc1987303466c33ee451292c9e7afd950dbbaa589
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: subscription-lifecycle
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/subscription-lifecycle
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/subscription-lifecycle
+  - .agents/skills/subscription-lifecycle/LICENSE
+  - .agents/skills/subscription-lifecycle/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/subscription-lifecycle/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/subscription-lifecycle/SKILL.md: sha256:3861e156e75ddd47b108d8fc06f9edb41f3cda90cbc46765d3a5caca2d166a21
+  content_hash: sha256:68a2f0d7c847f19488405eddd1dfab1abc0109991651089b37eb634b6ef03360
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: ua-campaign
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/ua-campaign
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/ua-campaign
+  - .agents/skills/ua-campaign/LICENSE
+  - .agents/skills/ua-campaign/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/ua-campaign/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/ua-campaign/SKILL.md: sha256:336652d8c928e92647488f798c81a58d1fc186303db9ac5f116b5a4ce19bb083
+  content_hash: sha256:1684f09d0c5957746c060f9b2660dc701ed5f2dbc7a6b95175f95e412a325487
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: web-to-app-funnel
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/web-to-app-funnel
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/web-to-app-funnel
+  - .agents/skills/web-to-app-funnel/LICENSE
+  - .agents/skills/web-to-app-funnel/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/web-to-app-funnel/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/web-to-app-funnel/SKILL.md: sha256:ab9c8637614376d606b0192bf3150ecacf4a3fff71b8ec5a7ecd2d4748d3f883
+  content_hash: sha256:82e18a421348287b3c57a1be2839f102d3b06153fdf28a66183cf6a8732dea6f
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
 - repo_url: charleswiltgen/axiom
   materialization_repo_url: CharlesWiltgen/axiom
   name: axiom-build
@@ -327,51 +1167,6 @@ dependencies:
   virtual_path: skills/natural-japanese
   is_virtual: true
   package_type: claude_skill
-  deployed_files:
-  - .agents/skills/natural-japanese
-  - .agents/skills/natural-japanese/LICENSE
-  - .agents/skills/natural-japanese/SKILL.md
-  - .agents/skills/natural-japanese/assets/style-profile-template.md
-  - .agents/skills/natural-japanese/references/diagnose.md
-  - .agents/skills/natural-japanese/references/doctypes/guide.md
-  - .agents/skills/natural-japanese/references/doctypes/memo.md
-  - .agents/skills/natural-japanese/references/doctypes/minutes.md
-  - .agents/skills/natural-japanese/references/doctypes/report.md
-  - .agents/skills/natural-japanese/references/doctypes/slide.md
-  - .agents/skills/natural-japanese/references/manual-checklist.md
-  - .agents/skills/natural-japanese/scripts/calibrate.py
-  - .agents/skills/natural-japanese/scripts/calques.py
-  - .agents/skills/natural-japanese/scripts/fixtures/ai-smelly.md
-  - .agents/skills/natural-japanese/scripts/fixtures/natural.md
-  - .agents/skills/natural-japanese/scripts/lint.py
-  - .agents/skills/natural-japanese/scripts/newfacts.py
-  - .agents/skills/natural-japanese/scripts/outline.py
-  - .agents/skills/natural-japanese/scripts/paragraphs.py
-  - .agents/skills/natural-japanese/scripts/semantic.py
-  - .agents/skills/natural-japanese/scripts/terms.py
-  - .agents/skills/natural-japanese/scripts/textcore.py
-  deployed_file_hashes:
-    .agents/skills/natural-japanese/LICENSE: sha256:fb3dd814f7b2807de2a812446c61643cf235e731bbf8cf908c0a5962d8917121
-    .agents/skills/natural-japanese/SKILL.md: sha256:b8bfe51c441e6cff0dbbd3cc562d49e642aa884488585ac1d6f0ff0826d037c6
-    .agents/skills/natural-japanese/assets/style-profile-template.md: sha256:8f27705f5a39729b4ed20f553294f4ae5b4b370e0b1eb0bdf46535137c87692e
-    .agents/skills/natural-japanese/references/diagnose.md: sha256:2b6aa6fe17699eb9c62b45ae2c2adfc97d2f65c5e2e6415422f479c6dacad54c
-    .agents/skills/natural-japanese/references/doctypes/guide.md: sha256:6910c2b9cef8614ae5664156cf0fdf9b00e23c380477247d91477b6917e17ca5
-    .agents/skills/natural-japanese/references/doctypes/memo.md: sha256:2a318a8e5792032901822b5e3c6853dbfec1e54707f8110620bf5c993b9bc1ae
-    .agents/skills/natural-japanese/references/doctypes/minutes.md: sha256:c57ab1b8cebff9b9370e6709058a58f755cda818e9dd45d6e70be0587450fb64
-    .agents/skills/natural-japanese/references/doctypes/report.md: sha256:1d5aba2507581c5c945578783411f47a1afb5d11de82136751fbb7d48d6d763d
-    .agents/skills/natural-japanese/references/doctypes/slide.md: sha256:628b4e46620a1b7606070fcf4840795f43ecbe029f81a6f76e61b6e00cea199c
-    .agents/skills/natural-japanese/references/manual-checklist.md: sha256:5b47290aee250991184363225fd55eb2d8d42729aca30d17558b8404a150eab4
-    .agents/skills/natural-japanese/scripts/calibrate.py: sha256:ec0f52c5590c528660b150d519c388b5862f9b4a120ebdf25411811993672131
-    .agents/skills/natural-japanese/scripts/calques.py: sha256:e3118180f49f9ddc77ad3013256fd067e2f3bc1635909f357fcc69471b6f8875
-    .agents/skills/natural-japanese/scripts/fixtures/ai-smelly.md: sha256:c84979246c11005139ba35afe4e6c5f0a716cf2f8d7e9ac647efffe1b1c5c558
-    .agents/skills/natural-japanese/scripts/fixtures/natural.md: sha256:218c4e52cf0e231ba8c9192fc8f23b49de40d0b3463419a6697dea787862572e
-    .agents/skills/natural-japanese/scripts/lint.py: sha256:f68f769faf1efdf6072debfc101ca5f83d123227e74cfe5abc221072b4561ae3
-    .agents/skills/natural-japanese/scripts/newfacts.py: sha256:2859c3c1c890f62130b038729b3955baf7ab934afbcee4852963fcae45c2996d
-    .agents/skills/natural-japanese/scripts/outline.py: sha256:5cd5610182a65b8d3d0028f0ebd8ff86e90b5ce1fc47ac0d57d59e698bcbf874
-    .agents/skills/natural-japanese/scripts/paragraphs.py: sha256:745d0f80fb7de3263202f98a47782dfdc77f34acd3a09d30abd57bb6b4b0f9a1
-    .agents/skills/natural-japanese/scripts/semantic.py: sha256:47c1faebe503821c1c55d3b42703bc870f6b936deee0a7eccad5b8438e3b7ce8
-    .agents/skills/natural-japanese/scripts/terms.py: sha256:75d935ee37c597946838f62d888563074ae60012fa24bdcf9cb580052f90b19c
-    .agents/skills/natural-japanese/scripts/textcore.py: sha256:eee242215e94dfbd2340ccb682b3253546152848c973846d6ea86555469be721
   content_hash: sha256:eaa53d80ac36ba184b6ea60de632d3645ed7cfc375b4cea1b3cbf602080e5783
   carried_licenses:
   - path: LICENSE
@@ -1557,6 +2352,60 @@ dependencies:
 deployments:
 - kind: project-relative
   target: copilot
+  value: .agents/skills/ab-test-store-listing
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/ab-test-store-listing
+  active_owner: appeeky/aso-skills/plugin/skills/ab-test-store-listing
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/ab-test-store-listing/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/ab-test-store-listing
+  active_owner: appeeky/aso-skills/plugin/skills/ab-test-store-listing
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/ab-test-store-listing/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/ab-test-store-listing
+  active_owner: appeeky/aso-skills/plugin/skills/ab-test-store-listing
+  content_hash: sha256:723fb073c2735bcd69671ada7899cdf0fbfa8f72addbfea40aad4a5ddd15e15c
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/android-aso
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/android-aso
+  active_owner: appeeky/aso-skills/plugin/skills/android-aso
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/android-aso/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/android-aso
+  active_owner: appeeky/aso-skills/plugin/skills/android-aso
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/android-aso/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/android-aso
+  active_owner: appeeky/aso-skills/plugin/skills/android-aso
+  content_hash: sha256:42418319b58a6a85995904fce6782cfc996e81757e8ec3c9f3841cbdabe2bd82
+- kind: project-relative
+  target: copilot
   value: .agents/skills/animate
   runtime: null
   scope: project
@@ -1782,6 +2631,222 @@ deployments:
   content_hash: sha256:1bbb710fa9fd710aa2258aea52f6d905c6a2b3d366a1fdc723b028b4bfd2dbae
 - kind: project-relative
   target: copilot
+  value: .agents/skills/app-analytics
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-analytics
+  active_owner: appeeky/aso-skills/plugin/skills/app-analytics
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-analytics/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-analytics
+  active_owner: appeeky/aso-skills/plugin/skills/app-analytics
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-analytics/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-analytics
+  active_owner: appeeky/aso-skills/plugin/skills/app-analytics
+  content_hash: sha256:1ba3f5c86e9caa88dcfa9509564f2dc8beeddd9a20e4efb5fb7fb4221121b5d2
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-clips
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-clips
+  active_owner: appeeky/aso-skills/plugin/skills/app-clips
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-clips/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-clips
+  active_owner: appeeky/aso-skills/plugin/skills/app-clips
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-clips/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-clips
+  active_owner: appeeky/aso-skills/plugin/skills/app-clips
+  content_hash: sha256:c0c3134e0554b6e73ab3606f0e866fa872a4653922f8162789c8a0af91965617
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-icon-optimization
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-icon-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/app-icon-optimization
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-icon-optimization/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-icon-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/app-icon-optimization
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-icon-optimization/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-icon-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/app-icon-optimization
+  content_hash: sha256:c40d933fe5ab29376bf699b7830f914ab3f58ba250915eba1a298aebdadc7474
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-launch
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-launch
+  active_owner: appeeky/aso-skills/plugin/skills/app-launch
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-launch/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-launch
+  active_owner: appeeky/aso-skills/plugin/skills/app-launch
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-launch/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-launch
+  active_owner: appeeky/aso-skills/plugin/skills/app-launch
+  content_hash: sha256:b11fd5800af20caedff6ed472f70c126dfbcfd01159b4fdacd8b00981b65b292
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-marketing-context
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-marketing-context
+  active_owner: appeeky/aso-skills/plugin/skills/app-marketing-context
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-marketing-context/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-marketing-context
+  active_owner: appeeky/aso-skills/plugin/skills/app-marketing-context
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-marketing-context/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-marketing-context
+  active_owner: appeeky/aso-skills/plugin/skills/app-marketing-context
+  content_hash: sha256:6ab2d22ca4b24c02aca84fd5ec65e07b8e43ec6ae11820a7f23c67db0650f7b4
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-preview-video
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-preview-video
+  active_owner: appeeky/aso-skills/plugin/skills/app-preview-video
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-preview-video/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-preview-video
+  active_owner: appeeky/aso-skills/plugin/skills/app-preview-video
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-preview-video/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-preview-video
+  active_owner: appeeky/aso-skills/plugin/skills/app-preview-video
+  content_hash: sha256:d53cc71d1be58c576cf0bd920c929a087ae30970b62dc340726a5e7c55da5170
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-rejection-recovery
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-rejection-recovery
+  active_owner: appeeky/aso-skills/plugin/skills/app-rejection-recovery
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-rejection-recovery/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-rejection-recovery
+  active_owner: appeeky/aso-skills/plugin/skills/app-rejection-recovery
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-rejection-recovery/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-rejection-recovery
+  active_owner: appeeky/aso-skills/plugin/skills/app-rejection-recovery
+  content_hash: sha256:19c64c811410007285d55755f9184ac08647a65ff6c8b1a9e63964666711a6b1
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-store-featured
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-store-featured
+  active_owner: appeeky/aso-skills/plugin/skills/app-store-featured
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-store-featured/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-store-featured
+  active_owner: appeeky/aso-skills/plugin/skills/app-store-featured
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/app-store-featured/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/app-store-featured
+  active_owner: appeeky/aso-skills/plugin/skills/app-store-featured
+  content_hash: sha256:62d34491a0c5d0303a5035a2b011e47306814a400529cb86540620ccb749d5f9
+- kind: project-relative
+  target: copilot
   value: .agents/skills/apple-design
   runtime: null
   scope: project
@@ -1807,6 +2872,60 @@ deployments:
   - emilkowalski/skills
   active_owner: emilkowalski/skills
   content_hash: sha256:7fbacf928637e136da6d475358d0639667a3637ba772f03f8e815bb4c0b86946
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/apple-search-ads
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/apple-search-ads
+  active_owner: appeeky/aso-skills/plugin/skills/apple-search-ads
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/apple-search-ads/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/apple-search-ads
+  active_owner: appeeky/aso-skills/plugin/skills/apple-search-ads
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/apple-search-ads/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/apple-search-ads
+  active_owner: appeeky/aso-skills/plugin/skills/apple-search-ads
+  content_hash: sha256:8b0229682ca5c9024e1475ba2573f27953d90e931fe9f606a134083a08f27269
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/asc-metrics
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/asc-metrics
+  active_owner: appeeky/aso-skills/plugin/skills/asc-metrics
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/asc-metrics/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/asc-metrics
+  active_owner: appeeky/aso-skills/plugin/skills/asc-metrics
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/asc-metrics/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/asc-metrics
+  active_owner: appeeky/aso-skills/plugin/skills/asc-metrics
+  content_hash: sha256:2e440218a24ff510e11385a679694b8509ed3c1a6b518d1be83ed3d986493506
 - kind: project-relative
   target: copilot
   value: .agents/skills/ask-emil
@@ -1870,6 +2989,87 @@ deployments:
   - emilkowalski/skills
   active_owner: emilkowalski/skills
   content_hash: sha256:4350ebfef0437875de80cc989059900b21ad621ea09f4709cc2917e7dee82d46
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-audit
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-audit
+  active_owner: appeeky/aso-skills/plugin/skills/aso-audit
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-audit/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-audit
+  active_owner: appeeky/aso-skills/plugin/skills/aso-audit
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-audit
+  active_owner: appeeky/aso-skills/plugin/skills/aso-audit
+  content_hash: sha256:fe1df1be5558182ddbcd58d50ff002a8a1e44f8907d598ae8ea4c6a42e6ca17f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-router
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-router
+  active_owner: appeeky/aso-skills/plugin/skills/aso-router
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-router/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-router
+  active_owner: appeeky/aso-skills/plugin/skills/aso-router
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-router/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-router
+  active_owner: appeeky/aso-skills/plugin/skills/aso-router
+  content_hash: sha256:38f738df898b2e8bc3279ef3e9cba869095dedae126c382deee2e9f14258d7a2
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/attribution-setup
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/attribution-setup
+  active_owner: appeeky/aso-skills/plugin/skills/attribution-setup
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/attribution-setup/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/attribution-setup
+  active_owner: appeeky/aso-skills/plugin/skills/attribution-setup
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/attribution-setup/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/attribution-setup
+  active_owner: appeeky/aso-skills/plugin/skills/attribution-setup
+  content_hash: sha256:968d0aebb386a50716d2c729280c4aefa74c4317a2ba0fcbad4cb3c98736e0cb
 - kind: project-relative
   target: copilot
   value: .agents/skills/axiom-build
@@ -2745,6 +3945,33 @@ deployments:
   content_hash: sha256:fb126d176f3b6bf7dfe71f2ae6620ab3dd81e6282c672a1801720055addfce18
 - kind: project-relative
   target: copilot
+  value: .agents/skills/category-positioning
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/category-positioning
+  active_owner: appeeky/aso-skills/plugin/skills/category-positioning
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/category-positioning/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/category-positioning
+  active_owner: appeeky/aso-skills/plugin/skills/category-positioning
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/category-positioning/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/category-positioning
+  active_owner: appeeky/aso-skills/plugin/skills/category-positioning
+  content_hash: sha256:4592ec2fff83f12aa06a95192f6e2a0fcec03e5939faf3bd9a8113ad28a0db43
+- kind: project-relative
+  target: copilot
   value: .agents/skills/choreograph
   runtime: null
   scope: project
@@ -2779,6 +4006,141 @@ deployments:
   - emilkowalski/skills
   active_owner: emilkowalski/skills
   content_hash: sha256:0a6802bb2fd5a3993842d48332b8ab56ae5bab369ffa8700f85f6fcff56b8478
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/competitor-analysis
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/competitor-analysis
+  active_owner: appeeky/aso-skills/plugin/skills/competitor-analysis
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/competitor-analysis/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/competitor-analysis
+  active_owner: appeeky/aso-skills/plugin/skills/competitor-analysis
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/competitor-analysis/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/competitor-analysis
+  active_owner: appeeky/aso-skills/plugin/skills/competitor-analysis
+  content_hash: sha256:3ae77742405904d712dc0ed675ca61c81f0113f8d16ee2af7f27b7b4de5ca49d
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/competitor-tracking
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/competitor-tracking
+  active_owner: appeeky/aso-skills/plugin/skills/competitor-tracking
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/competitor-tracking/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/competitor-tracking
+  active_owner: appeeky/aso-skills/plugin/skills/competitor-tracking
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/competitor-tracking/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/competitor-tracking
+  active_owner: appeeky/aso-skills/plugin/skills/competitor-tracking
+  content_hash: sha256:4f2ac677a24ad070dfb967f86bd172f5dadbd2507b0a9059e6948889d823a5c3
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/crash-analytics
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/crash-analytics
+  active_owner: appeeky/aso-skills/plugin/skills/crash-analytics
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/crash-analytics/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/crash-analytics
+  active_owner: appeeky/aso-skills/plugin/skills/crash-analytics
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/crash-analytics/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/crash-analytics
+  active_owner: appeeky/aso-skills/plugin/skills/crash-analytics
+  content_hash: sha256:717350102a5c585603bb2fd9eb0118d375046c10ca9169bacaa9c01e6f832ba0
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/creator-ugc-marketing
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/creator-ugc-marketing
+  active_owner: appeeky/aso-skills/plugin/skills/creator-ugc-marketing
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/creator-ugc-marketing/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/creator-ugc-marketing
+  active_owner: appeeky/aso-skills/plugin/skills/creator-ugc-marketing
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/creator-ugc-marketing/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/creator-ugc-marketing
+  active_owner: appeeky/aso-skills/plugin/skills/creator-ugc-marketing
+  content_hash: sha256:2b6bdc1b729be4bc3cd6ed002c5bc802f7cf9eff54cdcda3fe8f2bdcd00e6239
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/custom-product-pages
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/custom-product-pages
+  active_owner: appeeky/aso-skills/plugin/skills/custom-product-pages
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/custom-product-pages/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/custom-product-pages
+  active_owner: appeeky/aso-skills/plugin/skills/custom-product-pages
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/custom-product-pages/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/custom-product-pages
+  active_owner: appeeky/aso-skills/plugin/skills/custom-product-pages
+  content_hash: sha256:da84e97aefef22a95439bb791a307ba20e727d7712a4083717185fc86fcbf237
 - kind: project-relative
   target: copilot
   value: .agents/skills/documd-visuals
@@ -6219,6 +7581,60 @@ deployments:
   content_hash: sha256:632be90e04261192112571b05abd5708fbb846808a4a7780717ee206daa6c6f6
 - kind: project-relative
   target: copilot
+  value: .agents/skills/in-app-events
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/in-app-events
+  active_owner: appeeky/aso-skills/plugin/skills/in-app-events
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/in-app-events/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/in-app-events
+  active_owner: appeeky/aso-skills/plugin/skills/in-app-events
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/in-app-events/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/in-app-events
+  active_owner: appeeky/aso-skills/plugin/skills/in-app-events
+  content_hash: sha256:9d4d5a51a24a999ff06bf809228ca82299455726838cf9521ddd567933d4800b
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/keyword-research
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/keyword-research
+  active_owner: appeeky/aso-skills/plugin/skills/keyword-research
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/keyword-research/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/keyword-research
+  active_owner: appeeky/aso-skills/plugin/skills/keyword-research
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/keyword-research/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/keyword-research
+  active_owner: appeeky/aso-skills/plugin/skills/keyword-research
+  content_hash: sha256:fb938fd60bf6010efd127086fcb4391186c67afa06f34f474a6965850459046b
+- kind: project-relative
+  target: copilot
   value: .agents/skills/learn-taste
   runtime: null
   scope: project
@@ -6244,6 +7660,114 @@ deployments:
   - emilkowalski/skills
   active_owner: emilkowalski/skills
   content_hash: sha256:d624b8cd475eec24c5dc3f49b0380b56c8dab8399df11b92d7c9685aa8d4d33e
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/localization
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/localization
+  active_owner: appeeky/aso-skills/plugin/skills/localization
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/localization/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/localization
+  active_owner: appeeky/aso-skills/plugin/skills/localization
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/localization/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/localization
+  active_owner: appeeky/aso-skills/plugin/skills/localization
+  content_hash: sha256:31db527619d95895c4a5f5440d7e35f5014ebe3801ec10566ff102fd74b31899
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/market-movers
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/market-movers
+  active_owner: appeeky/aso-skills/plugin/skills/market-movers
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/market-movers/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/market-movers
+  active_owner: appeeky/aso-skills/plugin/skills/market-movers
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/market-movers/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/market-movers
+  active_owner: appeeky/aso-skills/plugin/skills/market-movers
+  content_hash: sha256:af98ebf0cb40c8b247c2baa7be6d80fcabef5af762d15e77a49821a92107a029
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/market-pulse
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/market-pulse
+  active_owner: appeeky/aso-skills/plugin/skills/market-pulse
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/market-pulse/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/market-pulse
+  active_owner: appeeky/aso-skills/plugin/skills/market-pulse
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/market-pulse/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/market-pulse
+  active_owner: appeeky/aso-skills/plugin/skills/market-pulse
+  content_hash: sha256:940728433254583ab47d9d2bcc034c2278ad8dc3437634d0531fd6ed3c8a50eb
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/metadata-optimization
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/metadata-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/metadata-optimization
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/metadata-optimization/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/metadata-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/metadata-optimization
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/metadata-optimization/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/metadata-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/metadata-optimization
+  content_hash: sha256:ff6a41e06d2f04c46606efa7d8611728cc33f8b304843e963930753eee575e9c
 - kind: project-relative
   target: copilot
   value: .agents/skills/mobile-native
@@ -6273,202 +7797,85 @@ deployments:
   content_hash: sha256:705e267bc47ea61e4c6f94d121efeebdb994055f482673b8a72f4a0dd62f1968
 - kind: project-relative
   target: copilot
-  value: .agents/skills/natural-japanese
+  value: .agents/skills/monetization-strategy
   runtime: null
   scope: project
   owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
+  - appeeky/aso-skills/plugin/skills/monetization-strategy
+  active_owner: appeeky/aso-skills/plugin/skills/monetization-strategy
   content_hash: null
 - kind: project-relative
   target: copilot
-  value: .agents/skills/natural-japanese/LICENSE
+  value: .agents/skills/monetization-strategy/LICENSE
   runtime: null
   scope: project
   owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:fb3dd814f7b2807de2a812446c61643cf235e731bbf8cf908c0a5962d8917121
+  - appeeky/aso-skills/plugin/skills/monetization-strategy
+  active_owner: appeeky/aso-skills/plugin/skills/monetization-strategy
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
 - kind: project-relative
   target: copilot
-  value: .agents/skills/natural-japanese/SKILL.md
+  value: .agents/skills/monetization-strategy/SKILL.md
   runtime: null
   scope: project
   owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:b8bfe51c441e6cff0dbbd3cc562d49e642aa884488585ac1d6f0ff0826d037c6
+  - appeeky/aso-skills/plugin/skills/monetization-strategy
+  active_owner: appeeky/aso-skills/plugin/skills/monetization-strategy
+  content_hash: sha256:327c3a965d83c536ad9e427de3ed8668cb260245c82b06cd397dc71b3e13364b
 - kind: project-relative
   target: copilot
-  value: .agents/skills/natural-japanese/assets/style-profile-template.md
+  value: .agents/skills/onboarding-optimization
   runtime: null
   scope: project
   owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:8f27705f5a39729b4ed20f553294f4ae5b4b370e0b1eb0bdf46535137c87692e
+  - appeeky/aso-skills/plugin/skills/onboarding-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/onboarding-optimization
+  content_hash: null
 - kind: project-relative
   target: copilot
-  value: .agents/skills/natural-japanese/references/diagnose.md
+  value: .agents/skills/onboarding-optimization/LICENSE
   runtime: null
   scope: project
   owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:2b6aa6fe17699eb9c62b45ae2c2adfc97d2f65c5e2e6415422f479c6dacad54c
+  - appeeky/aso-skills/plugin/skills/onboarding-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/onboarding-optimization
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
 - kind: project-relative
   target: copilot
-  value: .agents/skills/natural-japanese/references/doctypes/guide.md
+  value: .agents/skills/onboarding-optimization/SKILL.md
   runtime: null
   scope: project
   owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:6910c2b9cef8614ae5664156cf0fdf9b00e23c380477247d91477b6917e17ca5
+  - appeeky/aso-skills/plugin/skills/onboarding-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/onboarding-optimization
+  content_hash: sha256:2a46f45342f9442940da1d7cc77b228fd39e3ef1f1a3c05cdb14a2543044c5dd
 - kind: project-relative
   target: copilot
-  value: .agents/skills/natural-japanese/references/doctypes/memo.md
+  value: .agents/skills/paywall-optimization
   runtime: null
   scope: project
   owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:2a318a8e5792032901822b5e3c6853dbfec1e54707f8110620bf5c993b9bc1ae
+  - appeeky/aso-skills/plugin/skills/paywall-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/paywall-optimization
+  content_hash: null
 - kind: project-relative
   target: copilot
-  value: .agents/skills/natural-japanese/references/doctypes/minutes.md
+  value: .agents/skills/paywall-optimization/LICENSE
   runtime: null
   scope: project
   owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:c57ab1b8cebff9b9370e6709058a58f755cda818e9dd45d6e70be0587450fb64
+  - appeeky/aso-skills/plugin/skills/paywall-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/paywall-optimization
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
 - kind: project-relative
   target: copilot
-  value: .agents/skills/natural-japanese/references/doctypes/report.md
+  value: .agents/skills/paywall-optimization/SKILL.md
   runtime: null
   scope: project
   owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:1d5aba2507581c5c945578783411f47a1afb5d11de82136751fbb7d48d6d763d
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/references/doctypes/slide.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:628b4e46620a1b7606070fcf4840795f43ecbe029f81a6f76e61b6e00cea199c
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/references/manual-checklist.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:5b47290aee250991184363225fd55eb2d8d42729aca30d17558b8404a150eab4
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/calibrate.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:ec0f52c5590c528660b150d519c388b5862f9b4a120ebdf25411811993672131
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/calques.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:e3118180f49f9ddc77ad3013256fd067e2f3bc1635909f357fcc69471b6f8875
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/fixtures/ai-smelly.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:c84979246c11005139ba35afe4e6c5f0a716cf2f8d7e9ac647efffe1b1c5c558
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/fixtures/natural.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:218c4e52cf0e231ba8c9192fc8f23b49de40d0b3463419a6697dea787862572e
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/lint.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:f68f769faf1efdf6072debfc101ca5f83d123227e74cfe5abc221072b4561ae3
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/newfacts.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:2859c3c1c890f62130b038729b3955baf7ab934afbcee4852963fcae45c2996d
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/outline.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:5cd5610182a65b8d3d0028f0ebd8ff86e90b5ce1fc47ac0d57d59e698bcbf874
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/paragraphs.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:745d0f80fb7de3263202f98a47782dfdc77f34acd3a09d30abd57bb6b4b0f9a1
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/semantic.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:47c1faebe503821c1c55d3b42703bc870f6b936deee0a7eccad5b8438e3b7ce8
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/terms.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:75d935ee37c597946838f62d888563074ae60012fa24bdcf9cb580052f90b19c
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/textcore.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:eee242215e94dfbd2340ccb682b3253546152848c973846d6ea86555469be721
+  - appeeky/aso-skills/plugin/skills/paywall-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/paywall-optimization
+  content_hash: sha256:3e391c6f14bb18adaa010f6b2e949f22dbe1ad22284d5263b48e14438c1a54e3
 - kind: project-relative
   target: copilot
   value: .agents/skills/pick-ui-library
@@ -6496,6 +7903,33 @@ deployments:
   - emilkowalski/skills
   active_owner: emilkowalski/skills
   content_hash: sha256:db10dc6b2a0c340d873f69e35140ceb3c929e15664b33fcacd1ecb25c5574df3
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/press-and-pr
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/press-and-pr
+  active_owner: appeeky/aso-skills/plugin/skills/press-and-pr
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/press-and-pr/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/press-and-pr
+  active_owner: appeeky/aso-skills/plugin/skills/press-and-pr
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/press-and-pr/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/press-and-pr
+  active_owner: appeeky/aso-skills/plugin/skills/press-and-pr
+  content_hash: sha256:3db23eacf6572420b9db8536463525daab0899f6d9037aa0545ec3d07e3133ca
 - kind: project-relative
   target: copilot
   value: .agents/skills/prototype
@@ -6534,6 +7968,60 @@ deployments:
   content_hash: sha256:30def86c5a5a0794a954b2a046d24c847c7129f316d79892abff73d54d79adc0
 - kind: project-relative
   target: copilot
+  value: .agents/skills/rating-prompt-strategy
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/rating-prompt-strategy
+  active_owner: appeeky/aso-skills/plugin/skills/rating-prompt-strategy
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/rating-prompt-strategy/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/rating-prompt-strategy
+  active_owner: appeeky/aso-skills/plugin/skills/rating-prompt-strategy
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/rating-prompt-strategy/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/rating-prompt-strategy
+  active_owner: appeeky/aso-skills/plugin/skills/rating-prompt-strategy
+  content_hash: sha256:e40e57f2036e208194609c70db597cf522869a6faf859971de19753598267b7e
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/referral-program
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/referral-program
+  active_owner: appeeky/aso-skills/plugin/skills/referral-program
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/referral-program/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/referral-program
+  active_owner: appeeky/aso-skills/plugin/skills/referral-program
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/referral-program/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/referral-program
+  active_owner: appeeky/aso-skills/plugin/skills/referral-program
+  content_hash: sha256:b4f565ba3f1cf58fb1bad4a72c5a56c6e101693ae967e4a2761176b1067623aa
+- kind: project-relative
+  target: copilot
   value: .agents/skills/remove-animations
   runtime: null
   scope: project
@@ -6559,6 +8047,33 @@ deployments:
   - emilkowalski/skills
   active_owner: emilkowalski/skills
   content_hash: sha256:228d98a3d05637f2ff8fc2d1c2bd88c14783c8c901105cac39a7ae24a4d3e408
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/retention-optimization
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/retention-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/retention-optimization
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/retention-optimization/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/retention-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/retention-optimization
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/retention-optimization/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/retention-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/retention-optimization
+  content_hash: sha256:cb31fede83a278b960d62d2b1725574aac9eb0e9f5f621b73a390aea5a2d557f
 - kind: project-relative
   target: copilot
   value: .agents/skills/review-animations
@@ -6595,6 +8110,114 @@ deployments:
   - emilkowalski/skills
   active_owner: emilkowalski/skills
   content_hash: sha256:2d2c28e9fe98dd55a879bafa1684827c812eb31f6b63fe578141d3978ddc664e
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/review-management
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/review-management
+  active_owner: appeeky/aso-skills/plugin/skills/review-management
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/review-management/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/review-management
+  active_owner: appeeky/aso-skills/plugin/skills/review-management
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/review-management/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/review-management
+  active_owner: appeeky/aso-skills/plugin/skills/review-management
+  content_hash: sha256:4f679270482886d8700cb063a8199c174faa97a7e52020002e7e555926bb107c
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/screenshot-optimization
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/screenshot-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/screenshot-optimization
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/screenshot-optimization/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/screenshot-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/screenshot-optimization
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/screenshot-optimization/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/screenshot-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/screenshot-optimization
+  content_hash: sha256:3347d82c1781799dda13d3a9622a4c2ff1b6dc0942d00b57ffe3b025d3af0180
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/seasonal-aso
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/seasonal-aso
+  active_owner: appeeky/aso-skills/plugin/skills/seasonal-aso
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/seasonal-aso/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/seasonal-aso
+  active_owner: appeeky/aso-skills/plugin/skills/seasonal-aso
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/seasonal-aso/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/seasonal-aso
+  active_owner: appeeky/aso-skills/plugin/skills/seasonal-aso
+  content_hash: sha256:569b350ee4bb4916a912ea2d32af8f2d7ca151b7f2e7a61075ffceb01b446b26
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/subscription-lifecycle
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/subscription-lifecycle
+  active_owner: appeeky/aso-skills/plugin/skills/subscription-lifecycle
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/subscription-lifecycle/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/subscription-lifecycle
+  active_owner: appeeky/aso-skills/plugin/skills/subscription-lifecycle
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/subscription-lifecycle/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/subscription-lifecycle
+  active_owner: appeeky/aso-skills/plugin/skills/subscription-lifecycle
+  content_hash: sha256:3861e156e75ddd47b108d8fc06f9edb41f3cda90cbc46765d3a5caca2d166a21
 - kind: project-relative
   target: copilot
   value: .agents/skills/swiftui-iphone-duo
@@ -7063,6 +8686,60 @@ deployments:
   - wondelai/skills/plugins/wondelai-skills/skills/technical-documentation
   active_owner: wondelai/skills/plugins/wondelai-skills/skills/technical-documentation
   content_hash: sha256:e47bf0e1913d280e7a129df4938bde797e727b404f0acc88fa8192d8525a31d7
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/ua-campaign
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/ua-campaign
+  active_owner: appeeky/aso-skills/plugin/skills/ua-campaign
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/ua-campaign/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/ua-campaign
+  active_owner: appeeky/aso-skills/plugin/skills/ua-campaign
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/ua-campaign/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/ua-campaign
+  active_owner: appeeky/aso-skills/plugin/skills/ua-campaign
+  content_hash: sha256:336652d8c928e92647488f798c81a58d1fc186303db9ac5f116b5a4ce19bb083
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-to-app-funnel
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/web-to-app-funnel
+  active_owner: appeeky/aso-skills/plugin/skills/web-to-app-funnel
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-to-app-funnel/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/web-to-app-funnel
+  active_owner: appeeky/aso-skills/plugin/skills/web-to-app-funnel
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/web-to-app-funnel/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/web-to-app-funnel
+  active_owner: appeeky/aso-skills/plugin/skills/web-to-app-funnel
+  content_hash: sha256:ab9c8637614376d606b0192bf3150ecacf4a3fff71b8ec5a7ecd2d4748d3f883
 - kind: project-relative
   target: copilot
   value: .agents/skills/write-swift
