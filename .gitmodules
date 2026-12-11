@@ -1,0 +1,3 @@
+[submodule "pinto-support"]
+	path = pinto-support
+	url = https://github.com/tomo1227/pinto-support
