@@ -1536,6 +1536,46 @@ final class PintoTests: XCTestCase {
     }
   }
 
+  func testCanvasTapDrawsOnlyCommittedHoldsInOrder() async throws {
+    let model = try EditorModel(document: makeDocument())
+    model.content.autoDetectHolds = false
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let renderer = UIGraphicsImageRenderer(size: canvas.bounds.size, format: format)
+    func snapshot() -> UIImage {
+      renderer.image { canvas.layer.render(in: $0.cgContext) }
+    }
+
+    let before = snapshot()
+    let tap = SimulatedTap()
+    for location in [CGPoint(x: 150, y: 200), CGPoint(x: 300, y: 400)] {
+      tap.testLocation = location
+      canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    }
+
+    let pending = snapshot()
+    XCTAssertEqual(pixel(pending, x: 171, y: 200), pixel(before, x: 171, y: 200))
+    XCTAssertEqual(pixel(pending, x: 321, y: 400), pixel(before, x: 321, y: 400))
+    XCTAssertTrue(model.content.holds.isEmpty)
+    XCTAssertFalse(model.canUndo)
+
+    let committed = XCTNSPredicateExpectation(
+      predicate: NSPredicate { _, _ in MainActor.assumeIsolated { model.content.holds.count == 2 }
+      },
+      object: nil)
+    await fulfillment(of: [committed], timeout: 2)
+    XCTAssertEqual(
+      model.content.holds.map(\.position),
+      [
+        WallPoint(x: 0.25, y: 0.25), WallPoint(x: 0.5, y: 0.5),
+      ])
+    XCTAssertEqual(model.history.past.count, 2)
+    XCTAssertNotEqual(pixel(snapshot(), x: 171, y: 200), pixel(before, x: 171, y: 200))
+  }
+
   func testCanvasInputModeCanDrawHoldsByDraggingInsteadOfTapping() throws {
     let model = try EditorModel(document: makeDocument())
     model.content.autoDetectHolds = false

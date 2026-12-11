@@ -777,6 +777,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
         } else {
           await model.addHold(at: position)
         }
+        guard !Task.isCancelled else { return }
         self?.updateLayers()
       }
       if !Task.isCancelled { self?.cancelHoldPlacements() }
