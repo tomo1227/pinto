@@ -1,7 +1,16 @@
+import CoreImage
+import CoreVideo
+import Metal
 import UIKit
 import Vision
+import os
 
 enum HoldDetection {
+  private static let logger = Logger(subsystem: "com.tomokiota.pinto", category: "HoldDetection")
+  private static let metalContext = MTLCreateSystemDefaultDevice().map {
+    CIContext(mtlDevice: $0, options: [.cacheIntermediates: false])
+  }
+
   static func cropRect(for position: WallPoint, in imageSize: CGSize) -> CGRect {
     let shortSide = min(imageSize.width, imageSize.height)
     let side = min(shortSide, max(384, min(1024, (shortSide * 0.4).rounded(.down))))
@@ -32,10 +41,55 @@ enum HoldDetection {
       try await request.downloadAssets()
     }
     try Task.checkCancellation()
-    guard let observation = try await request.perform(on: patch) else { return nil }
+    let input = metalInput(for: patch)
+    try Task.checkCancellation()
+    let observation =
+      if let input {
+        try await request.perform(on: input)
+      } else {
+        try await request.perform(on: patch)
+      }
+    guard let observation else { return nil }
     try Task.checkCancellation()
     return try hold(
       mask: observation.cgImage, crop: crop, imageSize: imageSize, style: style, shape: shape)
+  }
+
+  static func metalInput(for patch: CGImage) -> CVPixelBuffer? {
+    guard patch.bitsPerComponent == 8, let colorSpace = patch.colorSpace,
+      colorSpace.model == .rgb, !CGColorSpaceUsesExtendedRange(colorSpace), !colorSpace.isHDR()
+    else { return nil }
+    guard let metalContext else {
+      logger.debug("Metal unavailable; using Vision's image input")
+      return nil
+    }
+    return autoreleasepool {
+      var buffer: CVPixelBuffer?
+      let attributes =
+        [
+          kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary,
+          kCVPixelBufferMetalCompatibilityKey: true,
+        ] as CFDictionary
+      let status = CVPixelBufferCreate(
+        kCFAllocatorDefault, patch.width, patch.height, kCVPixelFormatType_32BGRA, attributes,
+        &buffer)
+      guard status == kCVReturnSuccess, let buffer else {
+        logger.error("Metal input buffer allocation failed: \(status)")
+        return nil
+      }
+      CVBufferSetAttachment(buffer, kCVImageBufferCGColorSpaceKey, colorSpace, .shouldPropagate)
+      let destination = CIRenderDestination(pixelBuffer: buffer)
+      destination.colorSpace = colorSpace
+      do {
+        let render = try metalContext.startTask(toRender: CIImage(cgImage: patch), to: destination)
+        // Vision can read this buffer without using Metal.
+        _ = try render.waitUntilCompleted()
+        return buffer
+      } catch {
+        logger.error("Metal input rendering failed: \(error.localizedDescription)")
+        return nil
+      }
+    }
   }
 
   static func hold(

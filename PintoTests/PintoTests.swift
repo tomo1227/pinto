@@ -1,10 +1,45 @@
+import CoreVideo
 import ImageIO
+import Metal
 import SwiftUI
+import Testing
 import UIKit
 import UniformTypeIdentifiers
 import XCTest
 
 @testable import Pinto
+
+struct HoldDetectionMetalTests {
+  @Test(.enabled(if: MTLCreateSystemDefaultDevice() != nil))
+  func metalInputPreservesCropPixelsAndOrientation() throws {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    format.opaque = true
+    format.preferredRange = .standard
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 6), format: format).image {
+      renderer in
+      UIColor.blue.setFill()
+      renderer.fill(CGRect(x: 0, y: 0, width: 8, height: 6))
+      UIColor.red.setFill()
+      renderer.fill(CGRect(x: 3, y: 1, width: 4, height: 2))
+      UIColor.green.setFill()
+      renderer.fill(CGRect(x: 3, y: 3, width: 4, height: 1))
+    }
+    let source = try #require(image.cgImage)
+    let patch = try #require(source.cropping(to: CGRect(x: 3, y: 1, width: 4, height: 3)))
+    let buffer = try #require(HoldDetection.metalInput(for: patch))
+    #expect(CVPixelBufferGetWidth(buffer) == 4)
+    #expect(CVPixelBufferGetHeight(buffer) == 3)
+    try #require(CVPixelBufferLockBaseAddress(buffer, .readOnly) == kCVReturnSuccess)
+    defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+    let pixels = try #require(CVPixelBufferGetBaseAddress(buffer))
+    let stride = CVPixelBufferGetBytesPerRow(buffer)
+    #expect(Array(UnsafeRawBufferPointer(start: pixels, count: 4)) == [0, 0, 255, 255])
+    #expect(
+      Array(UnsafeRawBufferPointer(start: pixels + 2 * stride + 3 * 4, count: 4))
+        == [0, 255, 0, 255])
+  }
+}
 
 private final class DrawingTrackedImage: UIImage, @unchecked Sendable {
   private let lock = NSLock()
