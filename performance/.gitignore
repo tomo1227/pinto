@@ -1,0 +1,2 @@
+# Instruments traces can contain device names and identifiers.
+*.trace/

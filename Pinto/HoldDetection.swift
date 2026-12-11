@@ -1,150 +1,174 @@
+import CoreImage
+import CoreVideo
+import Metal
 import UIKit
+import Vision
+import os
 
 enum HoldDetection {
-  private typealias RGB = SIMD3<Double>
+  private static let logger = Logger(subsystem: "com.tomokiota.pinto", category: "HoldDetection")
+  private static let metalContext = MTLCreateSystemDefaultDevice().map {
+    CIContext(mtlDevice: $0, options: [.cacheIntermediates: false])
+  }
+
+  static func cropRect(for position: WallPoint, in imageSize: CGSize) -> CGRect {
+    let shortSide = min(imageSize.width, imageSize.height)
+    let side = min(shortSide, max(384, min(1024, (shortSide * 0.4).rounded(.down))))
+    let tap = SceneRenderer.point(position, in: imageSize)
+    let x = min(imageSize.width - side, max(0, (tap.x - side / 2).rounded()))
+    let y = min(imageSize.height - side, max(0, (tap.y - side / 2).rounded()))
+    return CGRect(x: x, y: y, width: side, height: side)
+  }
+
+  static func seedPoint(for position: WallPoint) -> NormalizedPoint {
+    NormalizedPoint(
+      x: min(1, max(0, position.x)), y: 1 - min(1, max(0, position.y)))
+  }
 
   static func detect(
     image: UIImage, position: WallPoint, style: MarkStyle, shape: HoldShape? = nil
-  ) throws -> Hold? {
-    guard let source = image.cgImage else { throw PintoError.invalidImage }
-    let size = min(320, source.width, source.height)
-    guard size >= 32 else { return nil }
-    let seedX = min(source.width - 1, max(0, Int(position.x * Double(source.width))))
-    let seedY = min(source.height - 1, max(0, Int(position.y * Double(source.height))))
-    let left = min(source.width - size, max(0, seedX - size / 2))
-    let top = min(source.height - size, max(0, seedY - size / 2))
-    guard let patch = source.cropping(to: CGRect(x: left, y: top, width: size, height: size)) else {
-      throw PintoError.invalidImage
+  ) async throws -> Hold? {
+    guard #available(iOS 27, *) else {
+      return try LegacyHoldDetection.detect(
+        image: image, position: position, style: style, shape: shape)
     }
-    var pixels = [UInt8](repeating: 0, count: size * size * 4)
-    let result: Hold? = try pixels.withUnsafeMutableBytes { bytes in
+    guard let source = image.cgImage else { throw PintoError.invalidImage }
+    let imageSize = CGSize(width: source.width, height: source.height)
+    let crop = cropRect(for: position, in: imageSize)
+    guard let patch = source.cropping(to: crop) else { throw PintoError.invalidImage }
+    let localPosition = WallPoint(
+      x: (position.x * imageSize.width - crop.minX) / crop.width,
+      y: (position.y * imageSize.height - crop.minY) / crop.height)
+    let request = GenerateIterativeSegmentationRequest(seedPoint: seedPoint(for: localPosition))
+    request.qualityLevel = .fast
+    if await request.assetStatus != .ready {
+      try await request.downloadAssets()
+    }
+    try Task.checkCancellation()
+    let input = metalInput(for: patch)
+    try Task.checkCancellation()
+    let observation =
+      if let input {
+        try await request.perform(on: input)
+      } else {
+        try await request.perform(on: patch)
+      }
+    guard let observation else { return nil }
+    try Task.checkCancellation()
+    return try hold(
+      mask: observation.cgImage, crop: crop, imageSize: imageSize, style: style, shape: shape)
+  }
+
+  static func metalInput(for patch: CGImage) -> CVPixelBuffer? {
+    guard patch.bitsPerComponent == 8, let colorSpace = patch.colorSpace,
+      colorSpace.model == .rgb, !CGColorSpaceUsesExtendedRange(colorSpace), !colorSpace.isHDR()
+    else { return nil }
+    guard let metalContext else {
+      logger.debug("Metal unavailable; using Vision's image input")
+      return nil
+    }
+    return autoreleasepool {
+      var buffer: CVPixelBuffer?
+      let attributes =
+        [
+          kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary,
+          kCVPixelBufferMetalCompatibilityKey: true,
+        ] as CFDictionary
+      let status = CVPixelBufferCreate(
+        kCFAllocatorDefault, patch.width, patch.height, kCVPixelFormatType_32BGRA, attributes,
+        &buffer)
+      guard status == kCVReturnSuccess, let buffer else {
+        logger.error("Metal input buffer allocation failed: \(status)")
+        return nil
+      }
+      CVBufferSetAttachment(buffer, kCVImageBufferCGColorSpaceKey, colorSpace, .shouldPropagate)
+      let destination = CIRenderDestination(pixelBuffer: buffer)
+      destination.colorSpace = colorSpace
+      do {
+        let render = try metalContext.startTask(toRender: CIImage(cgImage: patch), to: destination)
+        // Vision can read this buffer without using Metal.
+        _ = try render.waitUntilCompleted()
+        return buffer
+      } catch {
+        logger.error("Metal input rendering failed: \(error.localizedDescription)")
+        return nil
+      }
+    }
+  }
+
+  static func hold(
+    mask: CGImage, crop: CGRect, imageSize: CGSize, style: MarkStyle, shape: HoldShape? = nil
+  ) throws -> Hold? {
+    let width = mask.width
+    let height = mask.height
+    var pixels = [UInt8](repeating: 0, count: width * height)
+    return try pixels.withUnsafeMutableBytes { bytes in
       guard
         let context = CGContext(
-          data: bytes.baseAddress, width: size, height: size,
-          bitsPerComponent: 8, bytesPerRow: size * 4,
-          space: CGColorSpaceCreateDeviceRGB(),
-          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-      else {
-        throw PintoError.invalidImage
-      }
-      context.draw(patch, in: CGRect(x: 0, y: 0, width: size, height: size))
+          data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8,
+          bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+          bitmapInfo: CGImageAlphaInfo.none.rawValue)
+      else { throw PintoError.invalidImage }
+      context.draw(mask, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+      var minX = width
+      var minY = height
+      var maxX = -1
+      var maxY = -1
+      var rowExtents: [(y: Int, left: Int, right: Int)] = []
       let buffer = bytes.bindMemory(to: UInt8.self)
-      guard
-        let bounds = estimate(
-          pixels: UnsafeBufferPointer(buffer), width: size, height: size,
-          seedX: seedX - left, seedY: seedY - top)
-      else { return nil }
-      let imageSize = CGSize(width: source.width, height: source.height)
-      let clearance = style.outlinedWidth * SceneRenderer.markUnit(for: imageSize) / 2
-      let rx = bounds.width / 2
-      let ry = bounds.height / 2
-      let shortRadius = min(rx, ry)
+      for y in 0..<height {
+        if y.isMultiple(of: 64) { try Task.checkCancellation() }
+        let row = y * width
+        var left = 0
+        while left < width && buffer[row + left] < 128 { left += 1 }
+        guard left < width else { continue }
+        var right = width - 1
+        while right > left && buffer[row + right] < 128 { right -= 1 }
+        // A mask cut off by the crop is not a complete hold.
+        guard left > 0, right < width - 1, y > 0, y < height - 1 else { return nil }
+        minX = min(minX, left)
+        minY = min(minY, y)
+        maxX = max(maxX, right)
+        maxY = y
+        if (maxX - minX + 1) * (maxY - minY + 1) > width * height / 2 { return nil }
+        if shape != .rectangle { rowExtents.append((y, left, right)) }
+      }
+      guard maxX >= minX, maxY >= minY else { return nil }
+
+      let centerX = Double(minX + maxX + 1) / 2
+      let centerY = Double(minY + maxY + 1) / 2
+      let rx = Double(maxX - minX + 1) / 2
+      let ry = Double(maxY - minY + 1) / 2
+      var scale = 1.0
+      for (y, left, right) in rowExtents {
+        scale = max(
+          scale,
+          hypot(
+            max(centerX - Double(left), Double(right + 1) - centerX) / rx,
+            (abs(Double(y) + 0.5 - centerY) + 0.5) / ry))
+      }
+      let scaleX = crop.width / Double(width)
+      let scaleY = crop.height / Double(height)
+      let imageRX = rx * scale * scaleX
+      let imageRY = ry * scale * scaleY
+      let shortRadius = min(imageRX, imageRY)
+      let unit = SceneRenderer.markUnit(for: imageSize)
+      let clearance = style.outlinedWidth * unit / 2 + max(3 * unit, shortRadius * 0.12)
       func fittedRadius(_ radius: CGFloat) -> CGFloat {
         if shape == .rectangle { return radius + clearance }
-        // Bound the ellipse plus a clearance disk, with exact clearance on the short axis.
-        // Adding clearance independently to each radius underestimates it along diagonals.
+        // Include the line clearance along the ellipse's diagonals as well as its axes.
         return sqrt(
           radius * radius * (1 + clearance / shortRadius)
             + clearance * (shortRadius + clearance))
       }
       return Hold(
         position: WallPoint(
-          x: (Double(left) + bounds.midX) / Double(source.width),
-          y: (Double(top) + bounds.midY) / Double(source.height)),
-        radiusX: fittedRadius(rx) / imageSize.width,
-        radiusY: fittedRadius(ry) / imageSize.height,
+          x: (crop.minX + centerX * scaleX) / imageSize.width,
+          y: (crop.minY + centerY * scaleY) / imageSize.height),
+        radiusX: fittedRadius(imageRX) / imageSize.width,
+        radiusY: fittedRadius(imageRY) / imageSize.height,
         style: style, shape: shape)
     }
-    return result
-  }
-
-  static func estimate(
-    pixels: UnsafeBufferPointer<UInt8>, width: Int, height: Int,
-    seedX: Int, seedY: Int
-  ) -> CGRect? {
-    guard width >= 8, height >= 8, pixels.count == width * height * 4,
-      (0..<width).contains(seedX), (0..<height).contains(seedY)
-    else { return nil }
-    func color(_ x: Int, _ y: Int) -> RGB {
-      let index = (y * width + x) * 4
-      return RGB(Double(pixels[index]), Double(pixels[index + 1]), Double(pixels[index + 2]))
-    }
-    func distance(_ a: RGB, _ b: RGB) -> Double {
-      let delta = a - b
-      return sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z)
-    }
-    let background = backgroundColor(width: width, height: height, colorAt: color)
-    let seed = color(seedX, seedY)
-    let separation = distance(seed, background)
-    guard separation >= 28 else { return nil }
-    let limit = min(112, max(28, separation * 0.72))
-    let margin = max(8, separation * 0.08)
-    var visited = [Bool](repeating: false, count: width * height)
-    var queue = [seedY * width + seedX]
-    visited[queue[0]] = true
-    var head = 0
-    var minX = seedX
-    var maxX = seedX
-    var minY = seedY
-    var maxY = seedY
-    while head < queue.count {
-      let index = queue[head]
-      head += 1
-      let x = index % width
-      let y = index / width
-      minX = min(minX, x)
-      maxX = max(maxX, x)
-      minY = min(minY, y)
-      maxY = max(maxY, y)
-      for (nx, ny) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)] {
-        guard (0..<width).contains(nx), (0..<height).contains(ny) else { continue }
-        let next = ny * width + nx
-        guard !visited[next] else { continue }
-        visited[next] = true
-        let candidate = color(nx, ny)
-        let fromSeed = distance(candidate, seed)
-        if fromSeed <= limit && fromSeed + margin < distance(candidate, background) {
-          queue.append(next)
-          if queue.count > width * height * 3 / 10 { return nil }
-        }
-      }
-    }
-    guard queue.count >= 24, maxX - minX >= 7, maxY - minY >= 7,
-      minX > 1, minY > 1, maxX < width - 2, maxY < height - 2
-    else { return nil }
-    let centerX = Double(minX + maxX) / 2
-    let centerY = Double(minY + maxY) / 2
-    let rx = Double(maxX - minX + 1) / 2
-    let ry = Double(maxY - minY + 1) / 2
-    var scale = 1.0
-    for index in queue {
-      scale = max(
-        scale,
-        hypot(
-          (Double(index % width) - centerX) / rx,
-          (Double(index / width) - centerY) / ry))
-    }
-    return CGRect(
-      x: centerX - rx * scale - 1, y: centerY - ry * scale - 1,
-      width: (rx * scale + 1) * 2, height: (ry * scale + 1) * 2)
-  }
-
-  private static func backgroundColor(
-    width: Int, height: Int, colorAt: (Int, Int) -> RGB
-  ) -> RGB {
-    var samples: [RGB] = []
-    for x in stride(from: 2, to: width - 2, by: 4) {
-      samples.append(colorAt(x, 1))
-      samples.append(colorAt(x, height - 2))
-    }
-    for y in stride(from: 2, to: height - 2, by: 4) {
-      samples.append(colorAt(1, y))
-      samples.append(colorAt(width - 2, y))
-    }
-    func median(_ channel: Int) -> Double {
-      let sorted = samples.map { $0[channel] }.sorted()
-      return sorted[sorted.count / 2]
-    }
-    return RGB(median(0), median(1), median(2))
   }
 }

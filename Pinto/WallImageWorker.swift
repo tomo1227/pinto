@@ -42,9 +42,10 @@ actor WallImageWorker {
 
   func detectHold(
     in image: UIImage, at position: WallPoint, style: MarkStyle, shape: HoldShape?
-  ) throws -> Hold? {
+  ) async throws -> Hold? {
     try Task.checkCancellation()
-    return try HoldDetection.detect(image: image, position: position, style: style, shape: shape)
+    return try await HoldDetection.detect(
+      image: image, position: position, style: style, shape: shape)
   }
 
   @concurrent

@@ -1,10 +1,79 @@
+import CoreVideo
 import ImageIO
+import Metal
 import SwiftUI
+import Testing
 import UIKit
 import UniformTypeIdentifiers
 import XCTest
 
 @testable import Pinto
+
+struct LegacyHoldDetectionTests {
+  @Test
+  func detectsOffCenterHoldAndRejectsFlatWall() async throws {
+    let size = CGSize(width: 600, height: 800)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+      UIColor.white.setFill()
+      renderer.fill(CGRect(origin: .zero, size: size))
+      UIColor.red.setFill()
+      UIBezierPath(ovalIn: CGRect(x: 100, y: 120, width: 70, height: 40)).fill()
+    }
+    let position = WallPoint(x: 135.0 / 600, y: 140.0 / 800)
+    let style = MarkStyle()
+    let result: Hold?
+    if #available(iOS 27, *) {
+      result = try LegacyHoldDetection.detect(
+        image: image, position: position, style: style, shape: .rectangle)
+    } else {
+      result = try await WallImageWorker.shared.detectHold(
+        in: image, at: position, style: style, shape: .rectangle)
+    }
+    let hold = try #require(result)
+    #expect(abs(hold.position.x - position.x) < 0.01)
+    #expect(abs(hold.position.y - position.y) < 0.01)
+    #expect(hold.radiusX * size.width > hold.radiusY * size.height)
+    #expect(hold.effectiveShape == .rectangle)
+
+    let wall = try LegacyHoldDetection.detect(
+      image: image, position: WallPoint(x: 0.8, y: 0.8), style: style)
+    #expect(wall == nil)
+  }
+}
+
+struct HoldDetectionMetalTests {
+  @Test(.enabled(if: MTLCreateSystemDefaultDevice() != nil))
+  func metalInputPreservesCropPixelsAndOrientation() throws {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    format.opaque = true
+    format.preferredRange = .standard
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 6), format: format).image {
+      renderer in
+      UIColor.blue.setFill()
+      renderer.fill(CGRect(x: 0, y: 0, width: 8, height: 6))
+      UIColor.red.setFill()
+      renderer.fill(CGRect(x: 3, y: 1, width: 4, height: 2))
+      UIColor.green.setFill()
+      renderer.fill(CGRect(x: 3, y: 3, width: 4, height: 1))
+    }
+    let source = try #require(image.cgImage)
+    let patch = try #require(source.cropping(to: CGRect(x: 3, y: 1, width: 4, height: 3)))
+    let buffer = try #require(HoldDetection.metalInput(for: patch))
+    #expect(CVPixelBufferGetWidth(buffer) == 4)
+    #expect(CVPixelBufferGetHeight(buffer) == 3)
+    try #require(CVPixelBufferLockBaseAddress(buffer, .readOnly) == kCVReturnSuccess)
+    defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+    let pixels = try #require(CVPixelBufferGetBaseAddress(buffer))
+    let stride = CVPixelBufferGetBytesPerRow(buffer)
+    #expect(Array(UnsafeRawBufferPointer(start: pixels, count: 4)) == [0, 0, 255, 255])
+    #expect(
+      Array(UnsafeRawBufferPointer(start: pixels + 2 * stride + 3 * 4, count: 4))
+        == [0, 255, 0, 255])
+  }
+}
 
 private final class DrawingTrackedImage: UIImage, @unchecked Sendable {
   private let lock = NSLock()
@@ -618,7 +687,7 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.content.stamps, [stamp])
   }
 
-  func testSelectingObjectSwitchesToMatchingEditorTool() throws {
+  func testHoldToolSwitchesToTextAndStampsOnDragButNotTap() throws {
     let textPosition = WallPoint(x: 0.25, y: 0.25)
     let holdPosition = WallPoint(x: 0.5, y: 0.5)
     let stampPosition = WallPoint(x: 0.75, y: 0.75)
@@ -635,21 +704,49 @@ final class PintoTests: XCTestCase {
     canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
     canvas.layoutIfNeeded()
     let imageFrame = CanvasViewport().imageRect(in: canvas.bounds, imageSize: model.image.size)
-    let selections: [(WallPoint, EditorSelection, EditorTool)] = [
+    let targets: [(WallPoint, EditorSelection, EditorTool)] = [
       (textPosition, .text(text.id), .text),
-      (holdPosition, .hold(hold.id), .hold),
       (stampPosition, .stamp(stamp.id), .stamp),
     ]
+    for inputMode: CanvasInputMode in [.tap, .drag] {
+      model.inputMode = inputMode
+      for (position, selection, tool) in targets {
+        model.tool = .hold
+        let tap = SimulatedTap()
+        tap.testLocation = CanvasViewport.canvasPoint(holdPosition, in: imageFrame)
+        canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+        XCTAssertEqual(model.selection, .hold(hold.id))
 
-    for (position, selection, tool) in selections {
-      model.tool = .hold
-      model.selection = nil
-      let tap = SimulatedTap()
-      tap.testLocation = CanvasViewport.canvasPoint(position, in: imageFrame)
-      canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+        let point = CanvasViewport.canvasPoint(position, in: imageFrame)
+        tap.testLocation = point
+        canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+        XCTAssertEqual(model.selection, .hold(hold.id))
+        XCTAssertEqual(model.tool, .hold)
 
-      XCTAssertEqual(model.selection, selection)
-      XCTAssertEqual(model.tool, tool)
+        let pan = SimulatedPan()
+        pan.testLocation = point
+        pan.testState = .began
+        canvas.perform(NSSelectorFromString("panned:"), with: pan)
+        pan.testTranslation = CGPoint(x: 24, y: 16)
+        pan.testState = .changed
+        canvas.perform(NSSelectorFromString("panned:"), with: pan)
+        pan.testState = .ended
+        canvas.perform(NSSelectorFromString("panned:"), with: pan)
+        XCTAssertEqual(model.selection, selection)
+        XCTAssertEqual(model.tool, tool)
+        XCTAssertFalse(model.textPrompt)
+        let movedPosition =
+          if tool == .text {
+            model.content.texts.first?.position
+          } else {
+            model.content.stamps?.first?.position
+          }
+        XCTAssertEqual(
+          movedPosition,
+          WallPoint(x: position.x + 24 / imageFrame.width, y: position.y + 16 / imageFrame.height))
+        model.undo()
+        XCTAssertEqual(model.content, document.content)
+      }
     }
   }
 
@@ -1508,6 +1605,46 @@ final class PintoTests: XCTestCase {
     }
   }
 
+  func testCanvasTapDrawsOnlyCommittedHoldsInOrder() async throws {
+    let model = try EditorModel(document: makeDocument())
+    model.content.autoDetectHolds = false
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let renderer = UIGraphicsImageRenderer(size: canvas.bounds.size, format: format)
+    func snapshot() -> UIImage {
+      renderer.image { canvas.layer.render(in: $0.cgContext) }
+    }
+
+    let before = snapshot()
+    let tap = SimulatedTap()
+    for location in [CGPoint(x: 150, y: 200), CGPoint(x: 300, y: 400)] {
+      tap.testLocation = location
+      canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+    }
+
+    let pending = snapshot()
+    XCTAssertEqual(pixel(pending, x: 171, y: 200), pixel(before, x: 171, y: 200))
+    XCTAssertEqual(pixel(pending, x: 321, y: 400), pixel(before, x: 321, y: 400))
+    XCTAssertTrue(model.content.holds.isEmpty)
+    XCTAssertFalse(model.canUndo)
+
+    let committed = XCTNSPredicateExpectation(
+      predicate: NSPredicate { _, _ in MainActor.assumeIsolated { model.content.holds.count == 2 }
+      },
+      object: nil)
+    await fulfillment(of: [committed], timeout: 2)
+    XCTAssertEqual(
+      model.content.holds.map(\.position),
+      [
+        WallPoint(x: 0.25, y: 0.25), WallPoint(x: 0.5, y: 0.5),
+      ])
+    XCTAssertEqual(model.history.past.count, 2)
+    XCTAssertNotEqual(pixel(snapshot(), x: 171, y: 200), pixel(before, x: 171, y: 200))
+  }
+
   func testCanvasInputModeCanDrawHoldsByDraggingInsteadOfTapping() throws {
     let model = try EditorModel(document: makeDocument())
     model.content.autoDetectHolds = false
@@ -1535,6 +1672,32 @@ final class PintoTests: XCTestCase {
 
     model.undo()
     XCTAssertTrue(model.content.holds.isEmpty)
+  }
+
+  func testDragModeBackgroundTapClearsHoldAndStampSelectionWithoutChangingContent() throws {
+    for tool in [EditorTool.hold, .stamp] {
+      let model = try EditorModel(document: makeDocument())
+      model.tool = tool
+      model.inputMode = .drag
+      let canvas = CanvasView(model: model)
+      canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+      canvas.layoutIfNeeded()
+      dragCanvas(canvas, from: CGPoint(x: 100, y: 160), to: CGPoint(x: 220, y: 240))
+      let selection = try XCTUnwrap(model.selection)
+      let content = model.content
+      let historyCount = model.history.past.count
+      let tap = SimulatedTap()
+
+      tap.testLocation = CGPoint(x: 450, y: 600)
+      canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+      XCTAssertNil(model.selection, "Tool: \(tool)")
+      XCTAssertEqual(model.content, content)
+      XCTAssertEqual(model.history.past.count, historyCount)
+
+      tap.testLocation = CGPoint(x: 160, y: 200)
+      canvas.perform(NSSelectorFromString("tapped:"), with: tap)
+      XCTAssertEqual(model.selection, selection)
+    }
   }
 
   func testCanvasInputModeButtonTogglesOppositeResetButtonWithoutTitle() throws {
@@ -1699,7 +1862,7 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.history.past.count, 1)
   }
 
-  func testRectangleCanBeTargetedAtCornerAndResizedWithEllipsesDisabled() throws {
+  func testDragModeResizesRectangleFromOutsideHoldInsteadOfDrawing() throws {
     var document = try makeDocument()
     let hold = Hold(
       position: WallPoint(x: 0.5, y: 0.5), radiusX: 0.1, radiusY: 0.06, shape: .rectangle)
@@ -1713,13 +1876,14 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(frame.height, 96, accuracy: 0.001)
 
     model.tool = .hold
+    model.inputMode = .drag
     let tap = SimulatedTap()
     tap.testLocation = CGPoint(x: frame.maxX - 1, y: frame.maxY - 1)
     canvas.perform(NSSelectorFromString("tapped:"), with: tap)
     XCTAssertEqual(model.selection, .hold(hold.id))
 
     let pan = SimulatedPan()
-    pan.testLocation = CanvasView.ResizeHandle.se.position(in: frame.insetBy(dx: -5, dy: -5))
+    pan.testLocation = CGPoint(x: frame.maxX + 12, y: frame.maxY + 12)
     pan.testState = .began
     canvas.perform(NSSelectorFromString("panned:"), with: pan)
     pan.testTranslation = CGPoint(x: 20, y: 0)
@@ -1727,6 +1891,8 @@ final class PintoTests: XCTestCase {
     canvas.perform(NSSelectorFromString("panned:"), with: pan)
     pan.testState = .ended
     canvas.perform(NSSelectorFromString("panned:"), with: pan)
+    XCTAssertEqual(model.content.holds.count, 1)
+    XCTAssertEqual(model.selection, .hold(hold.id))
     XCTAssertEqual(model.content.holds[0].radiusX * 600, 80, accuracy: 0.001)
     XCTAssertEqual(model.content.holds[0].radiusY, hold.radiusY, accuracy: 0.001)
   }
@@ -2926,38 +3092,62 @@ final class PintoTests: XCTestCase {
     XCTAssertNil(model.errorMessage)
   }
 
-  func testDetectionFindsHoldAtCorrectImageCoordinatesAndRejectsFlatWall() async throws {
-    let size = CGSize(width: 600, height: 800)
+  func testSegmentationMapsTinyHoldFromCropAndAddsClearance() throws {
+    let size = CGSize(width: 60, height: 80)
+    let imageSize = CGSize(width: 600, height: 800)
+    let crop = CGRect(x: 100, y: 200, width: 384, height: 384)
     let format = UIGraphicsImageRendererFormat()
     format.scale = 1
-    let source = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
-      UIColor.white.setFill()
+    let mask = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+      UIColor.black.setFill()
       renderer.fill(CGRect(origin: .zero, size: size))
-      UIColor.red.setFill()
-      UIBezierPath(ovalIn: CGRect(x: 100, y: 120, width: 70, height: 40)).fill()
+      UIColor.white.setFill()
+      renderer.fill(CGRect(x: 10, y: 12, width: 1, height: 1))
     }
-    let detected = try XCTUnwrap(
-      HoldDetection.detect(
-        image: source, position: WallPoint(x: 135.0 / 600, y: 140.0 / 800), style: MarkStyle()
-      ))
-    XCTAssertEqual(detected.position.x, 135.0 / 600, accuracy: 0.01)
-    XCTAssertEqual(detected.position.y, 140.0 / 800, accuracy: 0.01)
-    XCTAssertGreaterThan(detected.radiusX * 600, detected.radiusY * 800)
-    var document = WallDocument(
-      imageData: try source.normalizedPNG(), content: WallContent(name: "自動検出"))
-    document.content.newHoldShape = .rectangle
-    let model = try EditorModel(document: document)
-    await model.addHold(at: WallPoint(x: 135.0 / 600, y: 140.0 / 800))
-    let rectangle = try XCTUnwrap(model.content.holds.first)
+    let rectangle = try XCTUnwrap(
+      HoldDetection.hold(
+        mask: try XCTUnwrap(mask.cgImage), crop: crop, imageSize: imageSize,
+        style: MarkStyle(width: 0), shape: .rectangle))
     XCTAssertEqual(rectangle.effectiveShape, .rectangle)
-    XCTAssertEqual(rectangle.position, detected.position)
-    XCTAssertEqual(rectangle.radiusY, detected.radiusY, accuracy: 1e-10)
-    XCTAssertNil(
-      try HoldDetection.detect(
-        image: image(), position: WallPoint(x: 0.5, y: 0.5), style: MarkStyle()))
+    XCTAssertEqual(rectangle.position.x, (100 + 10.5 * 6.4) / 600, accuracy: 0.001)
+    XCTAssertEqual(rectangle.position.y, (200 + 12.5 * 4.8) / 800, accuracy: 0.001)
+    XCTAssertEqual(rectangle.radiusX * 600, 3.2 + 3, accuracy: 0.001)
+    XCTAssertEqual(rectangle.radiusY * 800, 2.4 + 3, accuracy: 0.001)
   }
 
-  func testAutomaticHoldSizingKeepsPhotoClearOfThickLineAndOutline() async throws {
+  func testSegmentationRejectsEmptyClippedAndWallSizedMasks() throws {
+    let size = CGSize(width: 60, height: 60)
+    let bounds = CGRect(origin: .zero, size: size)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    for foreground in [
+      CGRect.zero, CGRect(x: 0, y: 20, width: 10, height: 10),
+      bounds, bounds.insetBy(dx: 4, dy: 4),
+    ] {
+      let mask = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+        UIColor.black.setFill()
+        renderer.fill(bounds)
+        UIColor.white.setFill()
+        renderer.fill(foreground)
+      }
+      XCTAssertNil(
+        try HoldDetection.hold(
+          mask: XCTUnwrap(mask.cgImage), crop: bounds, imageSize: size, style: MarkStyle(),
+          shape: .rectangle),
+        "\(foreground)")
+    }
+  }
+
+  func testSegmentationLimitsNativeResolutionCropAtPhotoEdges() {
+    let imageSize = CGSize(width: 4032, height: 3024)
+    let crop = HoldDetection.cropRect(for: WallPoint(x: 0.98, y: 0.02), in: imageSize)
+    XCTAssertEqual(crop, CGRect(x: 3008, y: 0, width: 1024, height: 1024))
+    let seed = HoldDetection.seedPoint(for: WallPoint(x: 0.2, y: 0.3))
+    XCTAssertEqual(seed.x, 0.2, accuracy: 0.001)
+    XCTAssertEqual(seed.y, 0.7, accuracy: 0.001)
+  }
+
+  func testAutomaticHoldSizingKeepsPhotoClearOfThickLineAndOutline() throws {
     let size = CGSize(width: 1200, height: 900)
     let silhouette = CGRect(x: 144, y: 210, width: 96, height: 36)
     let position = WallPoint(x: silhouette.midX / size.width, y: silhouette.midY / size.height)
@@ -2969,7 +3159,12 @@ final class PintoTests: XCTestCase {
       UIColor.red.setFill()
       UIBezierPath(ovalIn: silhouette).fill()
     }
-    let data = try source.normalizedPNG()
+    let mask = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+      UIColor.black.setFill()
+      renderer.fill(CGRect(origin: .zero, size: size))
+      UIColor.white.setFill()
+      UIBezierPath(ovalIn: silhouette).fill()
+    }
     for (shape, allowEllipses) in [
       (HoldShape.oval, true), (.oval, false), (.rectangle, false),
     ] {
@@ -2979,12 +3174,16 @@ final class PintoTests: XCTestCase {
         content.allowEllipses = allowEllipses
         content.holdStyle = MarkStyle(
           color: "#000000", width: 20, outlineColor: "#0000FF", outlineWidth: outlineWidth)
-        let model = try EditorModel(document: WallDocument(imageData: data, content: content))
-        await model.addHold(at: position)
-        let hold = try XCTUnwrap(model.selectedHold)
+        let hold = try XCTUnwrap(
+          HoldDetection.hold(
+            mask: XCTUnwrap(mask.cgImage), crop: CGRect(origin: .zero, size: size),
+            imageSize: size, style: content.holdStyle, shape: shape))
         XCTAssertEqual(hold.effectiveShape, shape)
-        let rect = SceneRenderer.holdRect(hold, content: model.content, size: size)
-        let rendered = SceneRenderer.render(image: model.image, content: model.content)
+        XCTAssertEqual(hold.position.x, position.x, accuracy: 0.002)
+        XCTAssertEqual(hold.position.y, position.y, accuracy: 0.002)
+        content.holds = [hold]
+        let rect = SceneRenderer.holdRect(hold, content: content, size: size)
+        let rendered = SceneRenderer.render(image: source, content: content)
         XCTAssertEqual(pixel(rendered, x: Int(rect.midX), y: Int(rect.minY)), [0, 0, 0, 255])
         for angle in stride(from: 0.0, to: 2 * Double.pi, by: Double.pi / 16) {
           let x = Int(silhouette.midX + cos(angle) * (silhouette.width / 2 - 2))

@@ -14,6 +14,13 @@ dependencies:
     - github.com/microsoft/**
     - github.com/github/**
     - github.com/anthropics/**
+    - github.com/charleswiltgen/axiom/axiom-codex/skills/axiom-build
+    - github.com/charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+    - github.com/charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+    - github.com/charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+    - github.com/charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+    - github.com/charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+    - github.com/charleswiltgen/axiom/axiom-codex/skills/axiom-testing
     - github.com/coji/natural-japanese/skills/natural-japanese
     - github.com/dimillian/skills/swiftui-performance-audit
     - github.com/dimillian/skills/swiftui-view-refactor

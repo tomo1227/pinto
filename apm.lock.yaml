@@ -1,5 +1,5 @@
 lockfile_version: '4'
-apm_version: 0.39.1
+apm_version: 0.39.4
 manifest_targets:
 - copilot
 dependencies:
@@ -20,6 +20,430 @@ dependencies:
     .agents/skills/frontend-design/LICENSE.txt: sha256:0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594
     .agents/skills/frontend-design/SKILL.md: sha256:d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3
   content_hash: sha256:d43ace63d22e3502ab5c53b63138dafd0431ed5fd2fa63320285c8167ab27de6
+- repo_url: appeeky/aso-skills
+  name: aso-audit
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/aso-audit
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/aso-audit
+  - .agents/skills/aso-audit/LICENSE
+  - .agents/skills/aso-audit/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/aso-audit/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/aso-audit/SKILL.md: sha256:fe1df1be5558182ddbcd58d50ff002a8a1e44f8907d598ae8ea4c6a42e6ca17f
+  content_hash: sha256:3b9d72fa59031116ec7df2563c440d32bed789ffc7a287b338b4d00409f618df
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: aso-router
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/aso-router
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/aso-router
+  - .agents/skills/aso-router/LICENSE
+  - .agents/skills/aso-router/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/aso-router/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/aso-router/SKILL.md: sha256:38f738df898b2e8bc3279ef3e9cba869095dedae126c382deee2e9f14258d7a2
+  content_hash: sha256:7c2715c22a42d05a74f59fc88c30078574609fe0282b0e77bfd6b4cd4e003a2c
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: competitor-analysis
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/competitor-analysis
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/competitor-analysis
+  - .agents/skills/competitor-analysis/LICENSE
+  - .agents/skills/competitor-analysis/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/competitor-analysis/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/competitor-analysis/SKILL.md: sha256:3ae77742405904d712dc0ed675ca61c81f0113f8d16ee2af7f27b7b4de5ca49d
+  content_hash: sha256:59ded9810ebedfeaccdd6518627482890aeb5dc0b7088d97426d3403583dd78a
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: keyword-research
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/keyword-research
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/keyword-research
+  - .agents/skills/keyword-research/LICENSE
+  - .agents/skills/keyword-research/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/keyword-research/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/keyword-research/SKILL.md: sha256:fb938fd60bf6010efd127086fcb4391186c67afa06f34f474a6965850459046b
+  content_hash: sha256:0b1845a6cea38cad27019f1d0a07527eddac2c105236ad0e6d1261a8fd8f6c55
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: metadata-optimization
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/metadata-optimization
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/metadata-optimization
+  - .agents/skills/metadata-optimization/LICENSE
+  - .agents/skills/metadata-optimization/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/metadata-optimization/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/metadata-optimization/SKILL.md: sha256:ff6a41e06d2f04c46606efa7d8611728cc33f8b304843e963930753eee575e9c
+  content_hash: sha256:c559bd57d0c2d9402dff261d5a9c7e95bc6a8cf95f9784f74b1cfdf155d749ca
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: appeeky/aso-skills
+  name: seasonal-aso
+  host: github.com
+  resolved_commit: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  resolved_ref: ed3ede48e242866a85b9bb88c5bcdb1771cbc655
+  version: unknown
+  virtual_path: plugin/skills/seasonal-aso
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/seasonal-aso
+  - .agents/skills/seasonal-aso/LICENSE
+  - .agents/skills/seasonal-aso/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/seasonal-aso/LICENSE: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+    .agents/skills/seasonal-aso/SKILL.md: sha256:569b350ee4bb4916a912ea2d32af8f2d7ca151b7f2e7a61075ffceb01b446b26
+  content_hash: sha256:770911d4a12aa1101fb8ea7bc1987303466c33ee451292c9e7afd950dbbaa589
+  carried_licenses:
+  - path: LICENSE
+    source: plugin/LICENSE
+    hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- repo_url: charleswiltgen/axiom
+  materialization_repo_url: CharlesWiltgen/axiom
+  name: axiom-build
+  host: github.com
+  resolved_commit: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  resolved_ref: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  version: unknown
+  virtual_path: axiom-codex/skills/axiom-build
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/axiom-build
+  - .agents/skills/axiom-build/LICENSE
+  - .agents/skills/axiom-build/SKILL.md
+  - .agents/skills/axiom-build/agents/openai.yaml
+  - .agents/skills/axiom-build/skills/build-debugging.md
+  - .agents/skills/axiom-build/skills/build-performance.md
+  - .agents/skills/axiom-build/skills/lldb-ref.md
+  - .agents/skills/axiom-build/skills/lldb.md
+  - .agents/skills/axiom-build/skills/xcode-debugging.md
+  deployed_file_hashes:
+    .agents/skills/axiom-build/LICENSE: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+    .agents/skills/axiom-build/SKILL.md: sha256:3bb2722342ec6f381bd890821a08889744953b993709f5d3d59f626593bdd5d1
+    .agents/skills/axiom-build/agents/openai.yaml: sha256:96e99818d5f86292fe642001556368cedfb4e9f51d03269970cdf1207c49a00d
+    .agents/skills/axiom-build/skills/build-debugging.md: sha256:0b8bec1446ac0320c327657734966797d921cd6387fd861aae80186cae60f635
+    .agents/skills/axiom-build/skills/build-performance.md: sha256:a1b45ecf8a23a3a29e4455bc8e4ddff1c81a896b7343d1063d380e8aa40c2aa0
+    .agents/skills/axiom-build/skills/lldb-ref.md: sha256:4327b81f892f5335a2aacec36f271c36443a5891ebdd79c375f32eaa9a2d5aee
+    .agents/skills/axiom-build/skills/lldb.md: sha256:3e6a25a41ef0fdae1818c30bb9c30b35a2cdc19cd985b02f68525e0c0df7a454
+    .agents/skills/axiom-build/skills/xcode-debugging.md: sha256:bd337e5ee733ac0b783d2fb69a6067500f90981b2a5f5751760e533efc8add1f
+  content_hash: sha256:2b0a3d66e3aed77afc8be1a3bffbaf488bc7e6ea2adb4deb8602b3d46286c8b8
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- repo_url: charleswiltgen/axiom
+  materialization_repo_url: CharlesWiltgen/axiom
+  name: axiom-concurrency
+  host: github.com
+  resolved_commit: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  resolved_ref: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  version: unknown
+  virtual_path: axiom-codex/skills/axiom-concurrency
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/axiom-concurrency
+  - .agents/skills/axiom-concurrency/LICENSE
+  - .agents/skills/axiom-concurrency/SKILL.md
+  - .agents/skills/axiom-concurrency/agents/openai.yaml
+  - .agents/skills/axiom-concurrency/skills/assume-isolated.md
+  - .agents/skills/axiom-concurrency/skills/concurrency-profiling.md
+  - .agents/skills/axiom-concurrency/skills/isolation-inheritance-diag.md
+  - .agents/skills/axiom-concurrency/skills/swift-concurrency-ref.md
+  - .agents/skills/axiom-concurrency/skills/swift-concurrency.md
+  - .agents/skills/axiom-concurrency/skills/synchronization.md
+  deployed_file_hashes:
+    .agents/skills/axiom-concurrency/LICENSE: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+    .agents/skills/axiom-concurrency/SKILL.md: sha256:d6aecfb4a45a1bb5f9d37004947dffe953575f2837eaf359a86bd5bb01efc580
+    .agents/skills/axiom-concurrency/agents/openai.yaml: sha256:c7a07d77bdc9607d9d8106210d91ee8a1de3a861879e057fc6b00a0bfd94ea50
+    .agents/skills/axiom-concurrency/skills/assume-isolated.md: sha256:306347c6dc3edd2db34ce8c6025a2512dff3808d5a047d70062679efe681c847
+    .agents/skills/axiom-concurrency/skills/concurrency-profiling.md: sha256:0a76b48a6e7ed09e7de0b829ed1b99bbb8fffd46aaa19d4d9e4a2464ccb5f11e
+    .agents/skills/axiom-concurrency/skills/isolation-inheritance-diag.md: sha256:16de0106f20fa48a951376330822c8335cb85f5a2600325dfa16b2acdae1cd68
+    .agents/skills/axiom-concurrency/skills/swift-concurrency-ref.md: sha256:71908c9c3045d87aa5cfb1b789b1e57d310b990a449ef6df9cbc49980b5c1822
+    .agents/skills/axiom-concurrency/skills/swift-concurrency.md: sha256:433505a6ba254777711ea5e2ac7a4658e0442c6b658528727481077c969cf3f1
+    .agents/skills/axiom-concurrency/skills/synchronization.md: sha256:b89fc180fa7b0ce0d622127f86f48659bfaf960bf77439c9527eac4a2a3c3b73
+  content_hash: sha256:01c5b1a6c00483acf4c15963085a92c701e95e0b7b2fa472085e747cba1818b2
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- repo_url: charleswiltgen/axiom
+  materialization_repo_url: CharlesWiltgen/axiom
+  name: axiom-graphics
+  host: github.com
+  resolved_commit: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  resolved_ref: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  version: unknown
+  virtual_path: axiom-codex/skills/axiom-graphics
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/axiom-graphics
+  - .agents/skills/axiom-graphics/LICENSE
+  - .agents/skills/axiom-graphics/SKILL.md
+  - .agents/skills/axiom-graphics/agents/openai.yaml
+  - .agents/skills/axiom-graphics/skills/display-performance.md
+  - .agents/skills/axiom-graphics/skills/hdr-color-ref.md
+  - .agents/skills/axiom-graphics/skills/metal-migration-diag.md
+  - .agents/skills/axiom-graphics/skills/metal-migration-ref.md
+  - .agents/skills/axiom-graphics/skills/metal-migration.md
+  - .agents/skills/axiom-graphics/skills/realitykit-diag.md
+  - .agents/skills/axiom-graphics/skills/realitykit-ref.md
+  - .agents/skills/axiom-graphics/skills/realitykit.md
+  - .agents/skills/axiom-graphics/skills/resizable-rendering.md
+  - .agents/skills/axiom-graphics/skills/scenekit-ref.md
+  - .agents/skills/axiom-graphics/skills/scenekit.md
+  - .agents/skills/axiom-graphics/skills/usdkit.md
+  deployed_file_hashes:
+    .agents/skills/axiom-graphics/LICENSE: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+    .agents/skills/axiom-graphics/SKILL.md: sha256:360b2eaae65a8118d1a44d50e0e163e879640211aca85ddf47acf015e743b647
+    .agents/skills/axiom-graphics/agents/openai.yaml: sha256:166b72986c7677eb47f5768f34cfb679740264df514834858a7a1be47fd0ea16
+    .agents/skills/axiom-graphics/skills/display-performance.md: sha256:cc8886b03bee969606b57ecc3b6c542fe212e707e719830ff6c020e1499c8ac1
+    .agents/skills/axiom-graphics/skills/hdr-color-ref.md: sha256:6ae30c0a8e1e68cce8d4e93c3bc4f0a3611bbb50a3627afbd5ec0577d40f8436
+    .agents/skills/axiom-graphics/skills/metal-migration-diag.md: sha256:27fadb8c2b6a048f67d132b3c83575755a548a0ff8450d7ba66061b632e614a4
+    .agents/skills/axiom-graphics/skills/metal-migration-ref.md: sha256:9db070a885bcce6a69150f390ee0bf659abfbfa9158ce2ac4989265c2b682aea
+    .agents/skills/axiom-graphics/skills/metal-migration.md: sha256:8c952a020371fcd4fbba052dbf253175a8d8286230126a1003487e7cf20afd2f
+    .agents/skills/axiom-graphics/skills/realitykit-diag.md: sha256:11416296a2a2485c44ef1a7b81fb51e3aee35992ec3899435568ec8b91c533ad
+    .agents/skills/axiom-graphics/skills/realitykit-ref.md: sha256:0aa0beed5a998f22c96401d916e0429e2d331c02c4631a535066b6a704a5a9b9
+    .agents/skills/axiom-graphics/skills/realitykit.md: sha256:6cf1892d91af8fdebe5f0266490c310997afa9a826274fe532023c2cf99181bc
+    .agents/skills/axiom-graphics/skills/resizable-rendering.md: sha256:236358e9017e7a7dffa77ec31a1081975cd1be75eb01b0174a393b8980e5a266
+    .agents/skills/axiom-graphics/skills/scenekit-ref.md: sha256:ea47499ea789a6272bd636344133fba0469d453fe4bf69b943cbe0815b6cea76
+    .agents/skills/axiom-graphics/skills/scenekit.md: sha256:add04f51db29f5eac21a3b1acede8efb4a9de828379a712d06c8776aec80695f
+    .agents/skills/axiom-graphics/skills/usdkit.md: sha256:930ebb3f7709d28304d36accc348b97c679fce3f4a907dd7674793165d3e62a6
+  content_hash: sha256:d0fc4cc98d4a4760437d4ba61987439ed350aeed08a0888a01e7481f86780b7c
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- repo_url: charleswiltgen/axiom
+  materialization_repo_url: CharlesWiltgen/axiom
+  name: axiom-performance
+  host: github.com
+  resolved_commit: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  resolved_ref: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  version: unknown
+  virtual_path: axiom-codex/skills/axiom-performance
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/axiom-performance
+  - .agents/skills/axiom-performance/LICENSE
+  - .agents/skills/axiom-performance/SKILL.md
+  - .agents/skills/axiom-performance/agents/openai.yaml
+  - .agents/skills/axiom-performance/skills/app-launch.md
+  - .agents/skills/axiom-performance/skills/energy-diag.md
+  - .agents/skills/axiom-performance/skills/energy-ref.md
+  - .agents/skills/axiom-performance/skills/energy.md
+  - .agents/skills/axiom-performance/skills/hang-diagnostics.md
+  - .agents/skills/axiom-performance/skills/memory-debugging.md
+  - .agents/skills/axiom-performance/skills/metrickit-ref.md
+  - .agents/skills/axiom-performance/skills/objc-block-retain-cycles.md
+  - .agents/skills/axiom-performance/skills/performance-profiling.md
+  - .agents/skills/axiom-performance/skills/swift-performance.md
+  - .agents/skills/axiom-performance/skills/trace-comparison.md
+  - .agents/skills/axiom-performance/skills/xctrace-ref.md
+  deployed_file_hashes:
+    .agents/skills/axiom-performance/LICENSE: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+    .agents/skills/axiom-performance/SKILL.md: sha256:eaf89e33019be40c7e5ee5a3a9eaf838604eb6aecb4ee66cabaa45ae0c18b640
+    .agents/skills/axiom-performance/agents/openai.yaml: sha256:4a60019ff7ef756929cec55444c5ed8bd3e58019bedd8b2c61cfbf54c38ccf95
+    .agents/skills/axiom-performance/skills/app-launch.md: sha256:1a43353c6b2527f7ff0f38aa73f2f5d4827e245fa088f472285f6eecf715c7c9
+    .agents/skills/axiom-performance/skills/energy-diag.md: sha256:b7025b0350f8b3a85c22a4878b2c3e77aabd501dee504e37feded1ccebc548df
+    .agents/skills/axiom-performance/skills/energy-ref.md: sha256:4d3383cc5df7ba1d9e6799fa9f361873e0860370c7b7eeb6c5a272886a9cbfb0
+    .agents/skills/axiom-performance/skills/energy.md: sha256:98009eff47637f56788252b5e9cf9532534dce4c1c194e46e5e0384fbc98002a
+    .agents/skills/axiom-performance/skills/hang-diagnostics.md: sha256:46439f996e0a86cb7b18d015b24449142b4f043dff4a2dc789340209f374a175
+    .agents/skills/axiom-performance/skills/memory-debugging.md: sha256:131471392a390b1e7e17ade71d8c327c18fc038aecf81997ab65aca26625f555
+    .agents/skills/axiom-performance/skills/metrickit-ref.md: sha256:76ba8b47d6cc141fb833e0b35815197fa2e6296396edb46e930bf39b34243d82
+    .agents/skills/axiom-performance/skills/objc-block-retain-cycles.md: sha256:3290e13e3fad7cd86471b98d62b5b2d2e0dd127de99f827fdf8957d953932816
+    .agents/skills/axiom-performance/skills/performance-profiling.md: sha256:c67e249af1f275c872936bdd1894f2cf6b1988bdc0c27bbc21d8e287bec1f790
+    .agents/skills/axiom-performance/skills/swift-performance.md: sha256:627729c6379e6be8b52e8b0a0d1508a5ce5f2c7add197bf6042b6ff7d1011f4f
+    .agents/skills/axiom-performance/skills/trace-comparison.md: sha256:4c6d073a78defe36c7e9e3742e985ad28aa4875118351cb767e3526e742a3ed2
+    .agents/skills/axiom-performance/skills/xctrace-ref.md: sha256:c3aced617449a7e171b3b549f15a428e35a50bb1d99417b65ee7e89888ec3fe6
+  content_hash: sha256:e5ad426e0f87c0302d3b411e86675a5bcba9d6ec7bd7f167b285e895646b3693
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- repo_url: charleswiltgen/axiom
+  materialization_repo_url: CharlesWiltgen/axiom
+  name: axiom-swift
+  host: github.com
+  resolved_commit: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  resolved_ref: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  version: unknown
+  virtual_path: axiom-codex/skills/axiom-swift
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/axiom-swift
+  - .agents/skills/axiom-swift/LICENSE
+  - .agents/skills/axiom-swift/SKILL.md
+  - .agents/skills/axiom-swift/agents/openai.yaml
+  - .agents/skills/axiom-swift/skills/deep-link-debugging.md
+  - .agents/skills/axiom-swift/skills/ownership-conventions.md
+  - .agents/skills/axiom-swift/skills/swift-modern.md
+  - .agents/skills/axiom-swift/skills/transferable-ref.md
+  - .agents/skills/axiom-swift/skills/tvos.md
+  deployed_file_hashes:
+    .agents/skills/axiom-swift/LICENSE: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+    .agents/skills/axiom-swift/SKILL.md: sha256:10f491bc2bee94b07fb70ec4c0d1edf387ac2c9f084dbdc7ca4b7e5bcd0496ac
+    .agents/skills/axiom-swift/agents/openai.yaml: sha256:d546f7fba385d215843211a0c81a05dcd7241cd9c8b461e5c5b049b3bd9cf3ad
+    .agents/skills/axiom-swift/skills/deep-link-debugging.md: sha256:127073dafc07256a7f2f7909f97140091d44289f262f429b1fe1ba2e02efd9ae
+    .agents/skills/axiom-swift/skills/ownership-conventions.md: sha256:9862ef47c74946768b5a43bff390046097dacd0677d4f1bffc40d88de3bbce7c
+    .agents/skills/axiom-swift/skills/swift-modern.md: sha256:87899931b3b72a327ba041e6063cbbd7ae10a685180a3367d3d4bbbdacaa6002
+    .agents/skills/axiom-swift/skills/transferable-ref.md: sha256:1d7513b691901c59ffdfec831ed41502cf70d73b1b521f8c74b3e4683ced6885
+    .agents/skills/axiom-swift/skills/tvos.md: sha256:5b2560000b76939fcdd2fd9e9daa74700735fd5f0ee4eee386d8efb03a370547
+  content_hash: sha256:b0a73713371467ef4910444e5af8290581a9480aedc23b06874cab71d7f9dc9b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- repo_url: charleswiltgen/axiom
+  materialization_repo_url: CharlesWiltgen/axiom
+  name: axiom-swiftui
+  host: github.com
+  resolved_commit: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  resolved_ref: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  version: unknown
+  virtual_path: axiom-codex/skills/axiom-swiftui
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/axiom-swiftui
+  - .agents/skills/axiom-swiftui/LICENSE
+  - .agents/skills/axiom-swiftui/SKILL.md
+  - .agents/skills/axiom-swiftui/agents/openai.yaml
+  - .agents/skills/axiom-swiftui/skills/26-ref.md
+  - .agents/skills/axiom-swiftui/skills/animation-ref.md
+  - .agents/skills/axiom-swiftui/skills/architecture.md
+  - .agents/skills/axiom-swiftui/skills/containers-ref.md
+  - .agents/skills/axiom-swiftui/skills/debugging-diag.md
+  - .agents/skills/axiom-swiftui/skills/debugging.md
+  - .agents/skills/axiom-swiftui/skills/gestures.md
+  - .agents/skills/axiom-swiftui/skills/hot-reload.md
+  - .agents/skills/axiom-swiftui/skills/iphone-duo.md
+  - .agents/skills/axiom-swiftui/skills/layout-ref.md
+  - .agents/skills/axiom-swiftui/skills/layout.md
+  - .agents/skills/axiom-swiftui/skills/nav-diag.md
+  - .agents/skills/axiom-swiftui/skills/nav-ref.md
+  - .agents/skills/axiom-swiftui/skills/nav.md
+  - .agents/skills/axiom-swiftui/skills/presentations.md
+  - .agents/skills/axiom-swiftui/skills/previews-ref.md
+  - .agents/skills/axiom-swiftui/skills/previews.md
+  - .agents/skills/axiom-swiftui/skills/search-ref.md
+  - .agents/skills/axiom-swiftui/skills/swiftui-performance.md
+  - .agents/skills/axiom-swiftui/skills/toolbars.md
+  deployed_file_hashes:
+    .agents/skills/axiom-swiftui/LICENSE: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+    .agents/skills/axiom-swiftui/SKILL.md: sha256:20ac32c78ac7eb1beb6afb951f30954879e73bcfd4bbb870d2d98774b6a98526
+    .agents/skills/axiom-swiftui/agents/openai.yaml: sha256:f336b53d7b1aa27e7804d7edd05f7dac346b05f709f642ae58f1e3703d994ff3
+    .agents/skills/axiom-swiftui/skills/26-ref.md: sha256:d23ebf2cb340b7f506c85c6bccb821a9001eda4e347e27183b5dca1a4630065b
+    .agents/skills/axiom-swiftui/skills/animation-ref.md: sha256:55086e4afcbd130ed586c60f584c4f7dc3cf1a4fabfe8e638f2029398eb6806d
+    .agents/skills/axiom-swiftui/skills/architecture.md: sha256:1d2814e299bfc9e788d7ae143a37ae8401229b50599356ff836a20a3dfdab798
+    .agents/skills/axiom-swiftui/skills/containers-ref.md: sha256:f623644b1d16c3ffd788c6fcb4d8e83dfbc8ed40d5e484588ce0c8e63c9b1db7
+    .agents/skills/axiom-swiftui/skills/debugging-diag.md: sha256:9ae386529c73501d00e6a516e3775df2a9b338014ce8152234ba526b57fddea8
+    .agents/skills/axiom-swiftui/skills/debugging.md: sha256:defd9b3d0b17641b82d06c95caac62e00c77d5df3b2d1b04a413f6abed18f650
+    .agents/skills/axiom-swiftui/skills/gestures.md: sha256:7e5afbb887366ac766ba29787dd8a26bb1ac7b1eba999a0f96216ce3936395c1
+    .agents/skills/axiom-swiftui/skills/hot-reload.md: sha256:3bd4d7c349b11ff336e7d47e34cd3e79cd6aad54c2bc70aff51291fc2e39f256
+    .agents/skills/axiom-swiftui/skills/iphone-duo.md: sha256:10802f223a955e3bc9331183f60313a6ae0729d20b6adb17ecaa3a35817ea95f
+    .agents/skills/axiom-swiftui/skills/layout-ref.md: sha256:107af10b52ec27f8cf81f08ce0d8eb4cde23b20d779083c4412b9f8648f75e60
+    .agents/skills/axiom-swiftui/skills/layout.md: sha256:845afb0bc7f985cf125a306a2e4ef954bf09b96344c1aec7d792f73e51efadd2
+    .agents/skills/axiom-swiftui/skills/nav-diag.md: sha256:8a06aad1b7c71f4b38b476e737a13bb73debfdb06176d8c183f0401d88c6a4ce
+    .agents/skills/axiom-swiftui/skills/nav-ref.md: sha256:e1d9e3e9ff67bf577a2ba940d55049475fc60bdaa613878884942dbe7195dd01
+    .agents/skills/axiom-swiftui/skills/nav.md: sha256:61317e4d6f9122da6cef2b0292de6026a6206aaaea8eed89e274119d9ce2d8c5
+    .agents/skills/axiom-swiftui/skills/presentations.md: sha256:07bd525aa183d5fa8cd878c8131ed71f977cb4d14cecb65736acc6be25fbfb94
+    .agents/skills/axiom-swiftui/skills/previews-ref.md: sha256:27ef717036f669ae240ec23de74e8b879e81d84c524df5cea5d7e42ce90bf27f
+    .agents/skills/axiom-swiftui/skills/previews.md: sha256:019fc3563051f5ed33426f6dd7a2038008e7508c46d5a8a63d78d37384306450
+    .agents/skills/axiom-swiftui/skills/search-ref.md: sha256:be50ca8d30355d5d3581b1d06a50bfac8d3c8d6f11f63630aeeed30d0ef742a9
+    .agents/skills/axiom-swiftui/skills/swiftui-performance.md: sha256:9d2533679a94a40bb35c00cc8664db253151977face2262bbaac03ea847de937
+    .agents/skills/axiom-swiftui/skills/toolbars.md: sha256:82376f1312213f1e7ea26e3f5fe41f7097f9581ab82e0e8f276cd7a36b31ea25
+  content_hash: sha256:cfdd5fca94976b4120c2b03d4aad7336d453455677eb5585bc3f2da2db9a904f
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- repo_url: charleswiltgen/axiom
+  materialization_repo_url: CharlesWiltgen/axiom
+  name: axiom-testing
+  host: github.com
+  resolved_commit: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  resolved_ref: be709e0be7e68460c87ff638bd28b80dfa1f438a
+  version: unknown
+  virtual_path: axiom-codex/skills/axiom-testing
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/axiom-testing
+  - .agents/skills/axiom-testing/LICENSE
+  - .agents/skills/axiom-testing/SKILL.md
+  - .agents/skills/axiom-testing/agents/openai.yaml
+  - .agents/skills/axiom-testing/skills/swift-testing.md
+  - .agents/skills/axiom-testing/skills/testing-async.md
+  - .agents/skills/axiom-testing/skills/ui-recording.md
+  - .agents/skills/axiom-testing/skills/ui-testing.md
+  - .agents/skills/axiom-testing/skills/xctest-automation.md
+  deployed_file_hashes:
+    .agents/skills/axiom-testing/LICENSE: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+    .agents/skills/axiom-testing/SKILL.md: sha256:9d8da22e245ca9358d91021b315ec790e1ca9a2f927ec21deaa8a88ed6b84b2f
+    .agents/skills/axiom-testing/agents/openai.yaml: sha256:6b3dbef24aab2d373ec23df682e9534eef7960af037bc859685d87fec4ff7e37
+    .agents/skills/axiom-testing/skills/swift-testing.md: sha256:ba6b0dbc6ec2a23829be5cee7582d5f937a54844915abbaa549fd1448456878e
+    .agents/skills/axiom-testing/skills/testing-async.md: sha256:5aab5baf5db94620dbd8ff2d11220eb714a6eac5f43f867061041ec94fc099f4
+    .agents/skills/axiom-testing/skills/ui-recording.md: sha256:278bbd26241edc645653b12a0e6399ad4ae01757c39f95dca308e6060b37155f
+    .agents/skills/axiom-testing/skills/ui-testing.md: sha256:12887db94de9196eca072b8646f60983831010807f517f2b01a26e73db122a5a
+    .agents/skills/axiom-testing/skills/xctest-automation.md: sha256:42c89fceab32c5cefb25329c1bdc557e60836f92c025087f227a6637990a5ad9
+  content_hash: sha256:30a3673b657f41ee91712c54b52e1f4936b07416c4b3f56f8cd4e7e4d3bcf12b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
 - repo_url: coji/natural-japanese
   name: natural-japanese
   host: github.com
@@ -29,51 +453,6 @@ dependencies:
   virtual_path: skills/natural-japanese
   is_virtual: true
   package_type: claude_skill
-  deployed_files:
-  - .agents/skills/natural-japanese
-  - .agents/skills/natural-japanese/LICENSE
-  - .agents/skills/natural-japanese/SKILL.md
-  - .agents/skills/natural-japanese/assets/style-profile-template.md
-  - .agents/skills/natural-japanese/references/diagnose.md
-  - .agents/skills/natural-japanese/references/doctypes/guide.md
-  - .agents/skills/natural-japanese/references/doctypes/memo.md
-  - .agents/skills/natural-japanese/references/doctypes/minutes.md
-  - .agents/skills/natural-japanese/references/doctypes/report.md
-  - .agents/skills/natural-japanese/references/doctypes/slide.md
-  - .agents/skills/natural-japanese/references/manual-checklist.md
-  - .agents/skills/natural-japanese/scripts/calibrate.py
-  - .agents/skills/natural-japanese/scripts/calques.py
-  - .agents/skills/natural-japanese/scripts/fixtures/ai-smelly.md
-  - .agents/skills/natural-japanese/scripts/fixtures/natural.md
-  - .agents/skills/natural-japanese/scripts/lint.py
-  - .agents/skills/natural-japanese/scripts/newfacts.py
-  - .agents/skills/natural-japanese/scripts/outline.py
-  - .agents/skills/natural-japanese/scripts/paragraphs.py
-  - .agents/skills/natural-japanese/scripts/semantic.py
-  - .agents/skills/natural-japanese/scripts/terms.py
-  - .agents/skills/natural-japanese/scripts/textcore.py
-  deployed_file_hashes:
-    .agents/skills/natural-japanese/LICENSE: sha256:fb3dd814f7b2807de2a812446c61643cf235e731bbf8cf908c0a5962d8917121
-    .agents/skills/natural-japanese/SKILL.md: sha256:b8bfe51c441e6cff0dbbd3cc562d49e642aa884488585ac1d6f0ff0826d037c6
-    .agents/skills/natural-japanese/assets/style-profile-template.md: sha256:8f27705f5a39729b4ed20f553294f4ae5b4b370e0b1eb0bdf46535137c87692e
-    .agents/skills/natural-japanese/references/diagnose.md: sha256:2b6aa6fe17699eb9c62b45ae2c2adfc97d2f65c5e2e6415422f479c6dacad54c
-    .agents/skills/natural-japanese/references/doctypes/guide.md: sha256:6910c2b9cef8614ae5664156cf0fdf9b00e23c380477247d91477b6917e17ca5
-    .agents/skills/natural-japanese/references/doctypes/memo.md: sha256:2a318a8e5792032901822b5e3c6853dbfec1e54707f8110620bf5c993b9bc1ae
-    .agents/skills/natural-japanese/references/doctypes/minutes.md: sha256:c57ab1b8cebff9b9370e6709058a58f755cda818e9dd45d6e70be0587450fb64
-    .agents/skills/natural-japanese/references/doctypes/report.md: sha256:1d5aba2507581c5c945578783411f47a1afb5d11de82136751fbb7d48d6d763d
-    .agents/skills/natural-japanese/references/doctypes/slide.md: sha256:628b4e46620a1b7606070fcf4840795f43ecbe029f81a6f76e61b6e00cea199c
-    .agents/skills/natural-japanese/references/manual-checklist.md: sha256:5b47290aee250991184363225fd55eb2d8d42729aca30d17558b8404a150eab4
-    .agents/skills/natural-japanese/scripts/calibrate.py: sha256:ec0f52c5590c528660b150d519c388b5862f9b4a120ebdf25411811993672131
-    .agents/skills/natural-japanese/scripts/calques.py: sha256:e3118180f49f9ddc77ad3013256fd067e2f3bc1635909f357fcc69471b6f8875
-    .agents/skills/natural-japanese/scripts/fixtures/ai-smelly.md: sha256:c84979246c11005139ba35afe4e6c5f0a716cf2f8d7e9ac647efffe1b1c5c558
-    .agents/skills/natural-japanese/scripts/fixtures/natural.md: sha256:218c4e52cf0e231ba8c9192fc8f23b49de40d0b3463419a6697dea787862572e
-    .agents/skills/natural-japanese/scripts/lint.py: sha256:f68f769faf1efdf6072debfc101ca5f83d123227e74cfe5abc221072b4561ae3
-    .agents/skills/natural-japanese/scripts/newfacts.py: sha256:2859c3c1c890f62130b038729b3955baf7ab934afbcee4852963fcae45c2996d
-    .agents/skills/natural-japanese/scripts/outline.py: sha256:5cd5610182a65b8d3d0028f0ebd8ff86e90b5ce1fc47ac0d57d59e698bcbf874
-    .agents/skills/natural-japanese/scripts/paragraphs.py: sha256:745d0f80fb7de3263202f98a47782dfdc77f34acd3a09d30abd57bb6b4b0f9a1
-    .agents/skills/natural-japanese/scripts/semantic.py: sha256:47c1faebe503821c1c55d3b42703bc870f6b936deee0a7eccad5b8438e3b7ce8
-    .agents/skills/natural-japanese/scripts/terms.py: sha256:75d935ee37c597946838f62d888563074ae60012fa24bdcf9cb580052f90b19c
-    .agents/skills/natural-japanese/scripts/textcore.py: sha256:eee242215e94dfbd2340ccb682b3253546152848c973846d6ea86555469be721
   content_hash: sha256:eaa53d80ac36ba184b6ea60de632d3645ed7cfc375b4cea1b3cbf602080e5783
   carried_licenses:
   - path: LICENSE
@@ -1574,6 +1953,897 @@ deployments:
   content_hash: sha256:4350ebfef0437875de80cc989059900b21ad621ea09f4709cc2917e7dee82d46
 - kind: project-relative
   target: copilot
+  value: .agents/skills/aso-audit
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-audit
+  active_owner: appeeky/aso-skills/plugin/skills/aso-audit
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-audit/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-audit
+  active_owner: appeeky/aso-skills/plugin/skills/aso-audit
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-audit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-audit
+  active_owner: appeeky/aso-skills/plugin/skills/aso-audit
+  content_hash: sha256:fe1df1be5558182ddbcd58d50ff002a8a1e44f8907d598ae8ea4c6a42e6ca17f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-router
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-router
+  active_owner: appeeky/aso-skills/plugin/skills/aso-router
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-router/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-router
+  active_owner: appeeky/aso-skills/plugin/skills/aso-router
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/aso-router/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/aso-router
+  active_owner: appeeky/aso-skills/plugin/skills/aso-router
+  content_hash: sha256:38f738df898b2e8bc3279ef3e9cba869095dedae126c382deee2e9f14258d7a2
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-build
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-build/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  content_hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-build/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  content_hash: sha256:3bb2722342ec6f381bd890821a08889744953b993709f5d3d59f626593bdd5d1
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-build/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  content_hash: sha256:96e99818d5f86292fe642001556368cedfb4e9f51d03269970cdf1207c49a00d
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-build/skills/build-debugging.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  content_hash: sha256:0b8bec1446ac0320c327657734966797d921cd6387fd861aae80186cae60f635
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-build/skills/build-performance.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  content_hash: sha256:a1b45ecf8a23a3a29e4455bc8e4ddff1c81a896b7343d1063d380e8aa40c2aa0
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-build/skills/lldb-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  content_hash: sha256:4327b81f892f5335a2aacec36f271c36443a5891ebdd79c375f32eaa9a2d5aee
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-build/skills/lldb.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  content_hash: sha256:3e6a25a41ef0fdae1818c30bb9c30b35a2cdc19cd985b02f68525e0c0df7a454
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-build/skills/xcode-debugging.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-build
+  content_hash: sha256:bd337e5ee733ac0b783d2fb69a6067500f90981b2a5f5751760e533efc8add1f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-concurrency
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-concurrency/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  content_hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-concurrency/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  content_hash: sha256:d6aecfb4a45a1bb5f9d37004947dffe953575f2837eaf359a86bd5bb01efc580
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-concurrency/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  content_hash: sha256:c7a07d77bdc9607d9d8106210d91ee8a1de3a861879e057fc6b00a0bfd94ea50
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-concurrency/skills/assume-isolated.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  content_hash: sha256:306347c6dc3edd2db34ce8c6025a2512dff3808d5a047d70062679efe681c847
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-concurrency/skills/concurrency-profiling.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  content_hash: sha256:0a76b48a6e7ed09e7de0b829ed1b99bbb8fffd46aaa19d4d9e4a2464ccb5f11e
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-concurrency/skills/isolation-inheritance-diag.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  content_hash: sha256:16de0106f20fa48a951376330822c8335cb85f5a2600325dfa16b2acdae1cd68
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-concurrency/skills/swift-concurrency-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  content_hash: sha256:71908c9c3045d87aa5cfb1b789b1e57d310b990a449ef6df9cbc49980b5c1822
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-concurrency/skills/swift-concurrency.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  content_hash: sha256:433505a6ba254777711ea5e2ac7a4658e0442c6b658528727481077c969cf3f1
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-concurrency/skills/synchronization.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-concurrency
+  content_hash: sha256:b89fc180fa7b0ce0d622127f86f48659bfaf960bf77439c9527eac4a2a3c3b73
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:360b2eaae65a8118d1a44d50e0e163e879640211aca85ddf47acf015e743b647
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:166b72986c7677eb47f5768f34cfb679740264df514834858a7a1be47fd0ea16
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/display-performance.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:cc8886b03bee969606b57ecc3b6c542fe212e707e719830ff6c020e1499c8ac1
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/hdr-color-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:6ae30c0a8e1e68cce8d4e93c3bc4f0a3611bbb50a3627afbd5ec0577d40f8436
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/metal-migration-diag.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:27fadb8c2b6a048f67d132b3c83575755a548a0ff8450d7ba66061b632e614a4
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/metal-migration-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:9db070a885bcce6a69150f390ee0bf659abfbfa9158ce2ac4989265c2b682aea
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/metal-migration.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:8c952a020371fcd4fbba052dbf253175a8d8286230126a1003487e7cf20afd2f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/realitykit-diag.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:11416296a2a2485c44ef1a7b81fb51e3aee35992ec3899435568ec8b91c533ad
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/realitykit-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:0aa0beed5a998f22c96401d916e0429e2d331c02c4631a535066b6a704a5a9b9
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/realitykit.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:6cf1892d91af8fdebe5f0266490c310997afa9a826274fe532023c2cf99181bc
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/resizable-rendering.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:236358e9017e7a7dffa77ec31a1081975cd1be75eb01b0174a393b8980e5a266
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/scenekit-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:ea47499ea789a6272bd636344133fba0469d453fe4bf69b943cbe0815b6cea76
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/scenekit.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:add04f51db29f5eac21a3b1acede8efb4a9de828379a712d06c8776aec80695f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-graphics/skills/usdkit.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-graphics
+  content_hash: sha256:930ebb3f7709d28304d36accc348b97c679fce3f4a907dd7674793165d3e62a6
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:eaf89e33019be40c7e5ee5a3a9eaf838604eb6aecb4ee66cabaa45ae0c18b640
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:4a60019ff7ef756929cec55444c5ed8bd3e58019bedd8b2c61cfbf54c38ccf95
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/app-launch.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:1a43353c6b2527f7ff0f38aa73f2f5d4827e245fa088f472285f6eecf715c7c9
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/energy-diag.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:b7025b0350f8b3a85c22a4878b2c3e77aabd501dee504e37feded1ccebc548df
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/energy-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:4d3383cc5df7ba1d9e6799fa9f361873e0860370c7b7eeb6c5a272886a9cbfb0
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/energy.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:98009eff47637f56788252b5e9cf9532534dce4c1c194e46e5e0384fbc98002a
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/hang-diagnostics.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:46439f996e0a86cb7b18d015b24449142b4f043dff4a2dc789340209f374a175
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/memory-debugging.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:131471392a390b1e7e17ade71d8c327c18fc038aecf81997ab65aca26625f555
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/metrickit-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:76ba8b47d6cc141fb833e0b35815197fa2e6296396edb46e930bf39b34243d82
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/objc-block-retain-cycles.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:3290e13e3fad7cd86471b98d62b5b2d2e0dd127de99f827fdf8957d953932816
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/performance-profiling.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:c67e249af1f275c872936bdd1894f2cf6b1988bdc0c27bbc21d8e287bec1f790
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/swift-performance.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:627729c6379e6be8b52e8b0a0d1508a5ce5f2c7add197bf6042b6ff7d1011f4f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/trace-comparison.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:4c6d073a78defe36c7e9e3742e985ad28aa4875118351cb767e3526e742a3ed2
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-performance/skills/xctrace-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-performance
+  content_hash: sha256:c3aced617449a7e171b3b549f15a428e35a50bb1d99417b65ee7e89888ec3fe6
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swift
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swift/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  content_hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swift/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  content_hash: sha256:10f491bc2bee94b07fb70ec4c0d1edf387ac2c9f084dbdc7ca4b7e5bcd0496ac
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swift/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  content_hash: sha256:d546f7fba385d215843211a0c81a05dcd7241cd9c8b461e5c5b049b3bd9cf3ad
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swift/skills/deep-link-debugging.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  content_hash: sha256:127073dafc07256a7f2f7909f97140091d44289f262f429b1fe1ba2e02efd9ae
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swift/skills/ownership-conventions.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  content_hash: sha256:9862ef47c74946768b5a43bff390046097dacd0677d4f1bffc40d88de3bbce7c
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swift/skills/swift-modern.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  content_hash: sha256:87899931b3b72a327ba041e6063cbbd7ae10a685180a3367d3d4bbbdacaa6002
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swift/skills/transferable-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  content_hash: sha256:1d7513b691901c59ffdfec831ed41502cf70d73b1b521f8c74b3e4683ced6885
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swift/skills/tvos.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swift
+  content_hash: sha256:5b2560000b76939fcdd2fd9e9daa74700735fd5f0ee4eee386d8efb03a370547
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:20ac32c78ac7eb1beb6afb951f30954879e73bcfd4bbb870d2d98774b6a98526
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:f336b53d7b1aa27e7804d7edd05f7dac346b05f709f642ae58f1e3703d994ff3
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/26-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:d23ebf2cb340b7f506c85c6bccb821a9001eda4e347e27183b5dca1a4630065b
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/animation-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:55086e4afcbd130ed586c60f584c4f7dc3cf1a4fabfe8e638f2029398eb6806d
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/architecture.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:1d2814e299bfc9e788d7ae143a37ae8401229b50599356ff836a20a3dfdab798
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/containers-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:f623644b1d16c3ffd788c6fcb4d8e83dfbc8ed40d5e484588ce0c8e63c9b1db7
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/debugging-diag.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:9ae386529c73501d00e6a516e3775df2a9b338014ce8152234ba526b57fddea8
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/debugging.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:defd9b3d0b17641b82d06c95caac62e00c77d5df3b2d1b04a413f6abed18f650
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/gestures.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:7e5afbb887366ac766ba29787dd8a26bb1ac7b1eba999a0f96216ce3936395c1
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/hot-reload.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:3bd4d7c349b11ff336e7d47e34cd3e79cd6aad54c2bc70aff51291fc2e39f256
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/iphone-duo.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:10802f223a955e3bc9331183f60313a6ae0729d20b6adb17ecaa3a35817ea95f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/layout-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:107af10b52ec27f8cf81f08ce0d8eb4cde23b20d779083c4412b9f8648f75e60
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/layout.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:845afb0bc7f985cf125a306a2e4ef954bf09b96344c1aec7d792f73e51efadd2
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/nav-diag.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:8a06aad1b7c71f4b38b476e737a13bb73debfdb06176d8c183f0401d88c6a4ce
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/nav-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:e1d9e3e9ff67bf577a2ba940d55049475fc60bdaa613878884942dbe7195dd01
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/nav.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:61317e4d6f9122da6cef2b0292de6026a6206aaaea8eed89e274119d9ce2d8c5
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/presentations.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:07bd525aa183d5fa8cd878c8131ed71f977cb4d14cecb65736acc6be25fbfb94
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/previews-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:27ef717036f669ae240ec23de74e8b879e81d84c524df5cea5d7e42ce90bf27f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/previews.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:019fc3563051f5ed33426f6dd7a2038008e7508c46d5a8a63d78d37384306450
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/search-ref.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:be50ca8d30355d5d3581b1d06a50bfac8d3c8d6f11f63630aeeed30d0ef742a9
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/swiftui-performance.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:9d2533679a94a40bb35c00cc8664db253151977face2262bbaac03ea847de937
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-swiftui/skills/toolbars.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-swiftui
+  content_hash: sha256:82376f1312213f1e7ea26e3f5fe41f7097f9581ab82e0e8f276cd7a36b31ea25
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-testing
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-testing/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  content_hash: sha256:1deacd2e90d0a75c5e5472ce62bd07c18a540cc2d14cd5d004fb84b308ee4c45
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-testing/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  content_hash: sha256:9d8da22e245ca9358d91021b315ec790e1ca9a2f927ec21deaa8a88ed6b84b2f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-testing/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  content_hash: sha256:6b3dbef24aab2d373ec23df682e9534eef7960af037bc859685d87fec4ff7e37
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-testing/skills/swift-testing.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  content_hash: sha256:ba6b0dbc6ec2a23829be5cee7582d5f937a54844915abbaa549fd1448456878e
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-testing/skills/testing-async.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  content_hash: sha256:5aab5baf5db94620dbd8ff2d11220eb714a6eac5f43f867061041ec94fc099f4
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-testing/skills/ui-recording.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  content_hash: sha256:278bbd26241edc645653b12a0e6399ad4ae01757c39f95dca308e6060b37155f
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-testing/skills/ui-testing.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  content_hash: sha256:12887db94de9196eca072b8646f60983831010807f517f2b01a26e73db122a5a
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/axiom-testing/skills/xctest-automation.md
+  runtime: null
+  scope: project
+  owners:
+  - charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  active_owner: charleswiltgen/axiom/axiom-codex/skills/axiom-testing
+  content_hash: sha256:42c89fceab32c5cefb25329c1bdc557e60836f92c025087f227a6637990a5ad9
+- kind: project-relative
+  target: copilot
   value: .agents/skills/break-ui
   runtime: null
   scope: project
@@ -1644,6 +2914,33 @@ deployments:
   - emilkowalski/skills
   active_owner: emilkowalski/skills
   content_hash: sha256:0a6802bb2fd5a3993842d48332b8ab56ae5bab369ffa8700f85f6fcff56b8478
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/competitor-analysis
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/competitor-analysis
+  active_owner: appeeky/aso-skills/plugin/skills/competitor-analysis
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/competitor-analysis/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/competitor-analysis
+  active_owner: appeeky/aso-skills/plugin/skills/competitor-analysis
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/competitor-analysis/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/competitor-analysis
+  active_owner: appeeky/aso-skills/plugin/skills/competitor-analysis
+  content_hash: sha256:3ae77742405904d712dc0ed675ca61c81f0113f8d16ee2af7f27b7b4de5ca49d
 - kind: project-relative
   target: copilot
   value: .agents/skills/documd-visuals
@@ -5084,6 +6381,33 @@ deployments:
   content_hash: sha256:632be90e04261192112571b05abd5708fbb846808a4a7780717ee206daa6c6f6
 - kind: project-relative
   target: copilot
+  value: .agents/skills/keyword-research
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/keyword-research
+  active_owner: appeeky/aso-skills/plugin/skills/keyword-research
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/keyword-research/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/keyword-research
+  active_owner: appeeky/aso-skills/plugin/skills/keyword-research
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/keyword-research/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/keyword-research
+  active_owner: appeeky/aso-skills/plugin/skills/keyword-research
+  content_hash: sha256:fb938fd60bf6010efd127086fcb4391186c67afa06f34f474a6965850459046b
+- kind: project-relative
+  target: copilot
   value: .agents/skills/learn-taste
   runtime: null
   scope: project
@@ -5111,6 +6435,33 @@ deployments:
   content_hash: sha256:d624b8cd475eec24c5dc3f49b0380b56c8dab8399df11b92d7c9685aa8d4d33e
 - kind: project-relative
   target: copilot
+  value: .agents/skills/metadata-optimization
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/metadata-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/metadata-optimization
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/metadata-optimization/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/metadata-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/metadata-optimization
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/metadata-optimization/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/metadata-optimization
+  active_owner: appeeky/aso-skills/plugin/skills/metadata-optimization
+  content_hash: sha256:ff6a41e06d2f04c46606efa7d8611728cc33f8b304843e963930753eee575e9c
+- kind: project-relative
+  target: copilot
   value: .agents/skills/mobile-native
   runtime: null
   scope: project
@@ -5136,204 +6487,6 @@ deployments:
   - emilkowalski/skills
   active_owner: emilkowalski/skills
   content_hash: sha256:705e267bc47ea61e4c6f94d121efeebdb994055f482673b8a72f4a0dd62f1968
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: null
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/LICENSE
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:fb3dd814f7b2807de2a812446c61643cf235e731bbf8cf908c0a5962d8917121
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:b8bfe51c441e6cff0dbbd3cc562d49e642aa884488585ac1d6f0ff0826d037c6
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/assets/style-profile-template.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:8f27705f5a39729b4ed20f553294f4ae5b4b370e0b1eb0bdf46535137c87692e
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/references/diagnose.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:2b6aa6fe17699eb9c62b45ae2c2adfc97d2f65c5e2e6415422f479c6dacad54c
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/references/doctypes/guide.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:6910c2b9cef8614ae5664156cf0fdf9b00e23c380477247d91477b6917e17ca5
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/references/doctypes/memo.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:2a318a8e5792032901822b5e3c6853dbfec1e54707f8110620bf5c993b9bc1ae
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/references/doctypes/minutes.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:c57ab1b8cebff9b9370e6709058a58f755cda818e9dd45d6e70be0587450fb64
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/references/doctypes/report.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:1d5aba2507581c5c945578783411f47a1afb5d11de82136751fbb7d48d6d763d
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/references/doctypes/slide.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:628b4e46620a1b7606070fcf4840795f43ecbe029f81a6f76e61b6e00cea199c
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/references/manual-checklist.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:5b47290aee250991184363225fd55eb2d8d42729aca30d17558b8404a150eab4
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/calibrate.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:ec0f52c5590c528660b150d519c388b5862f9b4a120ebdf25411811993672131
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/calques.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:e3118180f49f9ddc77ad3013256fd067e2f3bc1635909f357fcc69471b6f8875
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/fixtures/ai-smelly.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:c84979246c11005139ba35afe4e6c5f0a716cf2f8d7e9ac647efffe1b1c5c558
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/fixtures/natural.md
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:218c4e52cf0e231ba8c9192fc8f23b49de40d0b3463419a6697dea787862572e
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/lint.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:f68f769faf1efdf6072debfc101ca5f83d123227e74cfe5abc221072b4561ae3
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/newfacts.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:2859c3c1c890f62130b038729b3955baf7ab934afbcee4852963fcae45c2996d
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/outline.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:5cd5610182a65b8d3d0028f0ebd8ff86e90b5ce1fc47ac0d57d59e698bcbf874
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/paragraphs.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:745d0f80fb7de3263202f98a47782dfdc77f34acd3a09d30abd57bb6b4b0f9a1
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/semantic.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:47c1faebe503821c1c55d3b42703bc870f6b936deee0a7eccad5b8438e3b7ce8
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/terms.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:75d935ee37c597946838f62d888563074ae60012fa24bdcf9cb580052f90b19c
-- kind: project-relative
-  target: copilot
-  value: .agents/skills/natural-japanese/scripts/textcore.py
-  runtime: null
-  scope: project
-  owners:
-  - coji/natural-japanese/skills/natural-japanese
-  active_owner: coji/natural-japanese/skills/natural-japanese
-  content_hash: sha256:eee242215e94dfbd2340ccb682b3253546152848c973846d6ea86555469be721
 - kind: project-relative
   target: copilot
   value: .agents/skills/pick-ui-library
@@ -5460,6 +6613,33 @@ deployments:
   - emilkowalski/skills
   active_owner: emilkowalski/skills
   content_hash: sha256:2d2c28e9fe98dd55a879bafa1684827c812eb31f6b63fe578141d3978ddc664e
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/seasonal-aso
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/seasonal-aso
+  active_owner: appeeky/aso-skills/plugin/skills/seasonal-aso
+  content_hash: null
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/seasonal-aso/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/seasonal-aso
+  active_owner: appeeky/aso-skills/plugin/skills/seasonal-aso
+  content_hash: sha256:7fdc99dd7d8c1242068d470c2a3f91d531a622dbcad57da91971389dbe5155ec
+- kind: project-relative
+  target: copilot
+  value: .agents/skills/seasonal-aso/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - appeeky/aso-skills/plugin/skills/seasonal-aso
+  active_owner: appeeky/aso-skills/plugin/skills/seasonal-aso
+  content_hash: sha256:569b350ee4bb4916a912ea2d32af8f2d7ca151b7f2e7a61075ffceb01b446b26
 - kind: project-relative
   target: copilot
   value: .agents/skills/swiftui-iphone-duo

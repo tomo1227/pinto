@@ -89,7 +89,7 @@ struct EditorToolControlsPanel: View {
           }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(kind == .arrow ? "矢印" : kind.title)
+        .accessibilityLabel(kind.accessibilityLabel)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
       }
     }
