@@ -26,7 +26,6 @@
 		A10000000000000000000003 /* WallStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* WallStore.swift */; };
 		A10000000000000000000004 /* SceneRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* SceneRenderer.swift */; };
 		A10000000000000000000005 /* HoldDetection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* HoldDetection.swift */; };
-		A1000000000000000000002F /* LegacyHoldDetection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F /* LegacyHoldDetection.swift */; };
 		A10000000000000000000006 /* EditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* EditorModel.swift */; };
 		A10000000000000000000007 /* WallCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* WallCanvas.swift */; };
 		A10000000000000000000008 /* EditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* EditorView.swift */; };
@@ -38,6 +37,7 @@
 		A1000000000000000000000E /* USER_GUIDE.md in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* USER_GUIDE.md */; };
 		A1000000000000000000000F /* WallThumbnailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* WallThumbnailCache.swift */; };
 		A10000000000000000000010 /* WallImageWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* WallImageWorker.swift */; };
+		A1000000000000000000002F /* LegacyHoldDetection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F /* LegacyHoldDetection.swift */; };
 		A107CAC78B614AD9AF313CE5 /* EditorSliderRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4415297065C244FFA975811A /* EditorSliderRow.swift */; };
 		B10000000000000000000001 /* ExportedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* ExportedImage.swift */; };
 		B10000000000000000000002 /* EditorImageExportButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* EditorImageExportButtons.swift */; };
@@ -78,7 +78,6 @@
 		A20000000000000000000003 /* WallStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallStore.swift; sourceTree = "<group>"; };
 		A20000000000000000000004 /* SceneRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRenderer.swift; sourceTree = "<group>"; };
 		A20000000000000000000005 /* HoldDetection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldDetection.swift; sourceTree = "<group>"; };
-		A2000000000000000000002F /* LegacyHoldDetection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyHoldDetection.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* EditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorModel.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* WallCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallCanvas.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* EditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorView.swift; sourceTree = "<group>"; };
@@ -93,6 +92,7 @@
 		A20000000000000000000011 /* USER_GUIDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = USER_GUIDE.md; sourceTree = "<group>"; };
 		A20000000000000000000012 /* WallThumbnailCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallThumbnailCache.swift; sourceTree = "<group>"; };
 		A20000000000000000000013 /* WallImageWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallImageWorker.swift; sourceTree = "<group>"; };
+		A2000000000000000000002F /* LegacyHoldDetection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyHoldDetection.swift; sourceTree = "<group>"; };
 		A3000C0DD5704BB79360D099 /* EditorDock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorDock.swift; sourceTree = "<group>"; };
 		AC501865FF8749D4BB3D5E2D /* EditorControlsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorControlsPanel.swift; sourceTree = "<group>"; };
 		ACF3A7B7591A422C8D8FFF65 /* EditorTextEntryOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorTextEntryOverlay.swift; sourceTree = "<group>"; };
@@ -507,7 +507,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.0;
+				MARKETING_VERSION = 2.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomokiota.pinto;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -533,7 +533,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1.0;
+				MARKETING_VERSION = 2.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomokiota.pinto;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
