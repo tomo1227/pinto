@@ -64,6 +64,19 @@ Swift のコード設計や SwiftUI のビューのレビューに使います�
 | `/axiom-testing` | Swift Testing や XCTest でテストを設計 | `/axiom-testing 画像比較結果の回帰テストを設計して` |
 | `/axiom-build` | Xcode のビルドや Swift Package Manager の問題を診断 | `/axiom-build Xcode のビルドエラーの原因を調べて` |
 
+## ASO・アプリマーケティング
+
+ASO とモバイルアプリの成長施策を検討するときに使います。用途が分からない場合は `/aso-router` に依頼すると、適切な専門スキルへ案内します。
+
+| コマンド | 説明 | 入力例 |
+| --- | --- | --- |
+| `/aso-router` | 自然な依頼を ASO 専門スキルへ振り分ける | `/aso-router メインスキルのASOスコアを改善したい。どのスキルを使えばいい？` |
+| `/aso-audit` | App Store の掲載品質を10項目で診査 | `/aso-audit App ID 1617391485 のHealth & Fitnessアプリを監査して` |
+| `/keyword-research` | 検索ボリュームと難易度からキーワード候補を調査 | `/keyword-research 瞑想アプリの主要キーワードを調べて` |
+| `/metadata-optimization` | タイトル、サブタイトル、キーワード欄、説明文を改善 | `/metadata-optimization 現在のメタデータを3案にして` |
+| `/competitor-analysis` | 競合のキーワード、画像、ポジショニングを比較 | `/competitor-analysis 上位5アプリとキーワード差分を比較して` |
+| `/seasonal-aso` | 季節イベントに合わせたキーワードと掲載更新を計画 | `/seasonal-aso クリスマス前に向けたASO計画を作って` |
+
 ## UI・アニメーション
 
 Web サイトのデザインや操作、アニメーションの実装・レビューなどに使います。
