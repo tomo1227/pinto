@@ -28,6 +28,10 @@ enum HoldDetection {
   static func detect(
     image: UIImage, position: WallPoint, style: MarkStyle, shape: HoldShape? = nil
   ) async throws -> Hold? {
+    guard #available(iOS 27, *) else {
+      return try LegacyHoldDetection.detect(
+        image: image, position: position, style: style, shape: shape)
+    }
     guard let source = image.cgImage else { throw PintoError.invalidImage }
     let imageSize = CGSize(width: source.width, height: source.height)
     let crop = cropRect(for: position, in: imageSize)

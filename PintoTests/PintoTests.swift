@@ -9,6 +9,40 @@ import XCTest
 
 @testable import Pinto
 
+struct LegacyHoldDetectionTests {
+  @Test
+  func detectsOffCenterHoldAndRejectsFlatWall() async throws {
+    let size = CGSize(width: 600, height: 800)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+      UIColor.white.setFill()
+      renderer.fill(CGRect(origin: .zero, size: size))
+      UIColor.red.setFill()
+      UIBezierPath(ovalIn: CGRect(x: 100, y: 120, width: 70, height: 40)).fill()
+    }
+    let position = WallPoint(x: 135.0 / 600, y: 140.0 / 800)
+    let style = MarkStyle()
+    let result: Hold?
+    if #available(iOS 27, *) {
+      result = try LegacyHoldDetection.detect(
+        image: image, position: position, style: style, shape: .rectangle)
+    } else {
+      result = try await WallImageWorker.shared.detectHold(
+        in: image, at: position, style: style, shape: .rectangle)
+    }
+    let hold = try #require(result)
+    #expect(abs(hold.position.x - position.x) < 0.01)
+    #expect(abs(hold.position.y - position.y) < 0.01)
+    #expect(hold.radiusX * size.width > hold.radiusY * size.height)
+    #expect(hold.effectiveShape == .rectangle)
+
+    let wall = try LegacyHoldDetection.detect(
+      image: image, position: WallPoint(x: 0.8, y: 0.8), style: style)
+    #expect(wall == nil)
+  }
+}
+
 struct HoldDetectionMetalTests {
   @Test(.enabled(if: MTLCreateSystemDefaultDevice() != nil))
   func metalInputPreservesCropPixelsAndOrientation() throws {

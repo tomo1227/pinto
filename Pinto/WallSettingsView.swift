@@ -27,7 +27,7 @@ struct WallSettingsView: View {
           Toggle("ホールド輪郭の自動検出", isOn: $content.autoDetectHolds)
           Toggle("楕円を許可", isOn: $content.allowEllipses)
           Text(
-            "輪郭が見つからない場合は標準サイズで配置します。「楕円を許可」は丸のホールドにのみ適用されます。画像は端末内で処理され、外部へ送信されません。初回の自動検出にはモデルのダウンロードが必要です。"
+            "輪郭が見つからない場合は標準サイズで配置します。「楕円を許可」は丸のホールドにのみ適用されます。画像は端末内で処理され、外部へ送信されません。iOS 27 以降では初回の自動検出にモデルのダウンロードが必要です。"
           )
           .font(.footnote).foregroundStyle(.secondary)
         }
