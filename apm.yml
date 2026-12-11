@@ -21,6 +21,13 @@ dependencies:
     - wondelai/skills/plugins/wondelai-skills/skills/technical-documentation#436074a61568d7805e94607bdedec4a73784a6da
     - emilkowalski/skills#64eb3deb9a5fbfa041faf783e0bc3fd635872e9c
     - FloWritesCode/fwc-swiftui-skills#3a6c74be7bf9cbc6b19c2025922f6b364542c000
+    - CharlesWiltgen/axiom/axiom-codex/skills/axiom-build#be709e0be7e68460c87ff638bd28b80dfa1f438a
+    - CharlesWiltgen/axiom/axiom-codex/skills/axiom-concurrency#be709e0be7e68460c87ff638bd28b80dfa1f438a
+    - CharlesWiltgen/axiom/axiom-codex/skills/axiom-graphics#be709e0be7e68460c87ff638bd28b80dfa1f438a
+    - CharlesWiltgen/axiom/axiom-codex/skills/axiom-performance#be709e0be7e68460c87ff638bd28b80dfa1f438a
+    - CharlesWiltgen/axiom/axiom-codex/skills/axiom-swift#be709e0be7e68460c87ff638bd28b80dfa1f438a
+    - CharlesWiltgen/axiom/axiom-codex/skills/axiom-swiftui#be709e0be7e68460c87ff638bd28b80dfa1f438a
+    - CharlesWiltgen/axiom/axiom-codex/skills/axiom-testing#be709e0be7e68460c87ff638bd28b80dfa1f438a
   mcp: []
 # apm pack に含めるローカルコンテンツ
 includes: []
