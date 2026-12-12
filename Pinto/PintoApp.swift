@@ -1,8 +1,8 @@
+import OSLog
 import SwiftUI
 
 #if DEBUG
   import Darwin
-  import OSLog
 #endif
 
 @main
@@ -24,14 +24,25 @@ struct PintoApp: App {
   @ViewBuilder
   private var rootView: some View {
     #if DEBUG
-      if ProcessInfo.processInfo.environment["PINTO_IMAGE_EXPORT_UI_TEST"] == "1" {
+      if ProcessInfo.processInfo.environment["PINTO_IMAGE_EXPORT_UI_TEST"] == "1",
+        ProcessInfo.processInfo.environment["PINTO_MODEL_DOWNLOAD_UI_TEST"] == nil
+      {
         DebugImageExportScene()
       } else {
-        StartupView()
+        appStartup
       }
     #else
-      StartupView()
+      appStartup
     #endif
+  }
+
+  @ViewBuilder
+  private var appStartup: some View {
+    if #available(iOS 27, *) {
+      ModelPreparationView()
+    } else {
+      StartupView()
+    }
   }
 
   #if DEBUG
@@ -45,6 +56,38 @@ struct PintoApp: App {
       }
     }
   #endif
+}
+
+@available(iOS 27, *)
+private struct ModelPreparationView: View {
+  @Environment(\.scenePhase) private var scenePhase
+  private let logger = Logger(subsystem: "com.tomokiota.pinto", category: "ModelPreparation")
+
+  var body: some View {
+    content
+      .task(id: scenePhase) {
+        guard scenePhase == .active else { return }
+        do {
+          try await WallImageWorker.shared.prepareHoldModel()
+        } catch is CancellationError {
+        } catch {
+          logger.error("Model preparation failed: \(error.localizedDescription)")
+        }
+      }
+  }
+
+  @ViewBuilder
+  private var content: some View {
+    #if DEBUG
+      if ProcessInfo.processInfo.environment["PINTO_IMAGE_EXPORT_UI_TEST"] == "1" {
+        DebugImageExportScene()
+      } else {
+        StartupView()
+      }
+    #else
+      StartupView()
+    #endif
+  }
 }
 
 private struct StartupView: View {

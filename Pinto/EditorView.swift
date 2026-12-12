@@ -23,6 +23,7 @@ struct EditorView: View {
   @State private var shareError: Error?
   @State private var editorDockExpanded = true
   @State private var canvasImageFrame = CGRect.zero
+  @State private var showDetectionProgress = false
 
   var body: some View {
     ZStack {
@@ -76,6 +77,7 @@ struct EditorView: View {
         inlineTextControls
       }
     }
+    .overlay { detectionProgress }
     .navigationBarTitleDisplayMode(.inline)
     .navigationBarBackButtonHidden()
     .toolbar(model.textPrompt ? .hidden : .visible, for: .navigationBar)
@@ -157,6 +159,7 @@ struct EditorView: View {
     .onChange(of: model.content) { _, _ in status = nil }
     .task(id: model.content) { await autosave() }
     .task(id: imageExportRequest?.id) { await performImageExport() }
+    .task(id: model.detectingHold) { await updateDetectionProgress() }
     .onDisappear { imageExportRequest = nil }
     .task(id: photoSaveConfirmationID) {
       guard let confirmationID = photoSaveConfirmationID else { return }
@@ -165,6 +168,39 @@ struct EditorView: View {
       photoSaveConfirmationID = nil
     }
     .onChange(of: scenePhase) { _, phase in saveWhenInactive(phase) }
+  }
+
+  @ViewBuilder
+  private var detectionProgress: some View {
+    if showDetectionProgress {
+      ZStack {
+        Color.black.opacity(0.35).ignoresSafeArea()
+        VStack(spacing: 12) {
+          ProgressView("処理中…")
+          Text("初回は時間がかかる場合があります")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+        }
+        .padding(32)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+        .accessibilityIdentifier("hold-detection-progress")
+        .padding(.horizontal, 24)
+      }
+    }
+  }
+
+  private func updateDetectionProgress() async {
+    showDetectionProgress = false
+    guard model.detectingHold else { return }
+    do {
+      try await Task.sleep(for: .milliseconds(400))
+      guard !Task.isCancelled, model.detectingHold else { return }
+      showDetectionProgress = true
+    } catch is CancellationError {
+    } catch {
+      model.errorMessage = error.localizedDescription
+    }
   }
 
   @ViewBuilder
