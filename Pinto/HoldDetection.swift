@@ -26,11 +26,51 @@ enum HoldDetection {
   }
 
   @available(iOS 27, *)
-  static func assetRequest() -> GenerateIterativeSegmentationRequest {
+  static func assetRequest(
+    seedPoint: NormalizedPoint = NormalizedPoint(x: 0.5, y: 0.5)
+  ) -> GenerateIterativeSegmentationRequest {
     let request = GenerateIterativeSegmentationRequest(
-      seedPoint: NormalizedPoint(x: 0.5, y: 0.5))
+      seedPoint: seedPoint)
     request.qualityLevel = .fast
     return request
+  }
+
+  @available(iOS 27, *)
+  static func warmUp() async throws {
+    #if DEBUG
+      if let testMode = ProcessInfo.processInfo.environment["PINTO_MODEL_DOWNLOAD_UI_TEST"] {
+        if testMode == "warmup" {
+          try await Task.sleep(for: .seconds(8))
+        }
+        return
+      }
+    #endif
+    let size = 384
+    guard
+      let context = CGContext(
+        data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size * 4,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    else { throw PintoError.invalidImage }
+    context.setFillColor(UIColor.white.cgColor)
+    context.fill(CGRect(x: 0, y: 0, width: size, height: size))
+    context.setFillColor(UIColor.black.cgColor)
+    context.fillEllipse(in: CGRect(x: 96, y: 96, width: 192, height: 192))
+    guard let image = context.makeImage() else { throw PintoError.invalidImage }
+    _ = try await perform(assetRequest(), on: image)
+  }
+
+  @available(iOS 27, *)
+  private static func perform(
+    _ request: GenerateIterativeSegmentationRequest, on image: CGImage
+  ) async throws -> PixelBufferObservation? {
+    try Task.checkCancellation()
+    let input = metalInput(for: image)
+    try Task.checkCancellation()
+    if let input {
+      return try await request.perform(on: input)
+    }
+    return try await request.perform(on: image)
   }
 
   static func detect(
@@ -42,8 +82,11 @@ enum HoldDetection {
     }
     #if DEBUG
       if let testMode = ProcessInfo.processInfo.environment["PINTO_MODEL_DOWNLOAD_UI_TEST"] {
-        if testMode == "ready" { return nil }
-        throw PintoError.holdModelNotReady
+        if testMode == "slow-ready" {
+          try await Task.sleep(for: .seconds(3))
+          return nil
+        }
+        return nil
       }
     #endif
     guard let source = image.cgImage else { throw PintoError.invalidImage }
@@ -53,18 +96,8 @@ enum HoldDetection {
     let localPosition = WallPoint(
       x: (position.x * imageSize.width - crop.minX) / crop.width,
       y: (position.y * imageSize.height - crop.minY) / crop.height)
-    let request = GenerateIterativeSegmentationRequest(seedPoint: seedPoint(for: localPosition))
-    request.qualityLevel = .fast
-    guard await request.assetStatus == .ready else { throw PintoError.holdModelNotReady }
-    try Task.checkCancellation()
-    let input = metalInput(for: patch)
-    try Task.checkCancellation()
-    let observation =
-      if let input {
-        try await request.perform(on: input)
-      } else {
-        try await request.perform(on: patch)
-      }
+    let request = assetRequest(seedPoint: seedPoint(for: localPosition))
+    let observation = try await perform(request, on: patch)
     guard let observation else { return nil }
     try Task.checkCancellation()
     return try hold(

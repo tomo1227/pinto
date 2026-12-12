@@ -49,7 +49,7 @@ final class EditorModel: ObservableObject {
   @Published var selectedStampKind: WallStampKind = .japaneseStart
   @Published var selection: EditorSelection?
   @Published var errorMessage: String?
-  @Published var modelPreparationRequired = false
+  @Published private(set) var detectingHold = false
   @Published var textPrompt = false
   @Published private(set) var history = EditHistory<WallContent>()
   @Published private(set) var savedContent: WallContent
@@ -198,6 +198,8 @@ final class EditorModel: ObservableObject {
       try Task.checkCancellation()
       let detected: Hold?
       if content.autoDetectHolds {
+        detectingHold = true
+        defer { detectingHold = false }
         detected = try await WallImageWorker.shared.detectHold(
           in: image, at: position, style: style, shape: shape)
       } else {
@@ -214,8 +216,6 @@ final class EditorModel: ObservableObject {
       change { $0.holds.append(hold) }
       selection = .hold(hold.id)
     } catch is CancellationError {
-    } catch PintoError.holdModelNotReady {
-      modelPreparationRequired = true
     } catch {
       errorMessage = "ホールドの輪郭を検出できませんでした。\n\(error.localizedDescription)"
     }
