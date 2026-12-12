@@ -12,6 +12,7 @@ struct EditorView: View {
   @EnvironmentObject private var store: WallStore
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.requestModelPreparation) private var requestModelPreparation
   @State private var showSettings = false
   @State private var showReset = false
   @State private var showLeave = false
@@ -155,6 +156,15 @@ struct EditorView: View {
       Text(model.errorMessage ?? "")
     }
     .onChange(of: model.content) { _, _ in status = nil }
+    .onChange(of: model.modelPreparationRequired) { _, required in
+      guard required else { return }
+      model.modelPreparationRequired = false
+      if let requestModelPreparation {
+        requestModelPreparation()
+      } else {
+        model.errorMessage = PintoError.holdModelNotReady.localizedDescription
+      }
+    }
     .task(id: model.content) { await autosave() }
     .task(id: imageExportRequest?.id) { await performImageExport() }
     .onDisappear { imageExportRequest = nil }

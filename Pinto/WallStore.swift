@@ -9,6 +9,7 @@ enum PintoError: LocalizedError {
   case invalidDocument
   case exportFailed
   case photoLibraryAccessDenied
+  case holdModelNotReady
 
   var errorDescription: String? {
     switch self {
@@ -18,6 +19,8 @@ enum PintoError: LocalizedError {
     case .exportFailed: return "HEIC画像を作成できませんでした。"
     case .photoLibraryAccessDenied:
       return "写真への追加が許可されていません。設定アプリで Pinto の写真への追加を許可してください。"
+    case .holdModelNotReady:
+      return "アプリの準備ができていません。アプリを再起動してダウンロードを完了してください。"
     }
   }
 }
