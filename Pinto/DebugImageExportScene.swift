@@ -51,14 +51,9 @@
         await store.load(
           directory: FileManager.default.temporaryDirectory.appendingPathComponent(
             "PintoImageExportUITest", isDirectory: true))
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let image = UIGraphicsImageRenderer(
-          size: CGSize(width: 600, height: 800), format: format
-        ).image { context in
-          UIColor.white.setFill()
-          context.fill(CGRect(x: 0, y: 0, width: 600, height: 800))
-        }
+        guard let url = Bundle.main.url(forResource: "test", withExtension: "PNG"),
+          let image = UIImage(contentsOfFile: url.path)
+        else { throw PintoError.invalidImage }
         model = try EditorModel(
           document: WallDocument(
             imageData: try image.normalizedPNG(), content: WallContent(name: "共有テスト")))

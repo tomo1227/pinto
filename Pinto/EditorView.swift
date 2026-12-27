@@ -173,20 +173,7 @@ struct EditorView: View {
   @ViewBuilder
   private var detectionProgress: some View {
     if showDetectionProgress {
-      ZStack {
-        Color.black.opacity(0.35).ignoresSafeArea()
-        VStack(spacing: 12) {
-          ProgressView("処理中…")
-          Text("初回は時間がかかる場合があります")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-        }
-        .padding(32)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
-        .accessibilityIdentifier("hold-detection-progress")
-        .padding(.horizontal, 24)
-      }
+      HoldDetectionProgressView(progress: WallImageWorker.holdModelProgress)
     }
   }
 

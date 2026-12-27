@@ -625,6 +625,7 @@ final class PintoTests: XCTestCase {
       [
         "スタート", "ゴール", "核心", "Start", "Goal", "Crux", "がんば！", "Fight!",
         "一撃!?", "オンサイト!!", "ナイス!", "Any\nFeet", "カンテ\nあり", "→", "🍄",
+        "二段", "初段", "1級", "2級", "3級", "4級", "5級", "6級",
       ])
     XCTAssertGreaterThan(Set(WallStampKind.allCases.map(\.design)).count, 4)
     XCTAssertEqual(WallStampKind.japaneseCrux.design, .flameFrame)
@@ -3079,6 +3080,51 @@ final class PintoTests: XCTestCase {
     content.holds[0].shape = nil
     let oval = SceneRenderer.render(image: source, content: content)
     XCTAssertEqual(pixel(oval, x: 350, y: 360), white)
+  }
+
+  func testWaitEndsOnStallWhenOperationIgnoresCancellation() async throws {
+    let (stalled, release) = AsyncStream<Void>.makeStream()
+    defer { release.finish() }
+    let work = Task { for await _ in stalled {} }
+    let finished = try await WallImageWorker.finishes(
+      stallLimit: .milliseconds(50), progress: HoldModelProgress(), pollInterval: .milliseconds(10)
+    ) { await work.value }
+    XCTAssertFalse(finished)
+  }
+
+  func testWaitContinuesWhileDownloadAdvances() async throws {
+    let progress = HoldModelProgress()
+    let start = ContinuousClock.now
+    progress.beginDownload { min(1, (ContinuousClock.now - start) / .seconds(2)) }
+    let finished = try await WallImageWorker.finishes(
+      stallLimit: .milliseconds(200), progress: progress, pollInterval: .milliseconds(20)
+    ) { try await Task.sleep(for: .seconds(1)) }
+    XCTAssertTrue(finished)
+  }
+
+  func testWaitEndsWhenSkipped() async throws {
+    let progress = HoldModelProgress()
+    let finished = try await WallImageWorker.finishes(
+      stallLimit: .seconds(60), progress: progress, pollInterval: .milliseconds(10)
+    ) {
+      progress.skipWaiting()
+      try await Task.sleep(for: .seconds(5))
+    }
+    XCTAssertFalse(finished)
+  }
+
+  func testWaitReportsCompletionAndPropagatesFailure() async throws {
+    let progress = HoldModelProgress()
+    let finished = try await WallImageWorker.finishes(
+      stallLimit: .seconds(5), progress: progress
+    ) {}
+    XCTAssertTrue(finished)
+    do {
+      _ = try await WallImageWorker.finishes(stallLimit: .seconds(5), progress: progress) {
+        throw PintoError.invalidImage
+      }
+      XCTFail("Expected the operation's error")
+    } catch PintoError.invalidImage {}
   }
 
   func testCancelledHoldPlacementDoesNotChangeDocument() async throws {

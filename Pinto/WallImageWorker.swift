@@ -8,7 +8,15 @@ actor WallImageWorker {
   static let editorPreviewMaxPixels = 2560
   private static let logger = Logger(subsystem: "com.tomokiota.pinto", category: "ModelPreparation")
 
+  static let holdModelProgress = HoldModelProgress()
+  /// How long preparation may go without any progress before detection stops waiting for it.
+  private static let holdModelStallLimit = Duration.seconds(20)
+  private static let holdDetectionLimit = Duration.seconds(10)
+
   private var holdModelReady = false
+  private var holdModelWaitExpired = false
+  /// Vision detections that have not returned yet, and whether each one has timed out.
+  private var runningDetections: [UUID: Bool] = [:]
   private var holdModelPreparation: (id: UUID, task: Task<Void, Error>)?
 
   @available(iOS 27, *)
@@ -33,29 +41,110 @@ actor WallImageWorker {
     } catch {
       if holdModelPreparation?.id == preparation.id {
         holdModelPreparation = nil
+        holdModelWaitExpired = false
       }
       throw error
     }
   }
 
+  /// Returns false when preparation stalls or the user chooses not to wait.
+  /// Preparation keeps running, so later detections use the model once it is ready.
+  @available(iOS 27, *)
+  private func waitForHoldModel() async throws -> Bool {
+    if holdModelReady { return true }
+    if holdModelWaitExpired, holdModelPreparation != nil { return false }
+    let finished = try await Self.finishes(
+      stallLimit: Self.holdModelStallLimit, progress: Self.holdModelProgress
+    ) {
+      try await self.prepareHoldModel()
+    }
+    if !finished, !holdModelReady {
+      holdModelWaitExpired = true
+      Self.logger.error(
+        "Stopped waiting for the model (skipped: \(Self.holdModelProgress.skipRequested), phase: \(String(describing: Self.holdModelProgress.phase), privacy: .public)); using the legacy detector"
+      )
+    }
+    return finished || holdModelReady
+  }
+
+  static func finishes(
+    stallLimit: Duration, progress: HoldModelProgress,
+    pollInterval: Duration = .milliseconds(250),
+    _ operation: @escaping @Sendable () async throws -> Void
+  ) async throws -> Bool {
+    try await value(
+      stallLimit: stallLimit, progress: progress, pollInterval: pollInterval, operation) != nil
+  }
+
+  /// Returns nil on a stall or skip, even if the operation ignores cancellation.
+  /// A task group can't do this because it waits for all of its child tasks.
+  private static func value<Value: Sendable>(
+    stallLimit: Duration, progress: HoldModelProgress,
+    pollInterval: Duration = .milliseconds(250),
+    _ operation: @escaping @Sendable () async throws -> Value
+  ) async throws -> Value? {
+    progress.beginWaiting()
+    let (results, continuation) = AsyncThrowingStream<Value?, Error>.makeStream()
+    let work = Task {
+      do {
+        continuation.yield(.some(try await operation()))
+        continuation.finish()
+      } catch {
+        continuation.finish(throwing: error)
+      }
+    }
+    let monitor = Task {
+      var lastPhase = progress.phase
+      // Count polls, not wall time, so time suspended in the background is not a stall.
+      var stalled = Duration.zero
+      while stalled < stallLimit, !progress.skipRequested {
+        try await Task.sleep(for: pollInterval)
+        let phase = progress.phase
+        stalled = phase == lastPhase ? stalled + pollInterval : .zero
+        lastPhase = phase
+      }
+      continuation.yield(nil)
+      continuation.finish()
+    }
+    defer {
+      work.cancel()
+      monitor.cancel()
+    }
+    for try await result in results { return result }
+    throw CancellationError()
+  }
+
   @available(iOS 27, *)
   private static func downloadAndWarmUpHoldModel() async throws {
-    try await downloadHoldModelAssets()
+    defer { holdModelProgress.end() }
+    let clock = ContinuousClock()
+    let downloadTime = try await clock.measure { try await downloadHoldModelAssets() }
+    logger.notice("Model assets ready after \(downloadTime, privacy: .public)")
+    holdModelProgress.beginWarmUp()
     do {
-      try await HoldDetection.warmUp()
+      let warmUpTime = try await clock.measure { try await HoldDetection.warmUp() }
+      logger.notice("Model warm-up finished after \(warmUpTime, privacy: .public)")
     } catch is CancellationError {
       throw CancellationError()
     } catch {
-      logger.error("Model warm-up failed: \(error.localizedDescription)")
+      logger.error("Model warm-up failed: \(error.localizedDescription, privacy: .public)")
     }
   }
 
   @available(iOS 27, *)
   private static func downloadHoldModelAssets() async throws {
+    let progress = ProgressManager(totalCount: 100)
     #if DEBUG
       if let testMode = ProcessInfo.processInfo.environment["PINTO_MODEL_DOWNLOAD_UI_TEST"] {
         if testMode == "progress" {
-          try await Task.sleep(for: .seconds(8))
+          holdModelProgress.beginDownload { progress.fractionCompleted }
+          for _ in 0..<80 {
+            try await Task.sleep(for: .milliseconds(100))
+            progress.complete(count: 1)
+          }
+        } else if testMode == "stalled" {
+          holdModelProgress.beginDownload { progress.fractionCompleted }
+          try await Task.sleep(for: .seconds(3600))
         } else if testMode == "failure" {
           throw NSError(
             domain: "PintoModelPreparationTest", code: 1,
@@ -65,9 +154,11 @@ actor WallImageWorker {
       }
     #endif
     let request = HoldDetection.assetRequest()
-    if await request.assetStatus != .ready {
-      try await request.downloadAssets()
-    }
+    let status = await request.assetStatus
+    logger.notice("Model asset status: \(String(describing: status), privacy: .public)")
+    guard status != .ready else { return }
+    holdModelProgress.beginDownload { progress.fractionCompleted }
+    try await request.downloadAssets(progress: progress.subprogress(assigningCount: 100))
   }
 
   func editorPreview(data: Data) throws -> UIImage {
@@ -109,12 +200,50 @@ actor WallImageWorker {
   ) async throws -> Hold? {
     try Task.checkCancellation()
     if #available(iOS 27, *) {
-      try await prepareHoldModel()
+      guard try await waitForHoldModel() else {
+        try Task.checkCancellation()
+        return try LegacyHoldDetection.detect(
+          image: image, position: position, style: style, shape: shape)
+      }
+      try Task.checkCancellation()
+      return try await detectWithinLimit(
+        in: image, at: position, style: style, shape: shape)
     }
-    try Task.checkCancellation()
     return try await HoldDetection.detect(
       image: image, position: position, style: style, shape: shape)
   }
+
+  @available(iOS 27, *)
+  private func detectWithinLimit(
+    in image: UIImage, at position: WallPoint, style: MarkStyle, shape: HoldShape?
+  ) async throws -> Hold? {
+    // Don't wait again, or pile up more Vision work, while a timed-out detection is still stuck.
+    if !runningDetections.values.contains(true) {
+      let id = UUID()
+      runningDetections[id] = false
+      let result: Hold?? = try await Self.value(
+        stallLimit: Self.holdDetectionLimit, progress: HoldModelProgress()
+      ) {
+        do {
+          let hold = try await HoldDetection.detect(
+            image: image, position: position, style: style, shape: shape)
+          await self.detectionReturned(id)
+          return hold
+        } catch {
+          await self.detectionReturned(id)
+          throw error
+        }
+      }
+      if let hold = result { return hold }
+      if runningDetections[id] != nil { runningDetections[id] = true }
+      Self.logger.error("Hold detection timed out; using the legacy detector")
+    }
+    try Task.checkCancellation()
+    return try LegacyHoldDetection.detect(
+      image: image, position: position, style: style, shape: shape)
+  }
+
+  private func detectionReturned(_ id: UUID) { runningDetections[id] = nil }
 
   @concurrent
   static func writeHEIC(image: UIImage, content: WallContent, to url: URL) async throws {

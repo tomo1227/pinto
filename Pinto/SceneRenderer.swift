@@ -340,9 +340,7 @@ enum SceneRenderer {
     }
 
     let path = stampPath(in: rect, design: stamp.kind.design)
-    let outline =
-      stamp.kind.design == .flameFrame
-      ? "#A64026" : stamp.kind.usesDarkText ? "#7C5B0A" : "#1C2732"
+    let outline = stamp.kind.outlineColor
     UIColor(hex: stamp.kind.color).setFill()
     path.fill()
     UIColor(hex: outline).setStroke()
@@ -356,7 +354,7 @@ enum SceneRenderer {
       .font: font,
       .foregroundColor: foreground,
       .strokeColor: UIColor(hex: outline),
-      .strokeWidth: -7.0,
+      .strokeWidth: stamp.kind.outlinesText ? -7.0 : 0.0,
     ]
     let center = stampTextCenter(in: rect, design: stamp.kind.design)
     drawStampTitle(title, centeredAt: center, attributes: attributes)
