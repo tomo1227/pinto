@@ -82,6 +82,8 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
   case japaneseOneShot, japaneseOnSight, japaneseNice
   case englishAnyFeet, japaneseKante
   case arrow, mushroom
+  case gradeNidan, gradeShodan
+  case gradeKyu1, gradeKyu2, gradeKyu3, gradeKyu4, gradeKyu5, gradeKyu6
 
   var id: Self { self }
 
@@ -102,6 +104,14 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     case .japaneseKante: return "カンテ\nあり"
     case .arrow: return "→"
     case .mushroom: return "🍄"
+    case .gradeNidan: return "二段"
+    case .gradeShodan: return "初段"
+    case .gradeKyu1: return "1級"
+    case .gradeKyu2: return "2級"
+    case .gradeKyu3: return "3級"
+    case .gradeKyu4: return "4級"
+    case .gradeKyu5: return "5級"
+    case .gradeKyu6: return "6級"
     }
   }
 
@@ -125,6 +135,9 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     case .englishAnyFeet: return .tag
     case .japaneseKante: return .speech
     case .arrow, .mushroom: return .none
+    case .gradeNidan, .gradeShodan: return .pill
+    case .gradeKyu1, .gradeKyu2, .gradeKyu3, .gradeKyu4, .gradeKyu5, .gradeKyu6:
+      return .pill
     }
   }
 
@@ -138,12 +151,33 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     case .japaneseNice: return "#E66C79"
     case .englishAnyFeet: return "#2589C7"
     case .japaneseKante: return "#7654A6"
+    case .gradeNidan, .gradeShodan: return "#3A4652"
+    case .gradeKyu1, .gradeKyu2: return "#F7F5EF"
+    case .gradeKyu3, .gradeKyu4: return "#F2D13D"
+    case .gradeKyu5, .gradeKyu6: return "#2589C7"
     }
   }
 
   var usesDarkText: Bool {
     self == .japaneseFight || self == .englishFight || self == .japaneseOneShot
       || self == .japaneseCrux || self == .englishCrux
+      || self == .gradeKyu1 || self == .gradeKyu2 || self == .gradeKyu3 || self == .gradeKyu4
+  }
+
+  /// 小さな濃色の漢字は縁取るとつぶれるため、文字の縁取りを省く。
+  var outlinesText: Bool {
+    switch self {
+    case .gradeKyu1, .gradeKyu2, .gradeKyu3, .gradeKyu4: return false
+    default: return true
+    }
+  }
+
+  var outlineColor: String {
+    switch self {
+    case .japaneseCrux, .englishCrux: return "#A64026"
+    case .gradeKyu1, .gradeKyu2: return "#1C2732"
+    default: return usesDarkText ? "#7C5B0A" : "#1C2732"
+    }
   }
 }
 

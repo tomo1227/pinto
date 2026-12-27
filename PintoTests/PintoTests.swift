@@ -625,6 +625,7 @@ final class PintoTests: XCTestCase {
       [
         "スタート", "ゴール", "核心", "Start", "Goal", "Crux", "がんば！", "Fight!",
         "一撃!?", "オンサイト!!", "ナイス!", "Any\nFeet", "カンテ\nあり", "→", "🍄",
+        "二段", "初段", "1級", "2級", "3級", "4級", "5級", "6級",
       ])
     XCTAssertGreaterThan(Set(WallStampKind.allCases.map(\.design)).count, 4)
     XCTAssertEqual(WallStampKind.japaneseCrux.design, .flameFrame)
