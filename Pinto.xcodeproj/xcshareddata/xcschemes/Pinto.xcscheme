@@ -70,6 +70,18 @@
             ReferencedContainer = "container:Pinto.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <EnvironmentVariables>
+         <EnvironmentVariable
+            key = "PINTO_IMAGE_EXPORT_UI_TEST"
+            value = "1"
+            isEnabled = "NO">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "PINTO_MODEL_DOWNLOAD_UI_TEST"
+            value = "progress"
+            isEnabled = "NO">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"
