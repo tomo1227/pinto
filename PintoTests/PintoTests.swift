@@ -9,6 +9,41 @@ import XCTest
 
 @testable import Pinto
 
+struct UpdateNoticeTests {
+  private let releases = ["2.10.0": ["変更点"]]
+
+  @Test(
+    arguments: [
+      // 前回のバージョン, 既存データの有無, 現在のバージョン, 通知するか
+      ("2.9.0", true, "2.10.0", true),
+      (nil, true, "2.10.0", true),
+      (nil, false, "2.10.0", false),
+      ("2.10.0", true, "2.10.0", false),
+      ("2.11.0", true, "2.10.0", false),
+      ("2.10.0", true, "2.10.1", false),
+    ] as [(String?, Bool, String, Bool)])
+  func notifiesOnlyAfterUpdate(
+    lastSeen: String?, hasExistingData: Bool, current: String, notifies: Bool
+  ) throws {
+    let suite = "UpdateNoticeTests-\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    defaults.set(lastSeen, forKey: UpdateNoticeStore.versionKey)
+    let store = UpdateNoticeStore(
+      defaults: defaults, currentVersion: current, releases: releases)
+
+    let notice = store.pendingNotice(hasExistingData: hasExistingData)
+    #expect((notice != nil) == notifies)
+    if notifies {
+      // 閉じる前に終了した場合は、次の起動でもう一度表示する。
+      #expect(store.pendingNotice(hasExistingData: true) == notice)
+      store.markSeen()
+    }
+    #expect(defaults.string(forKey: UpdateNoticeStore.versionKey) == current)
+    #expect(store.pendingNotice(hasExistingData: true) == nil)
+  }
+}
+
 struct LegacyHoldDetectionTests {
   @Test
   func detectsOffCenterHoldAndRejectsFlatWall() async throws {

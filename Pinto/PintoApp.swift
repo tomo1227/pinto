@@ -9,6 +9,14 @@ import SwiftUI
 @MainActor
 struct PintoApp: App {
   @StateObject private var store = WallStore()
+  @State private var updateNotice: UpdateNotice?
+
+  init() {
+    // WallStore が保存先のフォルダを作成する前に判定する。
+    _updateNotice = State(
+      initialValue: UpdateNoticeStore().pendingNotice(
+        hasExistingData: WallFiles.defaultDirectoryExists))
+  }
 
   var body: some Scene {
     WindowGroup {
@@ -39,9 +47,9 @@ struct PintoApp: App {
   @ViewBuilder
   private var appStartup: some View {
     if #available(iOS 27, *) {
-      ModelPreparationView()
+      ModelPreparationView(updateNotice: $updateNotice)
     } else {
-      StartupView()
+      StartupView(updateNotice: $updateNotice)
     }
   }
 
@@ -60,6 +68,7 @@ struct PintoApp: App {
 
 @available(iOS 27, *)
 private struct ModelPreparationView: View {
+  @Binding var updateNotice: UpdateNotice?
   @Environment(\.scenePhase) private var scenePhase
   private let logger = Logger(subsystem: "com.tomokiota.pinto", category: "ModelPreparation")
 
@@ -82,20 +91,34 @@ private struct ModelPreparationView: View {
       if ProcessInfo.processInfo.environment["PINTO_IMAGE_EXPORT_UI_TEST"] == "1" {
         DebugImageExportScene()
       } else {
-        StartupView()
+        StartupView(updateNotice: $updateNotice)
       }
     #else
-      StartupView()
+      StartupView(updateNotice: $updateNotice)
     #endif
   }
 }
 
 private struct StartupView: View {
+  @Binding var updateNotice: UpdateNotice?
+  @EnvironmentObject private var store: WallStore
+  @Environment(\.openURL) private var openURL
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var finished = false
   @State private var routeDrawn = false
 
   private var showingIntro: Bool { !reduceMotion && !finished }
+
+  /// 起動演出や読み込みエラーのアラートと重ならないように表示する。
+  private var showingUpdateNotice: Binding<Bool> {
+    Binding(
+      get: { updateNotice != nil && finished && store.ready && store.errorMessage == nil },
+      set: { showing in
+        guard !showing, updateNotice != nil else { return }
+        UpdateNoticeStore().markSeen()
+        updateNotice = nil
+      })
+  }
 
   var body: some View {
     LibraryView()
@@ -115,6 +138,15 @@ private struct StartupView: View {
           .ignoresSafeArea()
           .transition(.opacity)
         }
+      }
+      .alert(
+        "Pinto \(updateNotice?.version ?? "") にアップデートしました",
+        isPresented: showingUpdateNotice, presenting: updateNotice
+      ) { _ in
+        Button("リリースノートを見る") { openURL(UpdateNotice.releaseNotesURL) }
+        Button("閉じる", role: .cancel) {}
+      } message: { notice in
+        Text(notice.message)
       }
       .task(id: reduceMotion) {
         guard !finished else { return }
