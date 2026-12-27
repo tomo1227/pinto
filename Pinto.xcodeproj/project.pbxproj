@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		03EA9F6E9CC142C59BD6DFA7 /* LibraryWallCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0922896CE8704C5F839F572F /* LibraryWallCard.swift */; };
 		05231400DDE5492B946E7374 /* NewWallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3B223804F240388722ACDD /* NewWallView.swift */; };
+		14918142464D3252B2C4E739 /* HoldDetectionProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1691753C6276A9C8C8F544B7 /* HoldDetectionProgressView.swift */; };
 		18BFDD202EF14F32A73544D7 /* UserManualEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F4E7899504844718343C3F1 /* UserManualEntryView.swift */; };
 		1CBD99355FF94F14953E4ECF /* LibraryFilterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F55ACAD7174B93A4A3C0B6 /* LibraryFilterView.swift */; };
 		233909094157461EBF897BA6 /* EditorColorPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 818750F670DF4FB093305BD0 /* EditorColorPalette.swift */; };
@@ -26,8 +27,6 @@
 		A10000000000000000000003 /* WallStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* WallStore.swift */; };
 		A10000000000000000000004 /* SceneRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* SceneRenderer.swift */; };
 		A10000000000000000000005 /* HoldDetection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* HoldDetection.swift */; };
-		14918142464D3252B2C4E739 /* HoldDetectionProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1691753C6276A9C8C8F544B7 /* HoldDetectionProgressView.swift */; };
-		D9CA6BB0F73EB08A0633FC00 /* HoldModelProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865138E0988B8CF4C715F372 /* HoldModelProgress.swift */; };
 		A10000000000000000000006 /* EditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* EditorModel.swift */; };
 		A10000000000000000000007 /* WallCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* WallCanvas.swift */; };
 		A10000000000000000000008 /* EditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* EditorView.swift */; };
@@ -41,12 +40,14 @@
 		A10000000000000000000010 /* WallImageWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* WallImageWorker.swift */; };
 		A1000000000000000000002F /* LegacyHoldDetection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F /* LegacyHoldDetection.swift */; };
 		A107CAC78B614AD9AF313CE5 /* EditorSliderRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4415297065C244FFA975811A /* EditorSliderRow.swift */; };
+		A238AA85922227E867A4F095 /* test.PNG in Resources */ = {isa = PBXBuildFile; fileRef = 7119E2F4506F737C89298C8C /* test.PNG */; };
 		B10000000000000000000001 /* ExportedImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* ExportedImage.swift */; };
 		B10000000000000000000002 /* EditorImageExportButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* EditorImageExportButtons.swift */; };
 		B10000000000000000000003 /* DebugImageExportScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* DebugImageExportScene.swift */; };
 		B10000000000000000000004 /* ImageExportUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* ImageExportUITests.swift */; };
 		B793DA8ED5574E7A9B700A69 /* WallThumbnail.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8CCBFD600CC4227A140FEAD /* WallThumbnail.swift */; };
 		CEF903823E114D7782F33664 /* ResettableSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F703C6B9B54ADDAAE45053 /* ResettableSlider.swift */; };
+		D9CA6BB0F73EB08A0633FC00 /* HoldModelProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865138E0988B8CF4C715F372 /* HoldModelProgress.swift */; };
 		DDF2ECDB47014468AD9EBC61 /* EditorControlsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC501865FF8749D4BB3D5E2D /* EditorControlsPanel.swift */; };
 		DF4403CA36854EA3AA4866C5 /* EditorToolControlsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 819957F4BA42445EA0641D84 /* EditorToolControlsPanel.swift */; };
 		FDEF1672F2D44270AC150BC5 /* EditorControlLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66AD6E5FBEFB4538A6459D0F /* EditorControlLabel.swift */; };
@@ -67,12 +68,15 @@
 		08344693AB9744B9A1BC6D72 /* EditorDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorDestination.swift; sourceTree = "<group>"; };
 		0914A0A41F1A4E36B0CF4DD9 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		0922896CE8704C5F839F572F /* LibraryWallCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryWallCard.swift; sourceTree = "<group>"; };
+		1691753C6276A9C8C8F544B7 /* HoldDetectionProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldDetectionProgressView.swift; sourceTree = "<group>"; };
 		4415297065C244FFA975811A /* EditorSliderRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorSliderRow.swift; sourceTree = "<group>"; };
 		4AC4D304289E447BBE39588A /* ImageShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageShareSheet.swift; sourceTree = "<group>"; };
 		66AD6E5FBEFB4538A6459D0F /* EditorControlLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorControlLabel.swift; sourceTree = "<group>"; };
+		7119E2F4506F737C89298C8C /* test.PNG */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = test.PNG; path = DebugResources/test.PNG; sourceTree = "<group>"; };
 		7F3B223804F240388722ACDD /* NewWallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewWallView.swift; sourceTree = "<group>"; };
 		818750F670DF4FB093305BD0 /* EditorColorPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorColorPalette.swift; sourceTree = "<group>"; };
 		819957F4BA42445EA0641D84 /* EditorToolControlsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorToolControlsPanel.swift; sourceTree = "<group>"; };
+		865138E0988B8CF4C715F372 /* HoldModelProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldModelProgress.swift; sourceTree = "<group>"; };
 		9F4E7899504844718343C3F1 /* UserManualEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserManualEntryView.swift; sourceTree = "<group>"; };
 		A0F703C6B9B54ADDAAE45053 /* ResettableSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResettableSlider.swift; sourceTree = "<group>"; };
 		A20000000000000000000001 /* PintoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PintoApp.swift; sourceTree = "<group>"; };
@@ -80,8 +84,6 @@
 		A20000000000000000000003 /* WallStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallStore.swift; sourceTree = "<group>"; };
 		A20000000000000000000004 /* SceneRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRenderer.swift; sourceTree = "<group>"; };
 		A20000000000000000000005 /* HoldDetection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldDetection.swift; sourceTree = "<group>"; };
-		1691753C6276A9C8C8F544B7 /* HoldDetectionProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldDetectionProgressView.swift; sourceTree = "<group>"; };
-		865138E0988B8CF4C715F372 /* HoldModelProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldModelProgress.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* EditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorModel.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* WallCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallCanvas.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* EditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorView.swift; sourceTree = "<group>"; };
@@ -185,6 +187,7 @@
 				A2000000000000000000000B /* Info.plist */,
 				A2000000000000000000000C /* PrivacyInfo.xcprivacy */,
 				A20000000000000000000010 /* Assets.xcassets */,
+				7119E2F4506F737C89298C8C /* test.PNG */,
 			);
 			path = Pinto;
 			sourceTree = "<group>";
@@ -320,6 +323,7 @@
 			files = (
 				A1000000000000000000000B /* PrivacyInfo.xcprivacy in Resources */,
 				A1000000000000000000000D /* Assets.xcassets in Resources */,
+				A238AA85922227E867A4F095 /* test.PNG in Resources */,
 				A1000000000000000000000E /* USER_GUIDE.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -534,6 +538,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = LLMM2L4997;
+				EXCLUDED_SOURCE_FILE_NAMES = test.PNG;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Pinto/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.sports";
