@@ -185,7 +185,7 @@ iOS 27 以降では、アプリの起動時に必要に応じてデータをダ�
 
 ## お知らせ
 
-Pinto の更新内容は [リリースノート](https://tomo1227.github.io/pinto-support/releases.html) で確認できます。
+アプリをアップデートした後、初めて起動したときに、主な更新内容を表示します。過去の更新内容は [リリースノート](https://tomo1227.github.io/pinto-support/releases.html) で確認できます。
 
 ## お問い合わせ
 

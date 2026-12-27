@@ -42,14 +42,17 @@ struct WallFiles {
   let directory: URL
 
   init(directory: URL? = nil) throws {
-    self.directory =
-      try directory
-      ?? FileManager.default
-      .url(
-        for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
-      )
-      .appendingPathComponent("Pinto", isDirectory: true)
+    self.directory = directory ?? Self.defaultDirectory
     try FileManager.default.createDirectory(at: self.directory, withIntermediateDirectories: true)
+  }
+
+  static var defaultDirectory: URL {
+    URL.applicationSupportDirectory.appendingPathComponent("Pinto", isDirectory: true)
+  }
+
+  /// 起動したことのある端末では、課題が0件でも保存先のフォルダが残っている。
+  static var defaultDirectoryExists: Bool {
+    FileManager.default.fileExists(atPath: defaultDirectory.path)
   }
 
   func url(for id: UUID) -> URL {
