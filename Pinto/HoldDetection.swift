@@ -86,6 +86,10 @@ enum HoldDetection {
           try await Task.sleep(for: .seconds(3))
           return nil
         }
+        if testMode == "detection-stalled" {
+          // Ignore cancellation, as a stuck Vision request would.
+          await Task { try? await Task.sleep(for: .seconds(3600)) }.value
+        }
         return nil
       }
     #endif

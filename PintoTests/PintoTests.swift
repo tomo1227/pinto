@@ -3082,6 +3082,51 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(pixel(oval, x: 350, y: 360), white)
   }
 
+  func testWaitEndsOnStallWhenOperationIgnoresCancellation() async throws {
+    let (stalled, release) = AsyncStream<Void>.makeStream()
+    defer { release.finish() }
+    let work = Task { for await _ in stalled {} }
+    let finished = try await WallImageWorker.finishes(
+      stallLimit: .milliseconds(50), progress: HoldModelProgress(), pollInterval: .milliseconds(10)
+    ) { await work.value }
+    XCTAssertFalse(finished)
+  }
+
+  func testWaitContinuesWhileDownloadAdvances() async throws {
+    let progress = HoldModelProgress()
+    let start = ContinuousClock.now
+    progress.beginDownload { min(1, (ContinuousClock.now - start) / .seconds(2)) }
+    let finished = try await WallImageWorker.finishes(
+      stallLimit: .milliseconds(200), progress: progress, pollInterval: .milliseconds(20)
+    ) { try await Task.sleep(for: .seconds(1)) }
+    XCTAssertTrue(finished)
+  }
+
+  func testWaitEndsWhenSkipped() async throws {
+    let progress = HoldModelProgress()
+    let finished = try await WallImageWorker.finishes(
+      stallLimit: .seconds(60), progress: progress, pollInterval: .milliseconds(10)
+    ) {
+      progress.skipWaiting()
+      try await Task.sleep(for: .seconds(5))
+    }
+    XCTAssertFalse(finished)
+  }
+
+  func testWaitReportsCompletionAndPropagatesFailure() async throws {
+    let progress = HoldModelProgress()
+    let finished = try await WallImageWorker.finishes(
+      stallLimit: .seconds(5), progress: progress
+    ) {}
+    XCTAssertTrue(finished)
+    do {
+      _ = try await WallImageWorker.finishes(stallLimit: .seconds(5), progress: progress) {
+        throw PintoError.invalidImage
+      }
+      XCTFail("Expected the operation's error")
+    } catch PintoError.invalidImage {}
+  }
+
   func testCancelledHoldPlacementDoesNotChangeDocument() async throws {
     let model = try EditorModel(document: makeDocument())
     let original = model.content

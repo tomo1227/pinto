@@ -26,6 +26,8 @@
 		A10000000000000000000003 /* WallStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* WallStore.swift */; };
 		A10000000000000000000004 /* SceneRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* SceneRenderer.swift */; };
 		A10000000000000000000005 /* HoldDetection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* HoldDetection.swift */; };
+		14918142464D3252B2C4E739 /* HoldDetectionProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1691753C6276A9C8C8F544B7 /* HoldDetectionProgressView.swift */; };
+		D9CA6BB0F73EB08A0633FC00 /* HoldModelProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865138E0988B8CF4C715F372 /* HoldModelProgress.swift */; };
 		A10000000000000000000006 /* EditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* EditorModel.swift */; };
 		A10000000000000000000007 /* WallCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* WallCanvas.swift */; };
 		A10000000000000000000008 /* EditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* EditorView.swift */; };
@@ -78,6 +80,8 @@
 		A20000000000000000000003 /* WallStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallStore.swift; sourceTree = "<group>"; };
 		A20000000000000000000004 /* SceneRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRenderer.swift; sourceTree = "<group>"; };
 		A20000000000000000000005 /* HoldDetection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldDetection.swift; sourceTree = "<group>"; };
+		1691753C6276A9C8C8F544B7 /* HoldDetectionProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldDetectionProgressView.swift; sourceTree = "<group>"; };
+		865138E0988B8CF4C715F372 /* HoldModelProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoldModelProgress.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* EditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorModel.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* WallCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallCanvas.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* EditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorView.swift; sourceTree = "<group>"; };
@@ -148,6 +152,8 @@
 				A20000000000000000000012 /* WallThumbnailCache.swift */,
 				A20000000000000000000013 /* WallImageWorker.swift */,
 				A20000000000000000000005 /* HoldDetection.swift */,
+				1691753C6276A9C8C8F544B7 /* HoldDetectionProgressView.swift */,
+				865138E0988B8CF4C715F372 /* HoldModelProgress.swift */,
 				A2000000000000000000002F /* LegacyHoldDetection.swift */,
 				A20000000000000000000006 /* EditorModel.swift */,
 				A20000000000000000000007 /* WallCanvas.swift */,
@@ -340,6 +346,8 @@
 				A1000000000000000000000F /* WallThumbnailCache.swift in Sources */,
 				A10000000000000000000010 /* WallImageWorker.swift in Sources */,
 				A10000000000000000000005 /* HoldDetection.swift in Sources */,
+				14918142464D3252B2C4E739 /* HoldDetectionProgressView.swift in Sources */,
+				D9CA6BB0F73EB08A0633FC00 /* HoldModelProgress.swift in Sources */,
 				A1000000000000000000002F /* LegacyHoldDetection.swift in Sources */,
 				A10000000000000000000006 /* EditorModel.swift in Sources */,
 				A10000000000000000000007 /* WallCanvas.swift in Sources */,

@@ -39,6 +39,8 @@ final class ImageExportUITests: XCTestCase {
     let progress = app.descendants(matching: .any)["hold-detection-progress"]
     XCTAssertTrue(progress.waitForExistence(timeout: 10))
     XCTAssertFalse(app.staticTexts["アプリの準備中"].exists)
+    let download = app.descendants(matching: .any)["model-download-progress"].firstMatch
+    XCTAssertTrue(download.waitForExistence(timeout: 5))
     XCTAssertTrue(progress.waitForNonExistence(timeout: 15))
     let undo = app.buttons["元に戻す"]
     let enabled = XCTNSPredicateExpectation(
@@ -65,6 +67,75 @@ final class ImageExportUITests: XCTestCase {
     let enabled = XCTNSPredicateExpectation(
       predicate: NSPredicate(format: "enabled == true"), object: undo)
     XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed)
+  }
+
+  func testStalledPreparationFallsBackAndStopsShowingProgress() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchEnvironment["PINTO_MODEL_DOWNLOAD_UI_TEST"] = "stalled"
+    app.launchEnvironment["PINTO_IMAGE_EXPORT_UI_TEST"] = "1"
+    app.launch()
+    defer { app.terminate() }
+
+    XCTAssertTrue(app.buttons["課題の設定"].waitForExistence(timeout: 10))
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
+    let progress = app.descendants(matching: .any)["hold-detection-progress"]
+    XCTAssertTrue(progress.waitForExistence(timeout: 10))
+    XCTAssertTrue(progress.waitForNonExistence(timeout: 35))
+    XCTAssertFalse(app.alerts["処理できませんでした"].exists)
+    let undo = app.buttons["元に戻す"]
+    XCTAssertTrue(undo.isEnabled)
+
+    undo.tap()
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
+    let enabled = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "enabled == true"), object: undo)
+    XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 5), .completed)
+  }
+
+  func testStalledDetectionFallsBackAndDoesNotWaitAgain() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchEnvironment["PINTO_MODEL_DOWNLOAD_UI_TEST"] = "detection-stalled"
+    app.launchEnvironment["PINTO_IMAGE_EXPORT_UI_TEST"] = "1"
+    app.launch()
+    defer { app.terminate() }
+
+    XCTAssertTrue(app.buttons["課題の設定"].waitForExistence(timeout: 10))
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
+    let progress = app.descendants(matching: .any)["hold-detection-progress"]
+    XCTAssertTrue(progress.waitForExistence(timeout: 10))
+    XCTAssertTrue(progress.waitForNonExistence(timeout: 20))
+    XCTAssertFalse(app.alerts["処理できませんでした"].exists)
+    let undo = app.buttons["元に戻す"]
+    XCTAssertTrue(undo.isEnabled)
+
+    undo.tap()
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
+    let enabled = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "enabled == true"), object: undo)
+    XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 5), .completed)
+  }
+
+  func testUserCanSkipStalledPreparation() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchEnvironment["PINTO_MODEL_DOWNLOAD_UI_TEST"] = "stalled"
+    app.launchEnvironment["PINTO_IMAGE_EXPORT_UI_TEST"] = "1"
+    app.launch()
+    defer { app.terminate() }
+
+    XCTAssertTrue(app.buttons["課題の設定"].waitForExistence(timeout: 10))
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
+    let skip = app.buttons["簡易検出で続ける"]
+    XCTAssertTrue(skip.waitForExistence(timeout: 10))
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
+    skip.tap()
+    let progress = app.descendants(matching: .any)["hold-detection-progress"]
+    XCTAssertTrue(progress.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["元に戻す"].isEnabled)
   }
 
   func testPreparationFailureShowsErrorAndAllowsRetry() {
