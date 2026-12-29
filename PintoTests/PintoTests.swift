@@ -3036,7 +3036,15 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(preview.size, CGSize(width: 1280, height: 2560))
     let model = try EditorModel(document: document, preview: preview)
     XCTAssertTrue(model.displayImage(forPixelSize: CGSize(width: 600, height: 1200)) === preview)
-    XCTAssertTrue(model.displayImage(forPixelSize: originalSize) === model.image)
+    let decoded = expectation(description: "The original is decoded in the background")
+    let observation = model.objectWillChange.sink { decoded.fulfill() }
+    defer { observation.cancel() }
+    XCTAssertTrue(model.displayImage(forPixelSize: originalSize) === preview)
+    await fulfillment(of: [decoded], timeout: 10)
+    let original = model.displayImage(forPixelSize: originalSize)
+    XCTAssertFalse(original === preview)
+    XCTAssertEqual(original.size, originalSize)
+    XCTAssertTrue(model.displayImage(forPixelSize: originalSize) === original)
     XCTAssertTrue(model.displayImage(forPixelSize: CGSize(width: 600, height: 1200)) === preview)
   }
 

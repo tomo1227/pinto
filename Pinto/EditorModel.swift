@@ -57,6 +57,8 @@ final class EditorModel: ObservableObject {
   private(set) var activeDoodle: WallDoodle?
   let image: UIImage
   private var preview: UIImage
+  private var decodedOriginal: UIImage?
+  private var originalDecoding: Task<Void, Never>?
   private(set) var document: WallDocument
   private(set) var initialTextDraft = ""
   private var gestureStart: WallContent?
@@ -79,8 +81,25 @@ final class EditorModel: ObservableObject {
   func displayImage(forPixelSize size: CGSize) -> UIImage {
     let previewPixels = max(preview.size.width, preview.size.height) * preview.scale
     let originalPixels = max(image.size.width, image.size.height) * image.scale
-    return originalPixels > previewPixels && max(size.width, size.height) > previewPixels
-      ? image : preview
+    guard originalPixels > previewPixels, max(size.width, size.height) > previewPixels else {
+      decodedOriginal = nil
+      return preview
+    }
+    if let decodedOriginal { return decodedOriginal }
+    decodeOriginal()
+    return preview
+  }
+
+  /// Drawing the undecoded original would decode the whole photo on the main thread.
+  private func decodeOriginal() {
+    guard originalDecoding == nil else { return }
+    originalDecoding = Task { [weak self, image] in
+      let decoded = await image.byPreparingForDisplay()
+      guard let self else { return }
+      originalDecoding = nil
+      objectWillChange.send()
+      decodedOriginal = decoded ?? image
+    }
   }
 
   var dirty: Bool { content != savedContent }
