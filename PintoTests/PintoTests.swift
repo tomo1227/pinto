@@ -3158,6 +3158,17 @@ final class PintoTests: XCTestCase {
     }
   }
 
+  func testRegisteredPhotosAreDownsampledOnlyAboveTheStoredLimit() throws {
+    for (size, expected) in [
+      (CGSize(width: 3024, height: 4032), CGSize(width: 3024, height: 4032)),
+      (CGSize(width: 6144, height: 8192), CGSize(width: 3072, height: 4096)),
+    ] {
+      let stored = try XCTUnwrap(UIImage(data: image(size: size).normalizedPNG()))
+      XCTAssertEqual(stored.size, expected)
+      XCTAssertEqual(stored.scale, 1)
+    }
+  }
+
   func testEditorUsesDownsampledPreviewUntilOriginalPixelsAreNeeded() async throws {
     let originalSize = CGSize(width: 1400, height: 2800)
     let document = WallDocument(
