@@ -433,17 +433,34 @@ enum SceneRenderer {
     context.restoreGState()
   }
 
+  static func doodleLineWidth(_ doodle: WallDoodle, size: CGSize) -> CGFloat {
+    max(1, CGFloat(doodle.width) * markUnit(for: size))
+  }
+
   static func drawDoodle(_ doodle: WallDoodle, size: CGSize, context: CGContext) {
     guard let first = doodle.points.first else { return }
     let path = UIBezierPath()
-    path.move(to: point(first, in: size))
-    for position in doodle.points.dropFirst() {
-      path.addLine(to: point(position, in: size))
-    }
     path.lineCapStyle = .round
     path.lineJoinStyle = .round
+    path.lineWidth = doodleLineWidth(doodle, size: size)
+    // Stroking is the slow part, so skip the segments outside the area being redrawn.
+    let visible = context.boundingBoxOfClipPath.insetBy(
+      dx: -path.lineWidth / 2 - 1, dy: -path.lineWidth / 2 - 1)
+    var start = point(first, in: size)
+    var connected = false
+    for position in doodle.points.dropFirst() {
+      let end = point(position, in: size)
+      let isVisible =
+        max(start.x, end.x) >= visible.minX && min(start.x, end.x) <= visible.maxX
+        && max(start.y, end.y) >= visible.minY && min(start.y, end.y) <= visible.maxY
+      if isVisible {
+        if !connected { path.move(to: start) }
+        path.addLine(to: end)
+      }
+      connected = isVisible
+      start = end
+    }
     UIColor(hex: doodle.color).setStroke()
-    path.lineWidth = max(1, CGFloat(doodle.width) * markUnit(for: size))
     path.stroke()
     if doodle.points.count == 1 {
       UIColor(hex: doodle.color).setFill()

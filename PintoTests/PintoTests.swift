@@ -856,6 +856,54 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.content.doodles, [doodle])
   }
 
+  func testDrawingDoodleSegmentsMatchesRedrawingTheWholeDoodle() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .text
+    model.isDoodling = true
+    model.content.textStyle.color = "#E55050"
+    model.content.textStyle.width = 12
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let overlay = try XCTUnwrap(
+      canvas.subviews.last { !($0 is UIControl) && $0.bounds.size == canvas.bounds.size })
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    func snapshot() -> UIImage {
+      UIGraphicsImageRenderer(size: canvas.bounds.size, format: format).image {
+        overlay.layer.render(in: $0.cgContext)
+      }
+    }
+
+    let gesture = SimulatedPan()
+    gesture.testState = .began
+    gesture.testLocation = CGPoint(x: 500, y: 400)
+    canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+    overlay.layer.displayIfNeeded()
+    gesture.testState = .changed
+    // The loops cross themselves, so earlier segments run through later redrawn areas.
+    for step in 1...120 {
+      let angle = Double(step) * .pi / 20
+      let radius = 200 - Double(step)
+      gesture.testLocation = CGPoint(
+        x: 300 + cos(angle) * radius, y: 400 + sin(angle * 2) * radius)
+      canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+      overlay.layer.displayIfNeeded()
+    }
+    let incremental = snapshot()
+    overlay.setNeedsDisplay()
+    overlay.layer.displayIfNeeded()
+    let whole = snapshot()
+    XCTAssertNotEqual(
+      whole.pngData(),
+      UIGraphicsImageRenderer(
+        size: canvas.bounds.size, format: format
+      ).image { _ in }.pngData())
+    let differences = zip(try rgba(incremental), try rgba(whole)).map { abs(Int($0) - Int($1)) }
+    // Antialiasing can round differently, but no part of the line may be missing.
+    XCTAssertLessThanOrEqual(try XCTUnwrap(differences.max()), 4)
+  }
+
   func testStampPinchSizePersistsRendersAndSupportsUndoRedo() throws {
     let document = try makeDocument()
     let model = try EditorModel(document: document)
@@ -3425,6 +3473,20 @@ final class PintoTests: XCTestCase {
         }
       }
     }
+  }
+
+  private func rgba(_ image: UIImage) throws -> [UInt8] {
+    let source = try XCTUnwrap(image.cgImage)
+    var bytes = [UInt8](repeating: 0, count: source.width * source.height * 4)
+    try bytes.withUnsafeMutableBytes { buffer in
+      let context = try XCTUnwrap(
+        CGContext(
+          data: buffer.baseAddress, width: source.width, height: source.height,
+          bitsPerComponent: 8, bytesPerRow: source.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+      context.draw(source, in: CGRect(x: 0, y: 0, width: source.width, height: source.height))
+    }
+    return bytes
   }
 
   private func pixel(_ image: UIImage, x: Int, y: Int) -> [UInt8] {

@@ -1001,9 +1001,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       return
     }
     if model.activeDoodle != nil {
-      if appendDoodlePoint(at: location) {
-        selectionOverlay.setNeedsDisplay()
-      }
+      if appendDoodlePoint(at: location) { redrawLastDoodleSegment() }
       return
     }
     guard let original = gestureOriginal else { return }
@@ -1117,6 +1115,18 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     guard model.activeDoodle?.points.last != point else { return false }
     model.appendDoodlePoint(point)
     return true
+  }
+
+  /// Redrawing the whole overlay for each point would slow down as the doodle grows.
+  private func redrawLastDoodleSegment() {
+    guard let doodle = model.activeDoodle else { return }
+    let points = doodle.points.suffix(2).map { CanvasViewport.canvasPoint($0, in: imageRect) }
+    guard let start = points.first, let end = points.last else { return }
+    let margin = SceneRenderer.doodleLineWidth(doodle, size: imageRect.size) / 2 + 2
+    let segment = CGRect(
+      x: min(start.x, end.x), y: min(start.y, end.y),
+      width: abs(end.x - start.x), height: abs(end.y - start.y))
+    selectionOverlay.setNeedsDisplay(segment.insetBy(dx: -margin, dy: -margin).integral)
   }
 
   private func selectionResizeScale(for handle: ResizeHandle, translation: CGPoint) -> CGSize {
