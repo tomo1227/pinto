@@ -2014,6 +2014,46 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(pixel(snapshot(), x: 440, y: 400), reference)
   }
 
+  func testCanvasPinchScalesDrawnAnnotationsAndRedrawsAtTheEnd() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.change {
+      $0.holds = [Hold(position: WallPoint(x: 0.5, y: 0.5), radiusX: 0.1, radiusY: 0.1)]
+    }
+    model.tool = .pan
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let overlay = try XCTUnwrap(canvas.subviews.first { $0.bounds.width > canvas.bounds.width })
+    let photo = try XCTUnwrap(canvas.subviews.first { $0 is UIImageView })
+
+    let pinch = SimulatedPinch()
+    func perform(_ state: UIGestureRecognizer.State, scale: CGFloat = 1) {
+      pinch.testState = state
+      pinch.testScale = scale
+      canvas.perform(NSSelectorFromString("pinched:"), with: pinch)
+    }
+    pinch.testLocation = CGPoint(x: 150, y: 300)
+    perform(.began)
+    perform(.changed, scale: 1.5)
+    XCTAssertEqual(overlay.transform.a, 1.5, accuracy: 0.001)
+    // The hold drawn at the center must stay on the same spot of the photo.
+    let hold = overlay.convert(CGPoint(x: 332, y: 432), to: canvas)
+    XCTAssertEqual(hold.x, photo.frame.midX, accuracy: 0.001)
+    XCTAssertEqual(hold.y, photo.frame.midY, accuracy: 0.001)
+
+    // Past twice the drawn size, the annotations are redrawn instead of getting blurrier.
+    perform(.changed, scale: 1.5)
+    XCTAssertEqual(overlay.transform, .identity)
+    // Zooming out reveals annotations outside the drawn area, so they are redrawn too.
+    perform(.changed, scale: 0.6)
+    XCTAssertEqual(overlay.transform, .identity)
+
+    perform(.changed, scale: 1.2)
+    XCTAssertEqual(overlay.transform.a, 1.2, accuracy: 0.001)
+    perform(.ended)
+    XCTAssertEqual(overlay.transform, .identity)
+  }
+
   func testResetViewportButtonStaysAtCanvasEdgeAndRestoresPanAndZoomWithoutEditing() async throws {
     let model = try EditorModel(document: makeDocument())
     model.content.autoDetectHolds = false
