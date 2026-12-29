@@ -42,6 +42,10 @@ enum CanvasInputMode: String, Equatable {
 
 @MainActor
 final class EditorModel: ObservableObject {
+  private enum SliderEdit {
+    case idle, started, recorded
+  }
+
   @Published var content: WallContent
   @Published var tool: EditorTool = .hold
   @Published var inputMode: CanvasInputMode = .tap
@@ -66,7 +70,8 @@ final class EditorModel: ObservableObject {
   private var gesturePreview: WallContent?
   private(set) var textPosition = WallPoint(x: 0.5, y: 0.5)
   private var editingTextID: UUID?
-  private var pendingTextFontSize: Double?
+  @Published private var pendingTextFontSize: Double?
+  private var sliderEdit = SliderEdit.idle
   private var saveTask: Task<Void, Error>?
 
   init(document: WallDocument, preview: UIImage? = nil) throws {
@@ -107,10 +112,33 @@ final class EditorModel: ObservableObject {
   var canRedo: Bool { !history.future.isEmpty }
 
   func change(_ update: (inout WallContent) -> Void) {
+    separateSliderEdit()
+    apply(update)
+  }
+
+  @discardableResult
+  private func apply(recordsHistory: Bool = true, _ update: (inout WallContent) -> Void) -> Bool {
     cancelGesture()
     let before = content
-    update(&content)
-    history.record(before, replacing: content)
+    var next = before
+    update(&next)
+    guard next != before else { return false }
+    content = next
+    if recordsHistory { history.record(before, replacing: next) }
+    return true
+  }
+
+  /// Style changes until `endSliderEdit()` become one undo step.
+  func beginSliderEdit() { sliderEdit = .started }
+
+  func endSliderEdit() {
+    if sliderEdit == .recorded { history.discardUnchangedStep(content) }
+    sliderEdit = .idle
+  }
+
+  /// Keeps an edit made during a slider drag, such as a detected hold, in its own undo step.
+  private func separateSliderEdit() {
+    if sliderEdit == .recorded { sliderEdit = .started }
   }
 
   var canvasContent: WallContent {
@@ -143,6 +171,7 @@ final class EditorModel: ObservableObject {
   }
 
   func undo() {
+    separateSliderEdit()
     cancelGesture()
     if let previous = history.undo(content) {
       content = previous
@@ -151,6 +180,7 @@ final class EditorModel: ObservableObject {
   }
 
   func redo() {
+    separateSliderEdit()
     cancelGesture()
     if let next = history.redo(content) {
       content = next
@@ -404,7 +434,7 @@ final class EditorModel: ObservableObject {
     if textPrompt, selection == nil, pendingTextFontSize != nil {
       pendingTextFontSize = style.fontSize
     }
-    change { content in
+    let changed = apply(recordsHistory: sliderEdit != .recorded) { content in
       if case .text(let id) = selection,
         let index = content.texts.firstIndex(where: { $0.id == id })
       {
@@ -421,6 +451,7 @@ final class EditorModel: ObservableObject {
         content.holdStyle = style
       }
     }
+    if changed, sliderEdit == .started { sliderEdit = .recorded }
   }
 
   func moveSelection(to point: WallPoint) {

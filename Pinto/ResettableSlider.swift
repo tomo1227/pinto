@@ -5,6 +5,7 @@ struct ResettableSlider: UIViewRepresentable {
   @Binding var value: Double
   let range: ClosedRange<Double>
   let onReset: () -> Void
+  let onEditingChanged: (Bool) -> Void
 
   func makeUIView(context: Context) -> ResettableSliderView {
     ResettableSliderView(frame: .zero)
@@ -16,6 +17,7 @@ struct ResettableSlider: UIViewRepresentable {
     slider.minimumValue = Float(range.lowerBound)
     slider.maximumValue = Float(range.upperBound)
     slider.onReset = onReset
+    slider.onEditingChanged = onEditingChanged
     let binding = $value
     slider.onValueChange = { binding.wrappedValue = $0 }
     let next = Float(value)
@@ -66,11 +68,15 @@ final class ResettableSliderView: UIView, UIGestureRecognizerDelegate {
 final class ResettableSliderControl: UISlider {
   var onValueChange: ((Double) -> Void)?
   var onReset: (() -> Void)?
+  var onEditingChanged: ((Bool) -> Void)?
 
   override init(frame: CGRect) {
     super.init(frame: frame)
     setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     addTarget(self, action: #selector(valueChanged), for: .valueChanged)
+    addTarget(self, action: #selector(editingBegan), for: .touchDown)
+    addTarget(
+      self, action: #selector(editingEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
     accessibilityCustomActions = [
       UIAccessibilityCustomAction(
         name: "初期値に戻す", target: self, selector: #selector(resetValue))
@@ -98,6 +104,10 @@ final class ResettableSliderControl: UISlider {
   @objc private func valueChanged() {
     onValueChange?(Double(value.rounded()))
   }
+
+  @objc private func editingBegan() { onEditingChanged?(true) }
+
+  @objc private func editingEnded() { onEditingChanged?(false) }
 
   @objc private func resetValue() -> Bool {
     guard let onReset else { return false }

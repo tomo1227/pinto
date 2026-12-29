@@ -1235,6 +1235,60 @@ final class PintoTests: XCTestCase {
     XCTAssertTrue(model.activeStyle.isBold)
   }
 
+  func testSliderDragIsOneUndoStepSeparateFromOtherEdits() throws {
+    let model = try EditorModel(document: makeDocument())
+    let slider = ResettableSliderControl(frame: CGRect(x: 0, y: 0, width: 240, height: 32))
+    slider.maximumValue = 20
+    slider.onValueChange = { value in model.updateStyle { $0.width = value } }
+    slider.onEditingChanged = { $0 ? model.beginSliderEdit() : model.endSliderEdit() }
+    func drag(_ values: [Float], during action: () -> Void = {}) {
+      slider.sendActions(for: .touchDown)
+      for (index, value) in values.enumerated() {
+        if index == values.count - 1 { action() }
+        slider.value = value
+        slider.sendActions(for: .valueChanged)
+      }
+      slider.sendActions(for: .touchUpInside)
+    }
+    let original = model.content
+
+    drag([9, 12, 16])
+    XCTAssertEqual(model.activeStyle.width, 16)
+    XCTAssertEqual(model.history.past, [original])
+    drag([10, 5])
+    XCTAssertEqual(model.history.past.count, 2)
+    model.undo()
+    XCTAssertEqual(model.activeStyle.width, 16)
+    model.undo()
+    XCTAssertEqual(model.content, original)
+
+    drag([9, 8])
+    XCTAssertFalse(model.canUndo, "Returning to the first value leaves nothing to undo")
+
+    drag([9, 12]) { model.change { $0.name = "途中の編集" } }
+    XCTAssertEqual(model.history.past.count, 3)
+    model.undo()
+    XCTAssertEqual(model.activeStyle.width, 9)
+    XCTAssertEqual(model.content.name, "途中の編集")
+  }
+
+  func testUnchangedStyleDoesNotRefreshTheEditor() throws {
+    let model = try EditorModel(document: makeDocument())
+    var refreshes = 0
+    let observation = model.objectWillChange.sink { refreshes += 1 }
+    defer { observation.cancel() }
+    model.updateStyle { $0.width = MarkStyle().width }
+    XCTAssertEqual(refreshes, 0)
+
+    // The draft's size can change while the saved text style stays the same.
+    model.tool = .text
+    model.promptText(at: WallPoint(x: 0.5, y: 0.5), fontSize: 60)
+    refreshes = 0
+    model.updateStyle { $0.fontSize = MarkStyle().fontSize }
+    XCTAssertEqual(model.activeStyle.fontSize, MarkStyle().fontSize)
+    XCTAssertGreaterThan(refreshes, 0)
+  }
+
   func testSliderDoubleTapTargetsCurrentThumbAndNormalChangesDoNotReset() async throws {
     let view = ResettableSliderView(frame: CGRect(x: 0, y: 0, width: 240, height: 32))
     let slider = view.slider

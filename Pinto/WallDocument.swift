@@ -362,6 +362,11 @@ struct EditHistory<Value: Equatable> {
     future.removeAll()
   }
 
+  /// Removes the last step if undoing it would change nothing.
+  mutating func discardUnchangedStep(_ current: Value) {
+    if past.last == current { past.removeLast() }
+  }
+
   mutating func undo(_ current: Value) -> Value? {
     guard let previous = past.popLast() else { return nil }
     future.append(current)
