@@ -3206,6 +3206,29 @@ final class PintoTests: XCTestCase {
     }
   }
 
+  func testCameraPreviewIsDownsampledAndUpright() async throws {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let sensor = UIGraphicsImageRenderer(
+      size: CGSize(width: 4000, height: 3000), format: format
+    ).image { renderer in
+      UIColor.white.setFill()
+      renderer.fill(CGRect(x: 0, y: 0, width: 4000, height: 3000))
+      UIColor.red.setFill()
+      renderer.fill(CGRect(x: 0, y: 0, width: 2000, height: 3000))
+    }
+    // A portrait photo stores landscape pixels, whose left half is the top of the photo.
+    let photo = UIImage(cgImage: try XCTUnwrap(sensor.cgImage), scale: 1, orientation: .right)
+    let preview = try await WallImageWorker.registrationPreview(of: photo)
+    XCTAssertEqual(preview.size, CGSize(width: 768, height: 1024))
+    XCTAssertEqual(preview.cgImage?.height, 1024)
+    XCTAssertLessThan(pixel(preview, x: 384, y: 200)[1], 100)
+    XCTAssertGreaterThan(pixel(preview, x: 384, y: 800)[1], 245)
+
+    let small = try await WallImageWorker.registrationPreview(of: image())
+    XCTAssertEqual(small.size, CGSize(width: 600, height: 800))
+  }
+
   func testRegisteredPhotosAreDownsampledOnlyAboveTheStoredLimit() throws {
     for (size, expected) in [
       (CGSize(width: 3024, height: 4032), CGSize(width: 3024, height: 4032)),
