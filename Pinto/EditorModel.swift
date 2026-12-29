@@ -42,6 +42,10 @@ enum CanvasInputMode: String, Equatable {
 
 @MainActor
 final class EditorModel: ObservableObject {
+  private enum SliderEdit {
+    case idle, started, recorded
+  }
+
   @Published var content: WallContent
   @Published var tool: EditorTool = .hold
   @Published var inputMode: CanvasInputMode = .tap
@@ -57,6 +61,8 @@ final class EditorModel: ObservableObject {
   private(set) var activeDoodle: WallDoodle?
   let image: UIImage
   private var preview: UIImage
+  private var decodedOriginal: UIImage?
+  private var originalDecoding: Task<Void, Never>?
   private(set) var document: WallDocument
   private(set) var initialTextDraft = ""
   private var gestureStart: WallContent?
@@ -64,7 +70,8 @@ final class EditorModel: ObservableObject {
   private var gesturePreview: WallContent?
   private(set) var textPosition = WallPoint(x: 0.5, y: 0.5)
   private var editingTextID: UUID?
-  private var pendingTextFontSize: Double?
+  @Published private var pendingTextFontSize: Double?
+  private var sliderEdit = SliderEdit.idle
   private var saveTask: Task<Void, Error>?
 
   init(document: WallDocument, preview: UIImage? = nil) throws {
@@ -79,8 +86,25 @@ final class EditorModel: ObservableObject {
   func displayImage(forPixelSize size: CGSize) -> UIImage {
     let previewPixels = max(preview.size.width, preview.size.height) * preview.scale
     let originalPixels = max(image.size.width, image.size.height) * image.scale
-    return originalPixels > previewPixels && max(size.width, size.height) > previewPixels
-      ? image : preview
+    guard originalPixels > previewPixels, max(size.width, size.height) > previewPixels else {
+      decodedOriginal = nil
+      return preview
+    }
+    if let decodedOriginal { return decodedOriginal }
+    decodeOriginal()
+    return preview
+  }
+
+  /// Drawing the undecoded original would decode the whole photo on the main thread.
+  private func decodeOriginal() {
+    guard originalDecoding == nil else { return }
+    originalDecoding = Task { [weak self, image] in
+      let decoded = await image.byPreparingForDisplay()
+      guard let self else { return }
+      originalDecoding = nil
+      objectWillChange.send()
+      decodedOriginal = decoded ?? image
+    }
   }
 
   var dirty: Bool { content != savedContent }
@@ -88,10 +112,33 @@ final class EditorModel: ObservableObject {
   var canRedo: Bool { !history.future.isEmpty }
 
   func change(_ update: (inout WallContent) -> Void) {
+    separateSliderEdit()
+    apply(update)
+  }
+
+  @discardableResult
+  private func apply(recordsHistory: Bool = true, _ update: (inout WallContent) -> Void) -> Bool {
     cancelGesture()
     let before = content
-    update(&content)
-    history.record(before, replacing: content)
+    var next = before
+    update(&next)
+    guard next != before else { return false }
+    content = next
+    if recordsHistory { history.record(before, replacing: next) }
+    return true
+  }
+
+  /// Style changes until `endSliderEdit()` become one undo step.
+  func beginSliderEdit() { sliderEdit = .started }
+
+  func endSliderEdit() {
+    if sliderEdit == .recorded { history.discardUnchangedStep(content) }
+    sliderEdit = .idle
+  }
+
+  /// Keeps an edit made during a slider drag, such as a detected hold, in its own undo step.
+  private func separateSliderEdit() {
+    if sliderEdit == .recorded { sliderEdit = .started }
   }
 
   var canvasContent: WallContent {
@@ -124,6 +171,7 @@ final class EditorModel: ObservableObject {
   }
 
   func undo() {
+    separateSliderEdit()
     cancelGesture()
     if let previous = history.undo(content) {
       content = previous
@@ -132,6 +180,7 @@ final class EditorModel: ObservableObject {
   }
 
   func redo() {
+    separateSliderEdit()
     cancelGesture()
     if let next = history.redo(content) {
       content = next
@@ -385,7 +434,7 @@ final class EditorModel: ObservableObject {
     if textPrompt, selection == nil, pendingTextFontSize != nil {
       pendingTextFontSize = style.fontSize
     }
-    change { content in
+    let changed = apply(recordsHistory: sliderEdit != .recorded) { content in
       if case .text(let id) = selection,
         let index = content.texts.firstIndex(where: { $0.id == id })
       {
@@ -402,6 +451,7 @@ final class EditorModel: ObservableObject {
         content.holdStyle = style
       }
     }
+    if changed, sliderEdit == .started { sliderEdit = .recorded }
   }
 
   func moveSelection(to point: WallPoint) {

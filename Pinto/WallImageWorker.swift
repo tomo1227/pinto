@@ -6,6 +6,7 @@ import os
 actor WallImageWorker {
   static let shared = WallImageWorker()
   static let editorPreviewMaxPixels = 2560
+  private static let registrationPreviewMaxPixels = 1024
   private static let logger = Logger(subsystem: "com.tomokiota.pinto", category: "ModelPreparation")
 
   static let holdModelProgress = HoldModelProgress()
@@ -173,9 +174,25 @@ actor WallImageWorker {
   }
 
   func registrationImages(data: Data) throws -> (original: UIImage, preview: UIImage) {
-    let preview = try Self.downsample(data: data, maxPixels: 1024)
+    let preview = try Self.downsample(data: data, maxPixels: Self.registrationPreviewMaxPixels)
     guard let original = UIImage(data: data) else { throw PintoError.invalidImage }
     return (original, preview)
+  }
+
+  @concurrent
+  static func registrationPreview(of image: UIImage) async throws -> UIImage {
+    let pixels = CGSize(
+      width: image.size.width * image.scale, height: image.size.height * image.scale)
+    let longSide = max(pixels.width, pixels.height)
+    guard longSide > 0 else { throw PintoError.invalidImage }
+    let ratio = min(1, CGFloat(registrationPreviewMaxPixels) / longSide)
+    let size = CGSize(
+      width: (pixels.width * ratio).rounded(), height: (pixels.height * ratio).rounded())
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+      image.draw(in: CGRect(origin: .zero, size: size))
+    }
   }
 
   private static func downsample(data: Data, maxPixels: Int) throws -> UIImage {

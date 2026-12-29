@@ -24,6 +24,30 @@ final class ImageExportUITests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed)
   }
 
+  func testSliderDragIsUndoneInOneStep() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchEnvironment["PINTO_MODEL_DOWNLOAD_UI_TEST"] = "slow-ready"
+    app.launchEnvironment["PINTO_IMAGE_EXPORT_UI_TEST"] = "1"
+    app.launch()
+    defer { app.terminate() }
+
+    let slider = app.sliders["線の太さ"]
+    XCTAssertTrue(slider.waitForExistence(timeout: 10))
+    let undo = app.buttons["元に戻す"]
+    XCTAssertFalse(undo.isEnabled)
+    let initialValue = slider.value as? String
+    let position = slider.normalizedSliderPosition
+    let start = slider.coordinate(withNormalizedOffset: CGVector(dx: position, dy: 0.5))
+    let end = slider.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+    start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+    XCTAssertNotEqual(slider.value as? String, initialValue)
+    XCTAssertTrue(undo.isEnabled)
+    undo.tap()
+    XCTAssertEqual(slider.value as? String, initialValue)
+    XCTAssertFalse(undo.isEnabled)
+  }
+
   func testDetectionWaitsForStartupPreparation() {
     continueAfterFailure = false
     let app = XCUIApplication()

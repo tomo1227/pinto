@@ -94,6 +94,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private var resizeBase = CGSize.zero
   private var panTouchStart: CGPoint?
   private var pinchResizes = false
+  private var viewportMagnifying = false
   private var lastDoodleSample: CGPoint?
   private var viewportPan: UIPanGestureRecognizer?
   private var trashDrag: UILongPressGestureRecognizer?
@@ -472,6 +473,10 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       !contentChanged, abs(dx) <= annotationPanMargin, abs(dy) <= annotationPanMargin
     {
       annotations.transform = CGAffineTransform(translationX: dx, y: dy)
+    } else if !contentChanged, annotationViewport == viewport,
+      let transform = magnifiedAnnotationTransform(for: frame)
+    {
+      annotations.transform = transform
     } else {
       if annotationViewport != viewport {
         annotationViewport = viewport
@@ -482,6 +487,26 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       annotations.transform = .identity
       annotations.setNeedsDisplay()
     }
+  }
+
+  /// Returns nil when the drawn annotations can't stand in for a redraw during a pinch.
+  private func magnifiedAnnotationTransform(for frame: CGRect) -> CGAffineTransform? {
+    guard viewportMagnifying, annotationImageFrame.width > 0 else { return nil }
+    let scale = frame.width / annotationImageFrame.width
+    // Redraw before scaling makes the annotations noticeably blurry.
+    guard (0.5...2).contains(scale) else { return nil }
+    // The transform is applied around the layer's center.
+    let center = CGPoint(x: annotationViewport.midX, y: annotationViewport.midY)
+    let transform = CGAffineTransform(
+      a: scale, b: 0, c: 0, d: scale,
+      tx: frame.minX - center.x + (center.x - annotationImageFrame.minX) * scale,
+      ty: frame.minY - center.y + (center.y - annotationImageFrame.minY) * scale)
+    let covered = CGRect(
+      x: center.x + transform.tx - annotationViewport.width * scale / 2,
+      y: center.y + transform.ty - annotationViewport.height * scale / 2,
+      width: annotationViewport.width * scale, height: annotationViewport.height * scale)
+    let visible = bounds.intersection(frame)
+    return visible.isEmpty || covered.contains(visible) ? transform : nil
   }
 
   private func drawAnnotations(in context: CGContext) {
@@ -976,9 +1001,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       return
     }
     if model.activeDoodle != nil {
-      if appendDoodlePoint(at: location) {
-        selectionOverlay.setNeedsDisplay()
-      }
+      if appendDoodlePoint(at: location) { redrawLastDoodleSegment() }
       return
     }
     guard let original = gestureOriginal else { return }
@@ -1094,6 +1117,18 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     return true
   }
 
+  /// Redrawing the whole overlay for each point would slow down as the doodle grows.
+  private func redrawLastDoodleSegment() {
+    guard let doodle = model.activeDoodle else { return }
+    let points = doodle.points.suffix(2).map { CanvasViewport.canvasPoint($0, in: imageRect) }
+    guard let start = points.first, let end = points.last else { return }
+    let margin = SceneRenderer.doodleLineWidth(doodle, size: imageRect.size) / 2 + 2
+    let segment = CGRect(
+      x: min(start.x, end.x), y: min(start.y, end.y),
+      width: abs(end.x - start.x), height: abs(end.y - start.y))
+    selectionOverlay.setNeedsDisplay(segment.insetBy(dx: -margin, dy: -margin).integral)
+  }
+
   private func selectionResizeScale(for handle: ResizeHandle, translation: CGPoint) -> CGSize {
     let radians = CGFloat(-selectedRotation) * .pi / 180
     let localTranslation = CGPoint(
@@ -1121,6 +1156,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
           model.resizeSelection(x: gesture.scale, y: gesture.scale, from: original)
         }
       } else {
+        viewportMagnifying = true
         viewport.magnify(
           by: gesture.scale, at: gesture.location(in: self), in: bounds, imageSize: model.image.size
         )
@@ -1128,9 +1164,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
       }
     case .ended:
       pinchResizes = false
+      viewportMagnifying = false
       finishSelectionTransform()
     case .cancelled, .failed:
       pinchResizes = false
+      viewportMagnifying = false
       finishSelectionTransform(cancelled: true)
     default: break
     }

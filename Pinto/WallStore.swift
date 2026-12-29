@@ -234,6 +234,7 @@ final class WallStore: ObservableObject {
     for wall in walls where ids.contains(wall.id) {
       do {
         try await disk.delete(wall.id, from: files)
+        await WallThumbnailCache.shared.removePhotos(for: wall.id)
         deleted.insert(wall.id)
       } catch {
         failures.append("\(wall.content.name): \(error.localizedDescription)")
@@ -247,13 +248,20 @@ final class WallStore: ObservableObject {
 }
 
 extension UIImage {
+  /// Keeps 12-megapixel photos intact while bounding the cost of decoding larger ones.
+  static let maxStoredPixels: CGFloat = 4096
+
   func normalizedPNG() throws -> Data {
     guard size.width > 0, size.height > 0 else { throw PintoError.invalidImage }
-    let pixels = CGSize(width: size.width * scale, height: size.height * scale)
+    let ratio = min(1, Self.maxStoredPixels / (max(size.width, size.height) * scale))
+    let pixels = CGSize(
+      width: max(1, (size.width * scale * ratio).rounded()),
+      height: max(1, (size.height * scale * ratio).rounded()))
     let format = UIGraphicsImageRendererFormat()
     format.scale = 1
     format.opaque = true
     let image = UIGraphicsImageRenderer(size: pixels, format: format).image { context in
+      context.cgContext.interpolationQuality = .high
       UIColor.white.setFill()
       context.fill(CGRect(origin: .zero, size: pixels))
       draw(in: CGRect(origin: .zero, size: pixels))

@@ -85,7 +85,9 @@ struct NewWallView: View {
         CameraPicker { result in
           camera = false
           switch result {
-          case .success(let image): images = (image, image)
+          case .success(let image):
+            busy = true
+            Task { await preparePhoto(image) }
           case .failure(let error): errorMessage = error.localizedDescription
           }
         } onCancel: {
@@ -104,6 +106,13 @@ struct NewWallView: View {
         Text(errorMessage ?? "")
       }
     }
+  }
+
+  private func preparePhoto(_ photo: UIImage) async {
+    defer { busy = false }
+    do {
+      images = (photo, try await WallImageWorker.registrationPreview(of: photo))
+    } catch { errorMessage = error.localizedDescription }
   }
 
   private func importFile(_ url: URL) async {

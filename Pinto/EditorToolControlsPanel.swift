@@ -144,9 +144,12 @@ struct EditorToolControlsPanel: View {
   private func styleSliderRow(
     _ title: String, _ keyPath: WritableKeyPath<MarkStyle, Double>, in range: ClosedRange<Double>
   ) -> some View {
-    EditorSliderRow(title: title, value: styleBinding(keyPath), range: range) {
-      model.resetStyleValue(keyPath)
-    }
+    EditorSliderRow(
+      title: title, value: styleBinding(keyPath), range: range,
+      onEditingChanged: { editing in
+        if editing { model.beginSliderEdit() } else { model.endSliderEdit() }
+      },
+      onReset: { model.resetStyleValue(keyPath) })
   }
 
   @ViewBuilder

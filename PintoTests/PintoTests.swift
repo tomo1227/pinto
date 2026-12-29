@@ -856,6 +856,54 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.content.doodles, [doodle])
   }
 
+  func testDrawingDoodleSegmentsMatchesRedrawingTheWholeDoodle() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.tool = .text
+    model.isDoodling = true
+    model.content.textStyle.color = "#E55050"
+    model.content.textStyle.width = 12
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let overlay = try XCTUnwrap(
+      canvas.subviews.last { !($0 is UIControl) && $0.bounds.size == canvas.bounds.size })
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    func snapshot() -> UIImage {
+      UIGraphicsImageRenderer(size: canvas.bounds.size, format: format).image {
+        overlay.layer.render(in: $0.cgContext)
+      }
+    }
+
+    let gesture = SimulatedPan()
+    gesture.testState = .began
+    gesture.testLocation = CGPoint(x: 500, y: 400)
+    canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+    overlay.layer.displayIfNeeded()
+    gesture.testState = .changed
+    // The loops cross themselves, so earlier segments run through later redrawn areas.
+    for step in 1...120 {
+      let angle = Double(step) * .pi / 20
+      let radius = 200 - Double(step)
+      gesture.testLocation = CGPoint(
+        x: 300 + cos(angle) * radius, y: 400 + sin(angle * 2) * radius)
+      canvas.perform(NSSelectorFromString("panned:"), with: gesture)
+      overlay.layer.displayIfNeeded()
+    }
+    let incremental = snapshot()
+    overlay.setNeedsDisplay()
+    overlay.layer.displayIfNeeded()
+    let whole = snapshot()
+    XCTAssertNotEqual(
+      whole.pngData(),
+      UIGraphicsImageRenderer(
+        size: canvas.bounds.size, format: format
+      ).image { _ in }.pngData())
+    let differences = zip(try rgba(incremental), try rgba(whole)).map { abs(Int($0) - Int($1)) }
+    // Antialiasing can round differently, but no part of the line may be missing.
+    XCTAssertLessThanOrEqual(try XCTUnwrap(differences.max()), 4)
+  }
+
   func testStampPinchSizePersistsRendersAndSupportsUndoRedo() throws {
     let document = try makeDocument()
     let model = try EditorModel(document: document)
@@ -1233,6 +1281,60 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(model.activeStyle.fontSize, 40)
     XCTAssertEqual(model.activeStyle.outlineWidth, 0)
     XCTAssertTrue(model.activeStyle.isBold)
+  }
+
+  func testSliderDragIsOneUndoStepSeparateFromOtherEdits() throws {
+    let model = try EditorModel(document: makeDocument())
+    let slider = ResettableSliderControl(frame: CGRect(x: 0, y: 0, width: 240, height: 32))
+    slider.maximumValue = 20
+    slider.onValueChange = { value in model.updateStyle { $0.width = value } }
+    slider.onEditingChanged = { $0 ? model.beginSliderEdit() : model.endSliderEdit() }
+    func drag(_ values: [Float], during action: () -> Void = {}) {
+      slider.sendActions(for: .touchDown)
+      for (index, value) in values.enumerated() {
+        if index == values.count - 1 { action() }
+        slider.value = value
+        slider.sendActions(for: .valueChanged)
+      }
+      slider.sendActions(for: .touchUpInside)
+    }
+    let original = model.content
+
+    drag([9, 12, 16])
+    XCTAssertEqual(model.activeStyle.width, 16)
+    XCTAssertEqual(model.history.past, [original])
+    drag([10, 5])
+    XCTAssertEqual(model.history.past.count, 2)
+    model.undo()
+    XCTAssertEqual(model.activeStyle.width, 16)
+    model.undo()
+    XCTAssertEqual(model.content, original)
+
+    drag([9, 8])
+    XCTAssertFalse(model.canUndo, "Returning to the first value leaves nothing to undo")
+
+    drag([9, 12]) { model.change { $0.name = "途中の編集" } }
+    XCTAssertEqual(model.history.past.count, 3)
+    model.undo()
+    XCTAssertEqual(model.activeStyle.width, 9)
+    XCTAssertEqual(model.content.name, "途中の編集")
+  }
+
+  func testUnchangedStyleDoesNotRefreshTheEditor() throws {
+    let model = try EditorModel(document: makeDocument())
+    var refreshes = 0
+    let observation = model.objectWillChange.sink { refreshes += 1 }
+    defer { observation.cancel() }
+    model.updateStyle { $0.width = MarkStyle().width }
+    XCTAssertEqual(refreshes, 0)
+
+    // The draft's size can change while the saved text style stays the same.
+    model.tool = .text
+    model.promptText(at: WallPoint(x: 0.5, y: 0.5), fontSize: 60)
+    refreshes = 0
+    model.updateStyle { $0.fontSize = MarkStyle().fontSize }
+    XCTAssertEqual(model.activeStyle.fontSize, MarkStyle().fontSize)
+    XCTAssertGreaterThan(refreshes, 0)
   }
 
   func testSliderDoubleTapTargetsCurrentThumbAndNormalChangesDoNotReset() async throws {
@@ -2014,6 +2116,46 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(pixel(snapshot(), x: 440, y: 400), reference)
   }
 
+  func testCanvasPinchScalesDrawnAnnotationsAndRedrawsAtTheEnd() throws {
+    let model = try EditorModel(document: makeDocument())
+    model.change {
+      $0.holds = [Hold(position: WallPoint(x: 0.5, y: 0.5), radiusX: 0.1, radiusY: 0.1)]
+    }
+    model.tool = .pan
+    let canvas = CanvasView(model: model)
+    canvas.frame = CGRect(x: 0, y: 0, width: 600, height: 800)
+    canvas.layoutIfNeeded()
+    let overlay = try XCTUnwrap(canvas.subviews.first { $0.bounds.width > canvas.bounds.width })
+    let photo = try XCTUnwrap(canvas.subviews.first { $0 is UIImageView })
+
+    let pinch = SimulatedPinch()
+    func perform(_ state: UIGestureRecognizer.State, scale: CGFloat = 1) {
+      pinch.testState = state
+      pinch.testScale = scale
+      canvas.perform(NSSelectorFromString("pinched:"), with: pinch)
+    }
+    pinch.testLocation = CGPoint(x: 150, y: 300)
+    perform(.began)
+    perform(.changed, scale: 1.5)
+    XCTAssertEqual(overlay.transform.a, 1.5, accuracy: 0.001)
+    // The hold drawn at the center must stay on the same spot of the photo.
+    let hold = overlay.convert(CGPoint(x: 332, y: 432), to: canvas)
+    XCTAssertEqual(hold.x, photo.frame.midX, accuracy: 0.001)
+    XCTAssertEqual(hold.y, photo.frame.midY, accuracy: 0.001)
+
+    // Past twice the drawn size, the annotations are redrawn instead of getting blurrier.
+    perform(.changed, scale: 1.5)
+    XCTAssertEqual(overlay.transform, .identity)
+    // Zooming out reveals annotations outside the drawn area, so they are redrawn too.
+    perform(.changed, scale: 0.6)
+    XCTAssertEqual(overlay.transform, .identity)
+
+    perform(.changed, scale: 1.2)
+    XCTAssertEqual(overlay.transform.a, 1.2, accuracy: 0.001)
+    perform(.ended)
+    XCTAssertEqual(overlay.transform, .identity)
+  }
+
   func testResetViewportButtonStaysAtCanvasEdgeAndRestoresPanAndZoomWithoutEditing() async throws {
     let model = try EditorModel(document: makeDocument())
     model.content.autoDetectHolds = false
@@ -2765,7 +2907,7 @@ final class PintoTests: XCTestCase {
     let files = try WallFiles(directory: directory)
     try files.save(document)
     let photoURL = files.photoURL(for: document.id)
-    let cache = WallThumbnailCache()
+    let cache = WallThumbnailCache(directory: directory.appending(path: "thumbnails"))
     let key = WallThumbnailCache.Key(id: document.id, updatedAt: document.updatedAt, maxPixels: 80)
     let first = try await cache.image(for: key, content: document.content, photoURL: photoURL)
     let cached = try await cache.image(for: key, content: document.content, photoURL: photoURL)
@@ -2785,6 +2927,43 @@ final class PintoTests: XCTestCase {
     let newImage = try await cache.image(
       for: updatedKey, content: updated.content, photoURL: photoURL)
     XCTAssertFalse(first === newImage)
+  }
+
+  func testThumbnailPhotosSurviveRelaunchAndRedrawEditsUntilRemoved() async throws {
+    let document = try makeDocument()
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { removeTestDirectory(directory) }
+    let files = try WallFiles(directory: directory)
+    try files.save(document)
+    let photoURL = files.photoURL(for: document.id)
+    let cacheDirectory = directory.appending(path: "thumbnails")
+    let key = WallThumbnailCache.Key(id: document.id, updatedAt: document.updatedAt, maxPixels: 80)
+    _ = try await WallThumbnailCache(directory: cacheDirectory)
+      .image(for: key, content: document.content, photoURL: photoURL)
+
+    // Without the original photo, only the saved copy can produce a thumbnail.
+    try FileManager.default.removeItem(at: photoURL)
+    let relaunched = WallThumbnailCache(directory: cacheDirectory)
+    var content = document.content
+    content.holds = [
+      Hold(
+        position: WallPoint(x: 0.5, y: 0.5), radiusX: 0.3, radiusY: 0.3,
+        style: MarkStyle(color: "#E55050", width: 20))
+    ]
+    let editedKey = WallThumbnailCache.Key(
+      id: document.id, updatedAt: document.updatedAt.addingTimeInterval(1), maxPixels: 80)
+    let edited = try await relaunched.image(for: editedKey, content: content, photoURL: photoURL)
+    XCTAssertEqual(edited.cgImage?.height, 80)
+    XCTAssertLessThan(pixel(edited, x: 12, y: 40)[1], 200)
+    XCTAssertGreaterThan(pixel(edited, x: 30, y: 40)[1], 245)
+
+    await relaunched.removePhotos(for: document.id)
+    do {
+      _ = try await WallThumbnailCache(directory: cacheDirectory)
+        .image(for: key, content: document.content, photoURL: photoURL)
+      XCTFail("Removed photos must not be reused")
+    } catch PintoError.invalidImage {
+    }
   }
 
   func testSelectionDrawsOutlinedSquareHandlesAtFourCorners() async throws {
@@ -3027,6 +3206,40 @@ final class PintoTests: XCTestCase {
     }
   }
 
+  func testCameraPreviewIsDownsampledAndUpright() async throws {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let sensor = UIGraphicsImageRenderer(
+      size: CGSize(width: 4000, height: 3000), format: format
+    ).image { renderer in
+      UIColor.white.setFill()
+      renderer.fill(CGRect(x: 0, y: 0, width: 4000, height: 3000))
+      UIColor.red.setFill()
+      renderer.fill(CGRect(x: 0, y: 0, width: 2000, height: 3000))
+    }
+    // A portrait photo stores landscape pixels, whose left half is the top of the photo.
+    let photo = UIImage(cgImage: try XCTUnwrap(sensor.cgImage), scale: 1, orientation: .right)
+    let preview = try await WallImageWorker.registrationPreview(of: photo)
+    XCTAssertEqual(preview.size, CGSize(width: 768, height: 1024))
+    XCTAssertEqual(preview.cgImage?.height, 1024)
+    XCTAssertLessThan(pixel(preview, x: 384, y: 200)[1], 100)
+    XCTAssertGreaterThan(pixel(preview, x: 384, y: 800)[1], 245)
+
+    let small = try await WallImageWorker.registrationPreview(of: image())
+    XCTAssertEqual(small.size, CGSize(width: 600, height: 800))
+  }
+
+  func testRegisteredPhotosAreDownsampledOnlyAboveTheStoredLimit() throws {
+    for (size, expected) in [
+      (CGSize(width: 3024, height: 4032), CGSize(width: 3024, height: 4032)),
+      (CGSize(width: 6144, height: 8192), CGSize(width: 3072, height: 4096)),
+    ] {
+      let stored = try XCTUnwrap(UIImage(data: image(size: size).normalizedPNG()))
+      XCTAssertEqual(stored.size, expected)
+      XCTAssertEqual(stored.scale, 1)
+    }
+  }
+
   func testEditorUsesDownsampledPreviewUntilOriginalPixelsAreNeeded() async throws {
     let originalSize = CGSize(width: 1400, height: 2800)
     let document = WallDocument(
@@ -3036,7 +3249,15 @@ final class PintoTests: XCTestCase {
     XCTAssertEqual(preview.size, CGSize(width: 1280, height: 2560))
     let model = try EditorModel(document: document, preview: preview)
     XCTAssertTrue(model.displayImage(forPixelSize: CGSize(width: 600, height: 1200)) === preview)
-    XCTAssertTrue(model.displayImage(forPixelSize: originalSize) === model.image)
+    let decoded = expectation(description: "The original is decoded in the background")
+    let observation = model.objectWillChange.sink { decoded.fulfill() }
+    defer { observation.cancel() }
+    XCTAssertTrue(model.displayImage(forPixelSize: originalSize) === preview)
+    await fulfillment(of: [decoded], timeout: 10)
+    let original = model.displayImage(forPixelSize: originalSize)
+    XCTAssertFalse(original === preview)
+    XCTAssertEqual(original.size, originalSize)
+    XCTAssertTrue(model.displayImage(forPixelSize: originalSize) === original)
     XCTAssertTrue(model.displayImage(forPixelSize: CGSize(width: 600, height: 1200)) === preview)
   }
 
@@ -3275,6 +3496,20 @@ final class PintoTests: XCTestCase {
         }
       }
     }
+  }
+
+  private func rgba(_ image: UIImage) throws -> [UInt8] {
+    let source = try XCTUnwrap(image.cgImage)
+    var bytes = [UInt8](repeating: 0, count: source.width * source.height * 4)
+    try bytes.withUnsafeMutableBytes { buffer in
+      let context = try XCTUnwrap(
+        CGContext(
+          data: buffer.baseAddress, width: source.width, height: source.height,
+          bitsPerComponent: 8, bytesPerRow: source.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+      context.draw(source, in: CGRect(x: 0, y: 0, width: source.width, height: source.height))
+    }
+    return bytes
   }
 
   private func pixel(_ image: UIImage, x: Int, y: Int) -> [UInt8] {
