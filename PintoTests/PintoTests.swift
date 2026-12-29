@@ -2765,7 +2765,7 @@ final class PintoTests: XCTestCase {
     let files = try WallFiles(directory: directory)
     try files.save(document)
     let photoURL = files.photoURL(for: document.id)
-    let cache = WallThumbnailCache()
+    let cache = WallThumbnailCache(directory: directory.appending(path: "thumbnails"))
     let key = WallThumbnailCache.Key(id: document.id, updatedAt: document.updatedAt, maxPixels: 80)
     let first = try await cache.image(for: key, content: document.content, photoURL: photoURL)
     let cached = try await cache.image(for: key, content: document.content, photoURL: photoURL)
@@ -2785,6 +2785,43 @@ final class PintoTests: XCTestCase {
     let newImage = try await cache.image(
       for: updatedKey, content: updated.content, photoURL: photoURL)
     XCTAssertFalse(first === newImage)
+  }
+
+  func testThumbnailPhotosSurviveRelaunchAndRedrawEditsUntilRemoved() async throws {
+    let document = try makeDocument()
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { removeTestDirectory(directory) }
+    let files = try WallFiles(directory: directory)
+    try files.save(document)
+    let photoURL = files.photoURL(for: document.id)
+    let cacheDirectory = directory.appending(path: "thumbnails")
+    let key = WallThumbnailCache.Key(id: document.id, updatedAt: document.updatedAt, maxPixels: 80)
+    _ = try await WallThumbnailCache(directory: cacheDirectory)
+      .image(for: key, content: document.content, photoURL: photoURL)
+
+    // Without the original photo, only the saved copy can produce a thumbnail.
+    try FileManager.default.removeItem(at: photoURL)
+    let relaunched = WallThumbnailCache(directory: cacheDirectory)
+    var content = document.content
+    content.holds = [
+      Hold(
+        position: WallPoint(x: 0.5, y: 0.5), radiusX: 0.3, radiusY: 0.3,
+        style: MarkStyle(color: "#E55050", width: 20))
+    ]
+    let editedKey = WallThumbnailCache.Key(
+      id: document.id, updatedAt: document.updatedAt.addingTimeInterval(1), maxPixels: 80)
+    let edited = try await relaunched.image(for: editedKey, content: content, photoURL: photoURL)
+    XCTAssertEqual(edited.cgImage?.height, 80)
+    XCTAssertLessThan(pixel(edited, x: 12, y: 40)[1], 200)
+    XCTAssertGreaterThan(pixel(edited, x: 30, y: 40)[1], 245)
+
+    await relaunched.removePhotos(for: document.id)
+    do {
+      _ = try await WallThumbnailCache(directory: cacheDirectory)
+        .image(for: key, content: document.content, photoURL: photoURL)
+      XCTFail("Removed photos must not be reused")
+    } catch PintoError.invalidImage {
+    }
   }
 
   func testSelectionDrawsOutlinedSquareHandlesAtFourCorners() async throws {

@@ -234,6 +234,7 @@ final class WallStore: ObservableObject {
     for wall in walls where ids.contains(wall.id) {
       do {
         try await disk.delete(wall.id, from: files)
+        await WallThumbnailCache.shared.removePhotos(for: wall.id)
         deleted.insert(wall.id)
       } catch {
         failures.append("\(wall.content.name): \(error.localizedDescription)")
