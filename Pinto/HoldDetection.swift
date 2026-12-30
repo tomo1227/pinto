@@ -11,6 +11,8 @@ enum HoldDetection {
     CIContext(mtlDevice: $0, options: [.cacheIntermediates: false])
   }
 
+  private static let minimumGap = 0.02
+
   static func cropRect(for position: WallPoint, in imageSize: CGSize) -> CGRect {
     let shortSide = min(imageSize.width, imageSize.height)
     let side = min(shortSide, max(384, min(1024, (shortSide * 0.4).rounded(.down))))
@@ -74,11 +76,12 @@ enum HoldDetection {
   }
 
   static func detect(
-    image: UIImage, position: WallPoint, style: MarkStyle, shape: HoldShape? = nil
+    image: UIImage, position: WallPoint, reach: Double = 0, style: MarkStyle,
+    shape: HoldShape? = nil
   ) async throws -> Hold? {
     guard #available(iOS 27, *) else {
       return try LegacyHoldDetection.detect(
-        image: image, position: position, style: style, shape: shape)
+        image: image, position: position, reach: reach, style: style, shape: shape)
     }
     #if DEBUG
       if let testMode = ProcessInfo.processInfo.environment["PINTO_MODEL_DOWNLOAD_UI_TEST"] {
@@ -104,8 +107,121 @@ enum HoldDetection {
     let observation = try await perform(request, on: patch)
     guard let observation else { return nil }
     try Task.checkCancellation()
+    let mask = try observation.cgImage
+    if let hold = try hold(
+      mask: mask, crop: crop, imageSize: imageSize, style: style, shape: shape)
+    {
+      return hold
+    }
+    // A tap just outside a hold segments the wall, which leaves the hold as a gap in the mask.
+    guard
+      let seed = try nearbySeed(
+        in: mask, around: localPosition, reach: reach * imageSize.width / crop.width),
+      let retried = try await perform(assetRequest(seedPoint: seedPoint(for: seed)), on: patch)
+    else { return nil }
+    try Task.checkCancellation()
     return try hold(
-      mask: observation.cgImage, crop: crop, imageSize: imageSize, style: style, shape: shape)
+      mask: retried.cgImage, crop: crop, imageSize: imageSize, style: style, shape: shape)
+  }
+
+  /// Finds a point inside the closest hold-sized gap in a wall mask.
+  /// `position` and `reach` are fractions of the mask's size.
+  static func nearbySeed(
+    in mask: CGImage, around position: WallPoint, reach: Double
+  ) throws -> WallPoint? {
+    let width = mask.width
+    let height = mask.height
+    guard reach > 0, width > 0, height > 0 else { return nil }
+    var pixels = [UInt8](repeating: 0, count: width * height)
+    try pixels.withUnsafeMutableBytes { bytes in
+      guard
+        let context = CGContext(
+          data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8,
+          bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+          bitmapInfo: CGImageAlphaInfo.none.rawValue)
+      else { throw PintoError.invalidImage }
+      context.draw(mask, in: CGRect(x: 0, y: 0, width: width, height: height))
+    }
+    // Right at a hold's edge the wall mask covers the hold too, but with less confidence.
+    for threshold: UInt8 in [128, 230] {
+      if let seed = try nearbySeed(
+        in: pixels, width: width, height: height, below: threshold, around: position, reach: reach)
+      {
+        return seed
+      }
+    }
+    return nil
+  }
+
+  private static func nearbySeed(
+    in mask: [UInt8], width: Int, height: Int, below threshold: UInt8,
+    around position: WallPoint, reach: Double
+  ) throws -> WallPoint? {
+    var pixels = mask
+    func offset(_ index: Int) -> SIMD2<Double> {
+      SIMD2(
+        (Double(index % width) + 0.5) / Double(width) - position.x,
+        (Double(index / width) + 0.5) / Double(height) - position.y)
+    }
+    func squaredLength(_ vector: SIMD2<Double>) -> Double { (vector * vector).sum() }
+
+    func range(_ center: Double, _ count: Int) -> Range<Int> {
+      let lower = max(0, Int((center - reach) * Double(count)))
+      let upper = min(count, Int((center + reach) * Double(count)) + 1)
+      return lower..<max(lower, upper)
+    }
+    var candidates: [(index: Int, distance: Double)] = []
+    for y in range(position.y, height) {
+      for x in range(position.x, width) where pixels[y * width + x] < threshold {
+        let distance = squaredLength(offset(y * width + x))
+        if distance <= reach * reach { candidates.append((y * width + x, distance)) }
+      }
+    }
+    candidates.sort { $0.distance < $1.distance }
+
+    for (start, _) in candidates where pixels[start] < threshold {
+      try Task.checkCancellation()
+      // Visited pixels are marked as wall so that each gap is examined once.
+      pixels[start] = 255
+      var gap = [start]
+      var head = 0
+      var minX = width
+      var maxX = 0
+      var minY = height
+      var maxY = 0
+      while head < gap.count {
+        let index = gap[head]
+        head += 1
+        let x = index % width
+        let y = index / width
+        minX = min(minX, x)
+        maxX = max(maxX, x)
+        minY = min(minY, y)
+        maxY = max(maxY, y)
+        for (nx, ny) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
+        where nx >= 0 && nx < width && ny >= 0 && ny < height
+          && pixels[ny * width + nx] < threshold
+        {
+          pixels[ny * width + nx] = 255
+          gap.append(ny * width + nx)
+        }
+      }
+      // Skip bolt holes, and anything that the crop cuts off.
+      guard minX > 0, minY > 0, maxX < width - 1, maxY < height - 1,
+        Double(maxX - minX + 1) >= Double(width) * minimumGap,
+        Double(maxY - minY + 1) >= Double(height) * minimumGap
+      else { continue }
+      // The middle of the part within reach is off the edge, but still in the hold that was tapped.
+      let reachable = gap.map(offset).filter { squaredLength($0) <= reach * reach }
+      let middle = reachable.reduce(SIMD2<Double>.zero, +) / Double(reachable.count)
+      guard
+        let seed = reachable.min(by: {
+          squaredLength($0 - middle) < squaredLength($1 - middle)
+        })
+      else { continue }
+      return WallPoint(x: position.x + seed.x, y: position.y + seed.y)
+    }
+    return nil
   }
 
   static func metalInput(for patch: CGImage) -> CVPixelBuffer? {

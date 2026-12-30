@@ -4,7 +4,8 @@ enum LegacyHoldDetection {
   private typealias RGB = SIMD3<Double>
 
   static func detect(
-    image: UIImage, position: WallPoint, style: MarkStyle, shape: HoldShape? = nil
+    image: UIImage, position: WallPoint, reach: Double = 0, style: MarkStyle,
+    shape: HoldShape? = nil
   ) throws -> Hold? {
     try Task.checkCancellation()
     guard let source = image.cgImage else { throw PintoError.invalidImage }
@@ -30,9 +31,9 @@ enum LegacyHoldDetection {
       try Task.checkCancellation()
       let buffer = bytes.bindMemory(to: UInt8.self)
       guard
-        let bounds = estimate(
-          pixels: UnsafeBufferPointer(buffer), width: size, height: size,
-          seedX: seedX - left, seedY: seedY - top)
+        let bounds = try estimate(
+          pixels: UnsafeBufferPointer(buffer), size: size,
+          seedX: seedX - left, seedY: seedY - top, reach: reach * Double(source.width))
       else { return nil }
       try Task.checkCancellation()
       let imageSize = CGSize(width: source.width, height: source.height)
@@ -55,6 +56,35 @@ enum LegacyHoldDetection {
         radiusY: fittedRadius(ry) / imageSize.height,
         style: style, shape: shape)
     }
+  }
+
+  /// Tries the tapped pixel, then points around it, nearest first.
+  private static func estimate(
+    pixels: UnsafeBufferPointer<UInt8>, size: Int, seedX: Int, seedY: Int, reach: Double
+  ) throws -> CGRect? {
+    if let bounds = estimate(
+      pixels: pixels, width: size, height: size, seedX: seedX, seedY: seedY)
+    {
+      return bounds
+    }
+    guard reach > 0 else { return nil }
+    for step in 1...3 {
+      let radius = reach * Double(step) / 3
+      for direction in 0..<8 {
+        try Task.checkCancellation()
+        let angle = Double(direction) * .pi / 4
+        // Skip bolt holes, which are much smaller than holds.
+        if let bounds = estimate(
+          pixels: pixels, width: size, height: size,
+          seedX: seedX + Int((cos(angle) * radius).rounded()),
+          seedY: seedY + Int((sin(angle) * radius).rounded())),
+          min(bounds.width, bounds.height) >= 20
+        {
+          return bounds
+        }
+      }
+    }
+    return nil
   }
 
   private static func estimate(

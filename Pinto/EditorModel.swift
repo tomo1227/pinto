@@ -240,7 +240,8 @@ final class EditorModel: ObservableObject {
 
   func resetViewport() { viewportRevision += 1 }
 
-  func addHold(at position: WallPoint) async {
+  /// `reach` is how far a tap may miss a hold, as a fraction of the image width.
+  func addHold(at position: WallPoint, reach: Double = 0) async {
     let style = content.holdStyle
     let shape = content.newHoldShape
     do {
@@ -250,7 +251,7 @@ final class EditorModel: ObservableObject {
         detectingHold = true
         defer { detectingHold = false }
         detected = try await WallImageWorker.shared.detectHold(
-          in: image, at: position, style: style, shape: shape)
+          in: image, at: position, reach: reach, style: style, shape: shape)
       } else {
         detected = nil
       }
