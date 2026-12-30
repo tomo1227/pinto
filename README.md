@@ -6,7 +6,7 @@ Pinto は、壁の写真にホールド・スタンプ・文字を書き込む�
 
 操作手順は [ユーザーマニュアル](./USER_GUIDE.md) を参照してください。アプリ内では課題一覧の右上の「？」から、通信なしで閲覧できます。
 
-更新内容は [リリースノート](https://tomo1227.github.io/pinto-support/releases.html) で確認できます。リリース時は、`MARKETING_VERSION` と同じバージョンの項目を追記してください。記載がないバージョンでは表示しません。質問や不具合の報告は [Pinto の Discord サーバー](https://discord.gg/bq7ZQwmXsU)へお寄せください。
+更新内容は [リリースノート](https://tomo1227.github.io/pinto-support/releases.html) で確認できます。リリース時は、`MARKETING_VERSION` と同じバージョンの項目を追記してください。記載がないバージョンでは表示しません。古いバージョンの利用者にアップデートを促すときは、新しいバージョンが App Store で公開されたあとに、[pinto-support](https://github.com/tomo1227/pinto-support) の `docs/app-version.json` の `minimumVersion` を上げてください。質問や不具合の報告は [Pinto の Discord サーバー](https://discord.gg/bq7ZQwmXsU)へお寄せください。
 
 ## Xcode で開く
 

@@ -44,6 +44,30 @@ struct UpdateNoticeTests {
   }
 }
 
+struct AppUpdateCheckTests {
+  @Test(
+    arguments: [
+      // 現在のバージョン, 最低バージョン, アップデートが必要か
+      ("2.3.1", "2.3.2", true),
+      ("2.9.0", "2.10.0", true),
+      ("2.3.1", "2.3.1", false),
+      ("2.10.0", "2.9.0", false),
+    ])
+  func comparesWithMinimumVersion(current: String, minimum: String, expected: Bool) async throws {
+    let check = AppUpdateCheck(currentVersion: current) { url in
+      #expect(url == AppUpdateCheck.requirementURL)
+      return Data(#"{"minimumVersion": "\#(minimum)"}"#.utf8)
+    }
+    #expect(try await check.needsUpdate() == expected)
+  }
+
+  @Test
+  func reportsUnreadableResponse() async {
+    let check = AppUpdateCheck(currentVersion: "2.3.1") { _ in Data("<html>".utf8) }
+    await #expect(throws: DecodingError.self) { try await check.needsUpdate() }
+  }
+}
+
 struct LegacyHoldDetectionTests {
   @Test
   func detectsOffCenterHoldAndRejectsFlatWall() async throws {

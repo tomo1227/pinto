@@ -16,6 +16,7 @@
 		25C53DCB035940E78C134653 /* EditorDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08344693AB9744B9A1BC6D72 /* EditorDestination.swift */; };
 		356A85F2FE8D4633880233CA /* CanvasViewport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 004DD8A7F22C439F8E53FD87 /* CanvasViewport.swift */; };
 		3B24CAA26C324AE79EA3AFD6 /* EditorTextEntryOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF3A7B7591A422C8D8FFF65 /* EditorTextEntryOverlay.swift */; };
+		7E1C93A4D65B4F08A2B7C3E1 /* AppUpdatePrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A4D27F1B83C4E65907F1C2B /* AppUpdatePrompt.swift */; };
 		5D82F0B6A17C4E93B2C6481F /* UpdateNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = C41E7A52D09B4F6E8A3150D7 /* UpdateNotice.swift */; };
 		628C77EE7F3842CA90D31925 /* ImageShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC4D304289E447BBE39588A /* ImageShareSheet.swift */; };
 		6E8888E708EF408D9474FF1C /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0914A0A41F1A4E36B0CF4DD9 /* CameraPicker.swift */; };
@@ -110,6 +111,7 @@
 		B20000000000000000000005 /* PintoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = PintoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B6F55ACAD7174B93A4A3C0B6 /* LibraryFilterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryFilterView.swift; sourceTree = "<group>"; };
 		B8CCBFD600CC4227A140FEAD /* WallThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallThumbnail.swift; sourceTree = "<group>"; };
+		9A4D27F1B83C4E65907F1C2B /* AppUpdatePrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdatePrompt.swift; sourceTree = "<group>"; };
 		C41E7A52D09B4F6E8A3150D7 /* UpdateNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateNotice.swift; sourceTree = "<group>"; };
 		DBDD14BCCECA4FE889F01022 /* UserManual.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserManual.swift; sourceTree = "<group>"; };
 		E519A3FD4B77454ABFE48C73 /* StyledTextEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyledTextEntry.swift; sourceTree = "<group>"; };
@@ -177,6 +179,7 @@
 				A20000000000000000000008 /* EditorView.swift */,
 				A20000000000000000000009 /* WallSettingsView.swift */,
 				B6F55ACAD7174B93A4A3C0B6 /* LibraryFilterView.swift */,
+				9A4D27F1B83C4E65907F1C2B /* AppUpdatePrompt.swift */,
 				C41E7A52D09B4F6E8A3150D7 /* UpdateNotice.swift */,
 				DBDD14BCCECA4FE889F01022 /* UserManual.swift */,
 				EC74ECF047794AE5924E820F /* UserManualView.swift */,
@@ -374,6 +377,7 @@
 				A10000000000000000000008 /* EditorView.swift in Sources */,
 				A10000000000000000000009 /* WallSettingsView.swift in Sources */,
 				1CBD99355FF94F14953E4ECF /* LibraryFilterView.swift in Sources */,
+				7E1C93A4D65B4F08A2B7C3E1 /* AppUpdatePrompt.swift in Sources */,
 				5D82F0B6A17C4E93B2C6481F /* UpdateNotice.swift in Sources */,
 				896502D7325F4F3492361A5F /* UserManual.swift in Sources */,
 				989D4034389B472682F2D3AF /* UserManualView.swift in Sources */,
@@ -523,7 +527,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.3.0;
+				MARKETING_VERSION = 2.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomokiota.pinto;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -550,7 +554,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.3.0;
+				MARKETING_VERSION = 2.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tomokiota.pinto;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
