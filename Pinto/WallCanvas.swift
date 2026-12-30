@@ -79,6 +79,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
   }
 
+  /// How far, in points, a tap may land from a hold and still detect it.
+  private static let holdTapReach: CGFloat = 16
+
   private let model: EditorModel
   private var viewport = CanvasViewport()
   private var lastRevision = 0
@@ -124,7 +127,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   private let trashTarget = UIImageView(image: UIImage(systemName: "trash.fill"))
   private var trashDragStart: CGPoint?
   private var trashHovered = false
-  private var pendingHoldPositions: [WallPoint] = []
+  private var pendingHoldPositions: [(position: WallPoint, reach: Double)] = []
   private var holdPlacementTask: Task<Void, Never>?
   private var placementDrawingStart: CGPoint?
   private var holdDraft: Hold?
@@ -793,14 +796,17 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
   }
 
   private func enqueueHold(at position: WallPoint) {
-    pendingHoldPositions.append(position)
+    // The zoom can change while a placement waits, so keep the reach the tap had.
+    pendingHoldPositions.append((position, Self.holdTapReach / imageRect.width))
     guard holdPlacementTask == nil else { return }
     holdPlacementTask = Task { [weak self, model] in
-      while !Task.isCancelled, let position = self?.nextHoldPosition(), model.tool == .hold {
+      while !Task.isCancelled, let (position, reach) = self?.nextHoldPosition(),
+        model.tool == .hold
+      {
         if let target = self?.targetForHoldPlacement(at: position) {
           if case .hold = target { model.selection = target }
         } else {
-          await model.addHold(at: position)
+          await model.addHold(at: position, reach: reach)
         }
         guard !Task.isCancelled else { return }
         self?.updateLayers()
@@ -809,7 +815,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
   }
 
-  private func nextHoldPosition() -> WallPoint? {
+  private func nextHoldPosition() -> (position: WallPoint, reach: Double)? {
     pendingHoldPositions.isEmpty ? nil : pendingHoldPositions.removeFirst()
   }
 

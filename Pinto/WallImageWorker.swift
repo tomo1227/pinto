@@ -213,26 +213,28 @@ actor WallImageWorker {
   }
 
   func detectHold(
-    in image: UIImage, at position: WallPoint, style: MarkStyle, shape: HoldShape?
+    in image: UIImage, at position: WallPoint, reach: Double = 0, style: MarkStyle,
+    shape: HoldShape?
   ) async throws -> Hold? {
     try Task.checkCancellation()
     if #available(iOS 27, *) {
       guard try await waitForHoldModel() else {
         try Task.checkCancellation()
         return try LegacyHoldDetection.detect(
-          image: image, position: position, style: style, shape: shape)
+          image: image, position: position, reach: reach, style: style, shape: shape)
       }
       try Task.checkCancellation()
       return try await detectWithinLimit(
-        in: image, at: position, style: style, shape: shape)
+        in: image, at: position, reach: reach, style: style, shape: shape)
     }
     return try await HoldDetection.detect(
-      image: image, position: position, style: style, shape: shape)
+      image: image, position: position, reach: reach, style: style, shape: shape)
   }
 
   @available(iOS 27, *)
   private func detectWithinLimit(
-    in image: UIImage, at position: WallPoint, style: MarkStyle, shape: HoldShape?
+    in image: UIImage, at position: WallPoint, reach: Double, style: MarkStyle,
+    shape: HoldShape?
   ) async throws -> Hold? {
     // Don't wait again, or pile up more Vision work, while a timed-out detection is still stuck.
     if !runningDetections.values.contains(true) {
@@ -243,7 +245,7 @@ actor WallImageWorker {
       ) {
         do {
           let hold = try await HoldDetection.detect(
-            image: image, position: position, style: style, shape: shape)
+            image: image, position: position, reach: reach, style: style, shape: shape)
           await self.detectionReturned(id)
           return hold
         } catch {
@@ -257,7 +259,7 @@ actor WallImageWorker {
     }
     try Task.checkCancellation()
     return try LegacyHoldDetection.detect(
-      image: image, position: position, style: style, shape: shape)
+      image: image, position: position, reach: reach, style: style, shape: shape)
   }
 
   private func detectionReturned(_ id: UUID) { runningDetections[id] = nil }

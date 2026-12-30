@@ -97,8 +97,16 @@ struct LegacyHoldDetectionTests {
     #expect(hold.effectiveShape == .rectangle)
 
     let wall = try LegacyHoldDetection.detect(
-      image: image, position: WallPoint(x: 0.8, y: 0.8), style: style)
+      image: image, position: WallPoint(x: 0.8, y: 0.8), reach: 0.05, style: style)
     #expect(wall == nil)
+
+    let outside = WallPoint(x: 178.0 / 600, y: 140.0 / 800)
+    #expect(try LegacyHoldDetection.detect(image: image, position: outside, style: style) == nil)
+    let nearby = try #require(
+      try LegacyHoldDetection.detect(
+        image: image, position: outside, reach: 0.05, style: style, shape: .rectangle))
+    #expect(abs(nearby.position.x - position.x) < 0.01)
+    #expect(abs(nearby.position.y - position.y) < 0.01)
   }
 }
 
@@ -3462,6 +3470,40 @@ final class PintoTests: XCTestCase {
           shape: .rectangle),
         "\(foreground)")
     }
+  }
+
+  func testTapNearHoldFindsSeedInsideGapInWallMask() throws {
+    let size = CGSize(width: 200, height: 200)
+    let hold = CGRect(x: 80, y: 90, width: 40, height: 24)
+    let faintHold = CGRect(x: 160, y: 50, width: 24, height: 20)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let mask = try XCTUnwrap(
+      UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+        UIColor.white.setFill()
+        renderer.fill(CGRect(origin: .zero, size: size))
+        UIColor.black.setFill()
+        renderer.fill(hold)
+        // A bolt hole closer to the tap than the hold, and a gap that the crop cuts off.
+        renderer.fill(CGRect(x: 126, y: 100, width: 2, height: 2))
+        renderer.fill(CGRect(x: 0, y: 20, width: 20, height: 20))
+        UIColor(white: 0.85, alpha: 1).setFill()
+        renderer.fill(faintHold)
+      }.cgImage)
+    func seed(_ x: Double, _ y: Double, reach: Double) throws -> CGPoint? {
+      try HoldDetection.nearbySeed(
+        in: mask, around: WallPoint(x: x / 200, y: y / 200), reach: reach
+      ).map { CGPoint(x: $0.x * 200, y: $0.y * 200) }
+    }
+    let right = try XCTUnwrap(seed(125, 101, reach: 0.06))
+    XCTAssertTrue(hold.insetBy(dx: 2, dy: 2).contains(right), "\(right)")
+    let above = try XCTUnwrap(seed(100, 85, reach: 0.06))
+    XCTAssertTrue(hold.insetBy(dx: 2, dy: 2).contains(above), "\(above)")
+    XCTAssertNil(try seed(125, 101, reach: 0))
+    let faint = try XCTUnwrap(seed(155, 60, reach: 0.06))
+    XCTAssertTrue(faintHold.contains(faint), "\(faint)")
+    XCTAssertNil(try seed(160, 160, reach: 0.06))
+    XCTAssertNil(try seed(24, 30, reach: 0.06))
   }
 
   func testSegmentationLimitsNativeResolutionCropAtPhotoEdges() {
