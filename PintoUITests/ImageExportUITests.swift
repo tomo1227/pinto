@@ -24,6 +24,31 @@ final class ImageExportUITests: XCTestCase {
     XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed)
   }
 
+  func testUpdatePromptWaitsForLibraryAndStaysClosedAfterLater() {
+    continueAfterFailure = false
+    let app = XCUIApplication()
+    app.launchEnvironment["PINTO_MODEL_DOWNLOAD_UI_TEST"] = "slow-ready"
+    app.launchEnvironment["PINTO_MINIMUM_VERSION_UI_TEST"] = "999.0.0"
+    // Keep the notice about the installed version from appearing first.
+    app.launchArguments = ["-lastSeenVersion", "999.0.0"]
+    app.launch()
+    defer { app.terminate() }
+
+    let prompt = app.alerts["アップデートしてください"]
+    XCTAssertTrue(prompt.waitForExistence(timeout: 15))
+    XCTAssertTrue(prompt.buttons["App Storeを開く"].exists)
+    let screenshot = XCTAttachment(screenshot: app.screenshot())
+    screenshot.lifetime = .keepAlways
+    add(screenshot)
+    prompt.buttons["あとで"].tap()
+    XCTAssertTrue(prompt.waitForNonExistence(timeout: 5))
+
+    XCUIDevice.shared.press(.home)
+    app.activate()
+    XCTAssertTrue(app.buttons["ユーザーマニュアル"].waitForExistence(timeout: 10))
+    XCTAssertFalse(prompt.waitForExistence(timeout: 3))
+  }
+
   func testSliderDragIsUndoneInOneStep() {
     continueAfterFailure = false
     let app = XCUIApplication()

@@ -121,7 +121,7 @@ private struct StartupView: View {
   }
 
   var body: some View {
-    LibraryView()
+    LibraryView(allowsUpdatePrompt: finished && updateNotice == nil)
       .allowsHitTesting(!showingIntro)
       .accessibilityHidden(showingIntro)
       .overlay {

@@ -2,6 +2,7 @@ import SwiftUI
 
 @MainActor
 struct LibraryView: View {
+  var allowsUpdatePrompt = false
   @EnvironmentObject private var store: WallStore
   @State private var path: [UUID] = []
   @State private var registering = false
@@ -13,6 +14,11 @@ struct LibraryView: View {
   @AppStorage("librarySort") private var sort = LibrarySort.createdAt
   @State private var selectedIDs: Set<UUID>?
   @State private var pendingDeletion: Set<UUID> = []
+
+  private var canShowUpdatePrompt: Bool {
+    allowsUpdatePrompt && store.ready && store.errorMessage == nil && path.isEmpty
+      && !registering && !showingManual && !showingFilters && pendingDeletion.isEmpty
+  }
 
   var body: some View {
     let filtered = sort.sorted(store.walls.filter { filters.matches($0.content, search: search) })
@@ -161,6 +167,7 @@ struct LibraryView: View {
         Text(store.errorMessage ?? "")
       }
     }
+    .appUpdatePrompt(isAllowed: canShowUpdatePrompt)
     .task { if !store.ready { await store.load() } }
   }
 
