@@ -116,6 +116,15 @@ struct LocalizationTests {
           == base + "en/releases.html")
     }
   }
+
+  @Test
+  func englishManualMatchesJapaneseStructure() throws {
+    let japanese = try UserManual.load(localization: "ja")
+    let english = try UserManual.load(localization: "en")
+    #expect(String(try #require(english.first).text.characters) == "Pinto User Guide")
+    #expect(english.map(\.headingLevel) == japanese.map(\.headingLevel))
+    #expect(english.map(\.listMarker) == japanese.map(\.listMarker))
+  }
 }
 
 struct LegacyHoldDetectionTests {
