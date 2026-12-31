@@ -13,7 +13,9 @@ struct WallSettingsView: View {
           TextField("名前", text: $content.name)
           Picker("日本グレード", selection: $content.japaneseGrade) {
             Text("未設定").tag("")
-            ForEach(WallCatalog.japaneseGrades, id: \.self) { Text($0).tag($0) }
+            ForEach(WallCatalog.japaneseGrades, id: \.self) {
+              Text(WallCatalog.displayName($0)).tag($0)
+            }
           }
           Picker("Vグレード", selection: $content.vGrade) {
             Text("未設定").tag("")
@@ -32,10 +34,10 @@ struct WallSettingsView: View {
           .font(.footnote).foregroundStyle(.secondary)
         }
         ForEach(WallCatalog.tagGroups, id: \.0) { group in
-          Section(group.0) {
+          Section(WallCatalog.displayName(group.0)) {
             ForEach(group.1, id: \.self) { tag in
               Toggle(
-                tag,
+                WallCatalog.displayName(tag),
                 isOn: Binding(
                   get: { content.tags.contains(tag) },
                   set: { selected in

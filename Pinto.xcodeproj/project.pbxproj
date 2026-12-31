@@ -38,6 +38,9 @@
 		A1000000000000000000000C /* PintoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* PintoTests.swift */; };
 		A1000000000000000000000D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* Assets.xcassets */; };
 		A1000000000000000000000E /* USER_GUIDE.md in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* USER_GUIDE.md */; };
+		C10000000000000000000001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* Localizable.xcstrings */; };
+		C10000000000000000000002 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000002 /* InfoPlist.xcstrings */; };
+		C10000000000000000000003 /* USER_GUIDE.en.md in Resources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000003 /* USER_GUIDE.en.md */; };
 		A1000000000000000000000F /* WallThumbnailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* WallThumbnailCache.swift */; };
 		A10000000000000000000010 /* WallImageWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* WallImageWorker.swift */; };
 		A1000000000000000000002F /* LegacyHoldDetection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F /* LegacyHoldDetection.swift */; };
@@ -98,6 +101,9 @@
 		A2000000000000000000000F /* PintoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PintoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000011 /* USER_GUIDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = USER_GUIDE.md; sourceTree = "<group>"; };
+		C20000000000000000000001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		C20000000000000000000002 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		C20000000000000000000003 /* USER_GUIDE.en.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = USER_GUIDE.en.md; sourceTree = "<group>"; };
 		A20000000000000000000012 /* WallThumbnailCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallThumbnailCache.swift; sourceTree = "<group>"; };
 		A20000000000000000000013 /* WallImageWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallImageWorker.swift; sourceTree = "<group>"; };
 		A2000000000000000000002F /* LegacyHoldDetection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyHoldDetection.swift; sourceTree = "<group>"; };
@@ -144,6 +150,7 @@
 				B70000000000000000000001 /* PintoUITests */,
 				A70000000000000000000004 /* Products */,
 				A20000000000000000000011 /* USER_GUIDE.md */,
+				C20000000000000000000003 /* USER_GUIDE.en.md */,
 			);
 			sourceTree = "<group>";
 		};
@@ -192,6 +199,8 @@
 				A2000000000000000000000A /* LibraryView.swift */,
 				A2000000000000000000000B /* Info.plist */,
 				A2000000000000000000000C /* PrivacyInfo.xcprivacy */,
+				C20000000000000000000001 /* Localizable.xcstrings */,
+				C20000000000000000000002 /* InfoPlist.xcstrings */,
 				A20000000000000000000010 /* Assets.xcassets */,
 				7119E2F4506F737C89298C8C /* test.PNG */,
 			);
@@ -331,6 +340,9 @@
 				A1000000000000000000000D /* Assets.xcassets in Resources */,
 				A238AA85922227E867A4F095 /* test.PNG in Resources */,
 				A1000000000000000000000E /* USER_GUIDE.md in Resources */,
+				C10000000000000000000001 /* Localizable.xcstrings in Resources */,
+				C10000000000000000000002 /* InfoPlist.xcstrings in Resources */,
+				C10000000000000000000003 /* USER_GUIDE.en.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

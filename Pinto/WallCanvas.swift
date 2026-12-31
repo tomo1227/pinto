@@ -149,7 +149,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     addSubview(selectionOverlay)
     annotations.paint = { [weak self] context in self?.drawAnnotations(in: context) }
     selectionOverlay.paint = { [weak self] context in self?.drawSelection(in: context) }
-    accessibilityLabel = "課題の編集キャンバス"
+    accessibilityLabel = String(localized: "課題の編集キャンバス")
     updateAccessibilityHint()
     var resetConfiguration: UIButton.Configuration
     if #available(iOS 26, *) {
@@ -162,8 +162,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     resetConfiguration.cornerStyle = .capsule
     resetConfiguration.baseForegroundColor = .label
     resetViewportButton.configuration = resetConfiguration
-    resetViewportButton.accessibilityLabel = "画像を元の位置に戻す"
-    resetViewportButton.accessibilityHint = "表示位置と拡大率を初期状態に戻します"
+    resetViewportButton.accessibilityLabel = String(localized: "画像を元の位置に戻す")
+    resetViewportButton.accessibilityHint = String(localized: "表示位置と拡大率を初期状態に戻します")
     resetViewportButton.accessibilityIdentifier = "canvasResetViewport"
     resetViewportButton.addTarget(self, action: #selector(resetViewport), for: .touchUpInside)
     addSubview(resetViewportButton)
@@ -195,8 +195,8 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     deleteConfiguration.cornerStyle = .capsule
     deleteConfiguration.baseForegroundColor = .systemRed
     deleteSelectionButton.configuration = deleteConfiguration
-    deleteSelectionButton.accessibilityLabel = "削除"
-    deleteSelectionButton.accessibilityHint = "選択中の編集項目を削除します"
+    deleteSelectionButton.accessibilityLabel = String(localized: "削除")
+    deleteSelectionButton.accessibilityHint = String(localized: "選択中の編集項目を削除します")
     deleteSelectionButton.accessibilityIdentifier = "canvasDeleteSelection"
     deleteSelectionButton.isEnabled = model.selection != nil
     deleteSelectionButton.addTarget(
@@ -212,7 +212,7 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     trashTarget.layer.borderWidth = 2
     trashTarget.isHidden = true
     trashTarget.isAccessibilityElement = true
-    trashTarget.accessibilityLabel = "ここにドラッグして離すと削除"
+    trashTarget.accessibilityLabel = String(localized: "ここにドラッグして離すと削除")
     trashTarget.accessibilityIdentifier = "canvasTrashTarget"
     addSubview(trashTarget)
     let tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
@@ -277,25 +277,25 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     if model.inputMode == .drag {
       switch model.tool {
       case .hold:
-        placementHint = "空白をドラッグしてホールドを描画。"
+        placementHint = String(localized: "空白をドラッグしてホールドを描画。")
       case .stamp:
-        placementHint = "空白をドラッグしてスタンプの位置と大きさを決めます。"
+        placementHint = String(localized: "空白をドラッグしてスタンプの位置と大きさを決めます。")
       case .text where !model.isDoodling:
-        placementHint = "空白をドラッグして文字の位置と大きさを決めます。"
+        placementHint = String(localized: "空白をドラッグして文字の位置と大きさを決めます。")
       default:
-        placementHint = "タップして配置。ドラッグして移動。"
+        placementHint = String(localized: "タップして配置。ドラッグして移動。")
       }
     } else {
-      placementHint = "タップして配置。ドラッグして移動。"
+      placementHint = String(localized: "タップして配置。ドラッグして移動。")
     }
     accessibilityHint = [
       placementHint,
-      "ラクガキモードではドラッグして線を描画。",
-      "選択枠の四角い点をドラッグしてサイズ変更。",
-      "選択中は2本指のピンチでサイズ変更、指を回して角度変更。",
-      "選択物を長押ししてゴミ箱へドラッグすると削除。",
-      "キャンバスを2本指で移動・拡大。",
-    ].joined()
+      String(localized: "ラクガキモードではドラッグして線を描画。"),
+      String(localized: "選択枠の四角い点をドラッグしてサイズ変更。"),
+      String(localized: "選択中は2本指のピンチでサイズ変更、指を回して角度変更。"),
+      String(localized: "選択物を長押ししてゴミ箱へドラッグすると削除。"),
+      String(localized: "キャンバスを2本指で移動・拡大。"),
+    ].joined(separator: " ")
   }
 
   @objc private func resetViewport() {
@@ -313,9 +313,9 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     configuration.title = nil
     configuration.image = UIImage(systemName: model.inputMode.icon)
     inputModeButton.configuration = configuration
-    inputModeButton.accessibilityLabel = "入力方法"
+    inputModeButton.accessibilityLabel = String(localized: "入力方法")
     inputModeButton.accessibilityValue = model.inputMode.title
-    inputModeButton.accessibilityHint = "タップして入力方法を切り替えます"
+    inputModeButton.accessibilityHint = String(localized: "タップして入力方法を切り替えます")
   }
 
   @objc private func deleteSelection() {
@@ -402,9 +402,11 @@ final class CanvasView: UIView, UIGestureRecognizerDelegate {
     }
     accessibilityCustomActions = [
       UIAccessibilityCustomAction(
-        name: "90度時計回りに回転", target: self, selector: #selector(rotateSelectedClockwise)),
+        name: String(localized: "90度時計回りに回転"), target: self,
+        selector: #selector(rotateSelectedClockwise)),
       UIAccessibilityCustomAction(
-        name: "90度反時計回りに回転", target: self, selector: #selector(rotateSelectedCounterclockwise)),
+        name: String(localized: "90度反時計回りに回転"), target: self,
+        selector: #selector(rotateSelectedCounterclockwise)),
     ]
   }
 

@@ -8,11 +8,11 @@ enum EditorTool: String, CaseIterable {
 
   var title: String {
     switch self {
-    case .pan: return "画像を移動"
-    case .hold: return "ホールド"
-    case .stamp: return "スタンプ"
-    case .text: return "文字"
-    case .eraser: return "消去"
+    case .pan: return String(localized: "画像を移動")
+    case .hold: return String(localized: "ホールド")
+    case .stamp: return String(localized: "スタンプ")
+    case .text: return String(localized: "文字")
+    case .eraser: return String(localized: "消去")
     }
   }
 
@@ -36,7 +36,7 @@ enum EditorSelection: Equatable {
 enum CanvasInputMode: String, Equatable {
   case tap, drag
 
-  var title: String { self == .tap ? "タップ" : "ドラッグ" }
+  var title: String { self == .tap ? String(localized: "タップ") : String(localized: "ドラッグ") }
   var icon: String { self == .tap ? "hand.tap" : "hand.draw" }
 }
 
@@ -267,7 +267,7 @@ final class EditorModel: ObservableObject {
       selection = .hold(hold.id)
     } catch is CancellationError {
     } catch {
-      errorMessage = "ホールドの輪郭を検出できませんでした。\n\(error.localizedDescription)"
+      errorMessage = String(localized: "ホールドの輪郭を検出できませんでした。\n\(error.localizedDescription)")
     }
   }
 
