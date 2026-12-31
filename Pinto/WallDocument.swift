@@ -80,10 +80,10 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
   case englishStart, englishGoal, englishCrux
   case japaneseFight, englishFight
   case japaneseOneShot, japaneseOnSight, japaneseNice
-  case englishAnyFeet, japaneseKante
-  case arrow, mushroom
   case gradeNidan, gradeShodan
   case gradeKyu1, gradeKyu2, gradeKyu3, gradeKyu4, gradeKyu5, gradeKyu6
+  case englishAnyFeet, japaneseKante, englishSeparateStart
+  case arrow, mushroom
 
   var id: Self { self }
 
@@ -102,6 +102,7 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     case .japaneseNice: return "ナイス!"
     case .englishAnyFeet: return "Any\nFeet"
     case .japaneseKante: return "カンテ\nあり"
+    case .englishSeparateStart: return "SS"
     case .arrow: return "→"
     case .mushroom: return "🍄"
     case .gradeNidan: return "二段"
@@ -119,13 +120,14 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     switch self {
     case .arrow: return "矢印"
     case .mushroom: return "きのこ"
+    case .englishSeparateStart: return "セパレートスタート"
     default: return title
     }
   }
 
   var design: WallStampDesign {
     switch self {
-    case .japaneseStart, .englishStart: return .pill
+    case .japaneseStart, .englishStart, .englishSeparateStart: return .pill
     case .japaneseGoal, .englishGoal: return .tag
     case .japaneseCrux, .englishCrux: return .flameFrame
     case .japaneseOneShot: return .burst
@@ -149,7 +151,7 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     case .japaneseFight, .englishFight, .japaneseOneShot: return "#F2D13D"
     case .japaneseOnSight: return "#168C81"
     case .japaneseNice: return "#E66C79"
-    case .englishAnyFeet: return "#2589C7"
+    case .englishAnyFeet, .englishSeparateStart: return "#2589C7"
     case .japaneseKante: return "#7654A6"
     case .gradeNidan, .gradeShodan: return "#3A4652"
     case .gradeKyu1, .gradeKyu2: return "#F7F5EF"

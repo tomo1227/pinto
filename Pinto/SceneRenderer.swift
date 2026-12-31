@@ -171,7 +171,7 @@ enum SceneRenderer {
       * (isUnframed ? 0.72 : kind.design == .flameFrame ? 0.32 : isMultiline ? 0.29 : 0.36)
     let fallback = UIFont.systemFont(ofSize: size, weight: isUnframed ? .bold : .black)
     switch kind {
-    case .englishStart, .englishGoal, .englishAnyFeet:
+    case .englishStart, .englishGoal, .englishAnyFeet, .englishSeparateStart:
       return namedFont(
         "AvenirNext-DemiBold", fallback: UIFont.systemFont(ofSize: size, weight: .bold))
     default:
