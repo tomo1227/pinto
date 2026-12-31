@@ -41,7 +41,7 @@ final class StyledTextEntryView: UITextView, UITextViewDelegate {
     delegate = self
     backgroundColor = .clear
     textContainerInset = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
-    accessibilityLabel = "文字を入力"
+    accessibilityLabel = String(localized: "文字を入力")
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }

@@ -34,7 +34,7 @@ struct NewWallView: View {
                 if await AVCaptureDevice.requestAccess(for: .video) {
                   camera = true
                 } else {
-                  errorMessage = "カメラへのアクセスが許可されていません。「設定」アプリから許可してください。"
+                  errorMessage = String(localized: "カメラへのアクセスが許可されていません。「設定」アプリから許可してください。")
                 }
               }
             }
