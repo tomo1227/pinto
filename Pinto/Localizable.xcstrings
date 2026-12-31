@@ -931,6 +931,22 @@
         }
       }
     },
+    "セパレートスタート" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separate start"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セパレートスタート"
+          }
+        }
+      }
+    },
     "ダイアゴナル" : {
       "extractionState" : "manual",
       "localizations" : {
