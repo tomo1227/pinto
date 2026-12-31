@@ -15,10 +15,10 @@ enum TextFamily: String, Codable, CaseIterable {
 
   var label: String {
     switch self {
-    case .sans: return String(localized: "ゴシック体")
-    case .serif: return String(localized: "明朝体")
-    case .monospace: return String(localized: "等幅")
-    case .roundedGothic: return String(localized: "丸ゴシック")
+    case .sans: return "ゴシック体"
+    case .serif: return "明朝体"
+    case .monospace: return "等幅"
+    case .roundedGothic: return "丸ゴシック"
     case .condensed: return "Avenir Next Condensed"
     case .handwritten: return "Marker Felt"
     }
@@ -55,8 +55,8 @@ enum HoldShape: String, Codable, CaseIterable {
 
   var label: String {
     switch self {
-    case .oval: return String(localized: "丸")
-    case .rectangle: return String(localized: "四角")
+    case .oval: return "丸"
+    case .rectangle: return "四角"
     }
   }
 }
@@ -118,9 +118,9 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
 
   var accessibilityLabel: String {
     switch self {
-    case .arrow: return String(localized: "矢印")
-    case .mushroom: return String(localized: "きのこ")
-    case .englishSeparateStart: return String(localized: "セパレートスタート")
+    case .arrow: return "矢印"
+    case .mushroom: return "きのこ"
+    case .englishSeparateStart: return "セパレートスタート"
     default: return title
     }
   }
@@ -264,11 +264,6 @@ struct WallContent: Codable, Equatable {
   var grade: String {
     [japaneseGrade, vGrade].filter { !$0.isEmpty }.joined(separator: " · ")
   }
-
-  var displayGrade: String {
-    [WallCatalog.displayName(japaneseGrade), vGrade].filter { !$0.isEmpty }
-      .joined(separator: " · ")
-  }
 }
 
 struct WallDocument: Codable, Identifiable, Equatable {
@@ -305,9 +300,9 @@ enum LibrarySort: String, CaseIterable {
 
   var label: String {
     switch self {
-    case .createdAt: return String(localized: "作成日が新しい順")
-    case .updatedAt: return String(localized: "更新日が新しい順")
-    case .name: return String(localized: "名前順")
+    case .createdAt: return "作成日が新しい順"
+    case .updatedAt: return "更新日が新しい順"
+    case .name: return "名前順"
     }
   }
 
@@ -353,8 +348,6 @@ struct LibraryFilters {
     return [
       content.name, content.grade, content.gymName, content.author,
       content.notes, content.tags.sorted().joined(separator: " "),
-      content.displayGrade,
-      content.tags.sorted().map(WallCatalog.displayName).joined(separator: " "),
     ]
     .joined(separator: " ").localizedCaseInsensitiveContains(search)
   }
@@ -389,13 +382,7 @@ struct EditHistory<Value: Equatable> {
   }
 }
 
-/// グレードとタグの値は編集データに保存されるため、言語によらず日本語のまま扱う。
-/// 画面に表示するときだけ `displayName` で翻訳する。
 enum WallCatalog {
-  static func displayName(_ value: String) -> String {
-    value.isEmpty ? "" : Bundle.main.localizedString(forKey: value, value: value, table: nil)
-  }
-
   static let japaneseGrades = [
     "10級", "9級", "8級", "7級", "6級", "5級", "4級", "3級", "2級", "1級",
     "初段", "二段", "三段", "四段", "五段", "六段",

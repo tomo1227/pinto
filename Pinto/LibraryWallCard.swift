@@ -65,7 +65,7 @@ struct LibraryWallCard: View {
     VStack(alignment: .leading, spacing: 4) {
       Text(document.content.name).font(.headline).lineLimit(2)
       if !document.content.grade.isEmpty {
-        Text(document.content.displayGrade).font(.subheadline)
+        Text(document.content.grade).font(.subheadline)
       }
       if !document.content.gymName.isEmpty {
         Text(document.content.gymName).font(.caption).foregroundStyle(.secondary)
