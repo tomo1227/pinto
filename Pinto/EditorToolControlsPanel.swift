@@ -43,8 +43,8 @@ struct EditorToolControlsPanel: View {
         stampControls
       } else if tool == .text && model.isDoodling {
         VStack(alignment: .leading, spacing: 10) {
-          colorControls(title: String(localized: "色"))
-          styleSliderRow(String(localized: "線の太さ"), \.width, in: 1...20)
+          colorControls(title: "色")
+          styleSliderRow("線の太さ", \.width, in: 1...20)
         }
       } else if editingText {
         textColorControls
@@ -133,8 +133,7 @@ struct EditorToolControlsPanel: View {
       .toggleStyle(.button)
       .frame(width: EditorControlLabel.width, alignment: .leading)
       EditorColorPalette(
-        selectedColor: model.activeStyle.color, title: nil,
-        accessibilityTitle: String(localized: "文字の色")
+        selectedColor: model.activeStyle.color, title: nil, accessibilityTitle: "文字の色"
       ) {
         hex in
         model.updateStyle { $0.color = hex }
@@ -185,14 +184,12 @@ struct EditorToolControlsPanel: View {
           }
           .scrollBounceBehavior(.basedOnSize)
         }
-        styleSliderRow(String(localized: "文字サイズ"), \.fontSize, in: MarkStyle.fontSizeRange)
+        styleSliderRow("文字サイズ", \.fontSize, in: MarkStyle.fontSizeRange)
       } else {
-        styleSliderRow(String(localized: "線の太さ"), \.width, in: 1...20)
+        styleSliderRow("線の太さ", \.width, in: 1...20)
       }
-      styleSliderRow(String(localized: "枠線の太さ"), \.outlineWidth, in: 0...12)
-      EditorColorPalette(
-        selectedColor: model.activeStyle.outlineColor, title: String(localized: "枠線の色")
-      ) { hex in
+      styleSliderRow("枠線の太さ", \.outlineWidth, in: 0...12)
+      EditorColorPalette(selectedColor: model.activeStyle.outlineColor, title: "枠線の色") { hex in
         model.updateStyle { $0.outlineColor = hex }
       }
     }

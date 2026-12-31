@@ -66,7 +66,7 @@ struct EditorDock: View {
           Image(systemName: isTextDoodling ? "scribble.variable" : tool.icon)
             .font(.title3)
             .frame(height: 24)
-          Text(isTextDoodling ? String(localized: "ラクガキ") : tool.title)
+          Text(isTextDoodling ? "ラクガキ" : tool.title)
             .font(.caption2)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
@@ -103,7 +103,7 @@ struct EditorDock: View {
                 }
             )
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(isTextDoodling ? String(localized: "ラクガキ") : tool.title)
+            .accessibilityLabel(isTextDoodling ? "ラクガキ" : tool.title)
             .accessibilityHint(
               isTextDoodling ? "長押しで文字モードに戻る" : "長押しでラクガキモード"
             )

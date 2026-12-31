@@ -24,8 +24,6 @@
    </BuildAction>
    <TestAction
       buildConfiguration = "Debug"
-      language = "ja"
-      region = "JP"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES">

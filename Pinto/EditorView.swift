@@ -257,7 +257,7 @@ struct EditorView: View {
     guard model.dirty else { return true }
     do {
       try await model.save(to: store)
-      status = String(localized: "端末内に保存しました")
+      status = "端末内に保存しました"
       return true
     } catch {
       reportSaveFailure(error)
@@ -266,8 +266,7 @@ struct EditorView: View {
   }
 
   private func reportSaveFailure(_ error: Error) {
-    model.errorMessage = String(
-      localized: "保存できませんでした。編集内容はこの画面に残っています。\n\(error.localizedDescription)")
+    model.errorMessage = "保存できませんでした。編集内容はこの画面に残っています。\n\(error.localizedDescription)"
   }
 
   private func requestImageExport(_ operation: EditorImageExportButtons.Operation) {
@@ -293,8 +292,7 @@ struct EditorView: View {
         try await model.saveImageToPhotos()
         try Task.checkCancellation()
         photoSaveConfirmationID = UUID()
-        UIAccessibility.post(
-          notification: .announcement, argument: String(localized: "写真ライブラリに保存しました"))
+        UIAccessibility.post(notification: .announcement, argument: "写真ライブラリに保存しました")
       case .share:
         sharedImage = try await model.exportImage()
       }
@@ -303,10 +301,9 @@ struct EditorView: View {
       switch request.operation {
       case .save:
         model.errorMessage =
-          String(
-            localized: "編集データは端末内に保存しましたが、写真ライブラリに画像を保存できませんでした。\n\(error.localizedDescription)")
+          "編集データは端末内に保存しましたが、写真ライブラリに画像を保存できませんでした。\n\(error.localizedDescription)"
       case .share:
-        model.errorMessage = String(localized: "画像を共有できませんでした。\n\(error.localizedDescription)")
+        model.errorMessage = "画像を共有できませんでした。\n\(error.localizedDescription)"
       }
     }
   }
@@ -319,7 +316,7 @@ struct EditorView: View {
   private func shareDismissed() {
     if let error = shareError {
       shareError = nil
-      model.errorMessage = String(localized: "画像を共有できませんでした。\n\(error.localizedDescription)")
+      model.errorMessage = "画像を共有できませんでした。\n\(error.localizedDescription)"
     }
   }
 }
