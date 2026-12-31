@@ -164,19 +164,20 @@ enum SceneRenderer {
   }
 
   static func stampFont(for kind: WallStampKind, height: CGFloat) -> UIFont {
-    let isUnframed = kind.design == .none
-    let isMultiline = kind.title.contains("\n")
-    let size =
-      height
-      * (isUnframed ? 0.72 : kind.design == .flameFrame ? 0.32 : isMultiline ? 0.29 : 0.36)
-    let fallback = UIFont.systemFont(ofSize: size, weight: isUnframed ? .bold : .black)
-    switch kind {
-    case .englishStart, .englishGoal, .englishAnyFeet, .englishSeparateStart:
-      return namedFont(
-        "AvenirNext-DemiBold", fallback: UIFont.systemFont(ofSize: size, weight: .bold))
-    default:
-      return fallback
+    if kind.design == .none {
+      return UIFont.systemFont(ofSize: height * 0.72, weight: .bold)
     }
+    let scale: CGFloat
+    if kind == .englishSeparateStart {
+      scale = 0.48
+    } else if kind.design == .flameFrame {
+      scale = 0.36
+    } else if kind.title.contains("\n") {
+      scale = 0.34
+    } else {
+      scale = 0.42
+    }
+    return UIFont.systemFont(ofSize: height * scale, weight: .heavy)
   }
 
   static func stampRect(_ stamp: WallStamp, size: CGSize) -> CGRect {
@@ -353,8 +354,6 @@ enum SceneRenderer {
     let attributes: [NSAttributedString.Key: Any] = [
       .font: font,
       .foregroundColor: foreground,
-      .strokeColor: UIColor(hex: outline),
-      .strokeWidth: stamp.kind.outlinesText ? -7.0 : 0.0,
     ]
     let center = stampTextCenter(in: rect, design: stamp.kind.design)
     drawStampTitle(title, centeredAt: center, attributes: attributes)

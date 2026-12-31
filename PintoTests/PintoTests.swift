@@ -772,11 +772,10 @@ final class PintoTests: XCTestCase {
     XCTAssertGreaterThan(kante.size.height, 0)
   }
 
-  func testEnglishRouteStampsUseReadableFont() {
-    for kind in [
-      WallStampKind.englishStart, .englishGoal, .englishAnyFeet, .englishSeparateStart,
-    ] {
-      XCTAssertEqual(SceneRenderer.stampFont(for: kind, height: 56).fontName, "AvenirNext-DemiBold")
+  func testFramedStampsUseHeavySystemFont() {
+    for kind in WallStampKind.allCases where kind.design != .none {
+      let font = SceneRenderer.stampFont(for: kind, height: 56)
+      XCTAssertEqual(font, UIFont.systemFont(ofSize: font.pointSize, weight: .heavy))
     }
   }
 
@@ -1972,7 +1971,8 @@ final class PintoTests: XCTestCase {
       stamp, size: CGSize(width: 600, height: 800))
     XCTAssertEqual(frame.midX, 160, accuracy: 0.001)
     XCTAssertEqual(frame.midY, 140, accuracy: 0.001)
-    XCTAssertLessThanOrEqual(frame.width, 120)
+    // システムフォントの字間は大きさで変わり、幅が高さに厳密には比例しない。
+    XCTAssertLessThanOrEqual(frame.width, 120 + 0.01)
     XCTAssertLessThanOrEqual(frame.height, 80)
     XCTAssertEqual(model.selection, .stamp(stamp.id))
     XCTAssertEqual(model.history.past.count, 1)

@@ -151,7 +151,8 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     case .japaneseFight, .englishFight, .japaneseOneShot: return "#F2D13D"
     case .japaneseOnSight: return "#168C81"
     case .japaneseNice: return "#E66C79"
-    case .englishAnyFeet, .englishSeparateStart: return "#2589C7"
+    case .englishAnyFeet: return "#D9468C"
+    case .englishSeparateStart: return "#2589C7"
     case .japaneseKante: return "#7654A6"
     case .gradeNidan, .gradeShodan: return "#3A4652"
     case .gradeKyu1, .gradeKyu2: return "#F7F5EF"
@@ -164,14 +165,6 @@ enum WallStampKind: String, Codable, CaseIterable, Identifiable {
     self == .japaneseFight || self == .englishFight || self == .japaneseOneShot
       || self == .japaneseCrux || self == .englishCrux
       || self == .gradeKyu1 || self == .gradeKyu2 || self == .gradeKyu3 || self == .gradeKyu4
-  }
-
-  /// 小さな濃色の漢字は縁取るとつぶれるため、文字の縁取りを省く。
-  var outlinesText: Bool {
-    switch self {
-    case .gradeKyu1, .gradeKyu2, .gradeKyu3, .gradeKyu4: return false
-    default: return true
-    }
   }
 
   var outlineColor: String {
