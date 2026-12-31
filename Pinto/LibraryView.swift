@@ -48,7 +48,7 @@ struct LibraryView: View {
         }
       }
       .background(Color(uiColor: .systemGroupedBackground))
-      .navigationTitle(selectedIDs.map { String(localized: "\($0.count)件選択中") } ?? "")
+      .navigationTitle(selectedIDs.map { "\($0.count)件選択中" } ?? "")
       .navigationBarTitleDisplayMode(.inline)
       .searchable(text: $search, prompt: "課題名・グレード・タグ")
       .onChange(of: filtered.map(\.id)) { _, visibleIDs in

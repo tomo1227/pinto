@@ -41,11 +41,7 @@ struct EditorColorPalette: View {
   }
 
   private func colorLabel(_ hex: String) -> String {
-    let names = [
-      String(localized: "黒"), String(localized: "白"), String(localized: "赤"),
-      String(localized: "オレンジ"), String(localized: "黄"), String(localized: "緑"),
-      String(localized: "青"), String(localized: "紫"),
-    ]
+    let names = ["黒", "白", "赤", "オレンジ", "黄", "緑", "青", "紫"]
     return names[WallCatalog.colors.firstIndex(of: hex) ?? 0]
   }
 }

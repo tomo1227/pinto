@@ -79,7 +79,7 @@ final class ResettableSliderControl: UISlider {
       self, action: #selector(editingEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
     accessibilityCustomActions = [
       UIAccessibilityCustomAction(
-        name: String(localized: "初期値に戻す"), target: self, selector: #selector(resetValue))
+        name: "初期値に戻す", target: self, selector: #selector(resetValue))
     ]
   }
 

@@ -68,65 +68,6 @@ struct AppUpdateCheckTests {
   }
 }
 
-struct LocalizationTests {
-  private func strings(_ language: String, table: String = "Localizable") throws -> [String: String]
-  {
-    let url = try #require(
-      Bundle.main.url(
-        forResource: table, withExtension: "strings", subdirectory: nil, localization: language))
-    let data = try Data(contentsOf: url)
-    return try #require(
-      PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String])
-  }
-
-  @Test(arguments: ["Localizable", "InfoPlist"])
-  func englishCoversEveryJapaneseString(table: String) throws {
-    var english = Set(try strings("en", table: table).keys)
-    if table == "Localizable" {
-      // 単数形・複数形で分かれる文字列は .stringsdict に入る。
-      let url = try #require(
-        Bundle.main.url(
-          forResource: table, withExtension: "stringsdict", subdirectory: nil, localization: "en"))
-      let plurals = try #require(
-        PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
-          as? [String: Any])
-      english.formUnion(plurals.keys)
-    }
-    let japanese = Set(try strings("ja", table: table).keys)
-    #expect(!japanese.isEmpty)
-    #expect(japanese.subtracting(english).isEmpty)
-  }
-
-  @Test
-  func catalogValuesHaveEnglishNames() throws {
-    let english = try strings("en")
-    let values =
-      WallCatalog.japaneseGrades + WallCatalog.tagGroups.flatMap { [$0.0] + $0.1 }
-    #expect(values.filter { english[$0] == nil } == [])
-  }
-
-  @Test
-  func releaseNotesFollowTheLanguage() {
-    let base = "https://tomo1227.github.io/pinto-support/"
-    #expect(
-      UpdateNotice.releaseNotesURL(localization: "ja").absoluteString == base + "releases.html")
-    for language in ["en", nil] {
-      #expect(
-        UpdateNotice.releaseNotesURL(localization: language).absoluteString
-          == base + "en/releases.html")
-    }
-  }
-
-  @Test
-  func englishManualMatchesJapaneseStructure() throws {
-    let japanese = try UserManual.load(localization: "ja")
-    let english = try UserManual.load(localization: "en")
-    #expect(String(try #require(english.first).text.characters) == "Pinto User Guide")
-    #expect(english.map(\.headingLevel) == japanese.map(\.headingLevel))
-    #expect(english.map(\.listMarker) == japanese.map(\.listMarker))
-  }
-}
-
 struct LegacyHoldDetectionTests {
   @Test
   func detectsOffCenterHoldAndRejectsFlatWall() async throws {

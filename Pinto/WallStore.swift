@@ -12,12 +12,12 @@ enum PintoError: LocalizedError {
 
   var errorDescription: String? {
     switch self {
-    case .invalidImage: return String(localized: "画像を読み込めません。別の画像を選択してください。")
-    case .unsupportedDocument: return String(localized: "このデータ形式には対応していません。アプリの更新を確認してください。")
-    case .invalidDocument: return String(localized: "課題データが破損しているため読み込めません。元のファイルは変更していません。")
-    case .exportFailed: return String(localized: "HEIC画像を作成できませんでした。")
+    case .invalidImage: return "画像を読み込めません。別の画像を選択してください。"
+    case .unsupportedDocument: return "このデータ形式には対応していません。アプリの更新を確認してください。"
+    case .invalidDocument: return "課題データが破損しているため読み込めません。元のファイルは変更していません。"
+    case .exportFailed: return "HEIC画像を作成できませんでした。"
     case .photoLibraryAccessDenied:
-      return String(localized: "写真への追加が許可されていません。設定アプリで Pinto の写真への追加を許可してください。")
+      return "写真への追加が許可されていません。設定アプリで Pinto の写真への追加を許可してください。"
     }
   }
 }
@@ -205,7 +205,7 @@ final class WallStore: ObservableObject {
       if !failures.isEmpty { errorMessage = failures.joined(separator: "\n") }
     } catch {
       ready = false
-      errorMessage = String(localized: "端末内の保存先を開けませんでした。\n\(error.localizedDescription)")
+      errorMessage = "端末内の保存先を開けませんでした。\n\(error.localizedDescription)"
     }
   }
 
@@ -226,7 +226,7 @@ final class WallStore: ObservableObject {
 
   func delete(_ ids: Set<UUID>) async {
     guard let files, ready else {
-      errorMessage = String(localized: "課題を削除できませんでした。\n端末内の保存先を開けません。")
+      errorMessage = "課題を削除できませんでした。\n端末内の保存先を開けません。"
       return
     }
     var deleted: Set<UUID> = []
@@ -242,7 +242,7 @@ final class WallStore: ObservableObject {
     }
     walls.removeAll { deleted.contains($0.id) }
     if !failures.isEmpty {
-      errorMessage = String(localized: "削除できなかった課題があります。\n\(failures.joined(separator: "\n"))")
+      errorMessage = "削除できなかった課題があります。\n\(failures.joined(separator: "\n"))"
     }
   }
 }
