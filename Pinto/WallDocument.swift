@@ -76,14 +76,14 @@ struct Hold: Codable, Equatable, Identifiable {
 }
 
 enum WallStampKind: String, Codable, CaseIterable, Identifiable {
+  case gradeNidan, gradeShodan
+  case gradeKyu1, gradeKyu2, gradeKyu3, gradeKyu4, gradeKyu5, gradeKyu6
+  case englishAnyFeet, japaneseKante, englishSeparateStart
+  case mushroom, arrow
   case japaneseStart, japaneseGoal, japaneseCrux
   case englishStart, englishGoal, englishCrux
   case japaneseFight, englishFight
   case japaneseOneShot, japaneseOnSight, japaneseNice
-  case gradeNidan, gradeShodan
-  case gradeKyu1, gradeKyu2, gradeKyu3, gradeKyu4, gradeKyu5, gradeKyu6
-  case englishAnyFeet, japaneseKante, englishSeparateStart
-  case arrow, mushroom
 
   var id: Self { self }
 

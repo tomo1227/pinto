@@ -95,7 +95,7 @@ Photos are processed on your device. On iOS 26, outlines are detected from the c
 4. Tap a placed stamp to select it, and drag to move it.
 5. Drag the corners of the selection, or pinch on the stamp, to resize it. Twist two fingers on the stamp to rotate it.
 
-Stamps come in a variety of shapes, in English ("Start", "Goal", "Crux", "Fight!", "Any Feet", "SS") and in Japanese, such as スタート (start), ゴール (goal), 核心 (crux), がんば！ (go for it!), 一撃!? (flash!?), オンサイト!! (on-sight!!), ナイス! (nice!), and カンテ あり (arete allowed). "Any Feet" and カンテ あり are shown on two lines. "SS" stands for separate start. The Japanese grade stamps, 二段 (Nidan), 初段 (Shodan), and 1級 to 6級 (1 to 6 Kyu), come just before "Any Feet". The words on stamps don't change with the app's language.
+Stamps come in a variety of shapes, in English ("Start", "Goal", "Crux", "Fight!", "Any Feet", "SS") and in Japanese, such as スタート (start), ゴール (goal), 核心 (crux), がんば！ (go for it!), 一撃!? (flash!?), オンサイト!! (on-sight!!), ナイス! (nice!), and カンテ あり (arete allowed). "Any Feet" and カンテ あり are shown on two lines. "SS" stands for separate start. The Japanese grade stamps, 二段 (Nidan), 初段 (Shodan), and 1級 to 6級 (1 to 6 Kyu), are at the top of the list. The words on stamps don't change with the app's language.
 
 Resizing, moving, and deleting stamps work with Undo and Redo, and are included in saved and shared images.
 
