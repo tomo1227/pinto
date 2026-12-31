@@ -12,7 +12,9 @@ struct LibraryFilterView: View {
         Section("グレード") {
           Picker("日本グレード", selection: $draft.japaneseGrade) {
             Text("すべて").tag("")
-            ForEach(WallCatalog.japaneseGrades, id: \.self) { Text($0).tag($0) }
+            ForEach(WallCatalog.japaneseGrades, id: \.self) {
+              Text(WallCatalog.displayName($0)).tag($0)
+            }
           }
           Picker("Vグレード", selection: $draft.vGrade) {
             Text("すべて").tag("")
@@ -22,10 +24,10 @@ struct LibraryFilterView: View {
             .disabled(!draft.isActive)
         }
         ForEach(WallCatalog.tagGroups, id: \.0) { group in
-          Section(group.0) {
+          Section(WallCatalog.displayName(group.0)) {
             ForEach(group.1, id: \.self) { tag in
               Toggle(
-                tag,
+                WallCatalog.displayName(tag),
                 isOn: Binding(
                   get: { draft.tags.contains(tag) },
                   set: { selected in

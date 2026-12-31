@@ -6,7 +6,7 @@ Pinto は、壁の写真にホールド・スタンプ・文字を書き込む�
 
 操作手順は [ユーザーマニュアル](./USER_GUIDE.md) を参照してください。アプリ内では課題一覧の右上の「？」から、通信なしで閲覧できます。
 
-更新内容は [リリースノート](https://tomo1227.github.io/pinto-support/releases.html) で確認できます。リリース時は、`MARKETING_VERSION` と同じバージョンの項目を追記してください。記載がないバージョンでは表示しません。古いバージョンの利用者にアップデートを促すときは、新しいバージョンが App Store で公開されたあとに、[pinto-support](https://github.com/tomo1227/pinto-support) の `docs/app-version.json` の `minimumVersion` を上げてください。質問や不具合の報告は [Pinto の Discord サーバー](https://discord.gg/bq7ZQwmXsU)へお寄せください。
+更新内容は [リリースノート](https://tomo1227.github.io/pinto-support/releases.html)（[英語版](https://tomo1227.github.io/pinto-support/en/releases.html)）で確認できます。リリース時は、両方に `MARKETING_VERSION` と同じバージョンの項目を追記してください。アプリ内の更新内容（`UpdateNotice.releases`）には英訳も必要です。記載がないバージョンでは表示しません。古いバージョンの利用者にアップデートを促すときは、新しいバージョンが App Store で公開されたあとに、[pinto-support](https://github.com/tomo1227/pinto-support) の `docs/app-version.json` の `minimumVersion` を上げてください。質問や不具合の報告は [Pinto の Discord サーバー](https://discord.gg/bq7ZQwmXsU)へお寄せください。
 
 ## Xcode で開く
 
@@ -25,6 +25,17 @@ Pinto は、壁の写真にホールド・スタンプ・文字を書き込む�
 - ホールド・スタンプ・文字を配置し、移動やサイズ変更ができます。写真へのラクガキにも対応しています。
 - ホールドの輪郭を端末内で自動検出できます。編集操作は取り消し・やり直しができます。
 - 編集内容を端末に自動保存し、合成した画像を写真ライブラリに保存または共有できます。
+
+## 多言語対応
+
+日本語と英語に対応しています。表示言語は端末の設定に従い、どちらにも該当しない場合は英語で表示します。
+
+- 画面の文字列は日本語をキーにして `Pinto/Localizable.xcstrings` で管理します。文字列を追加・変更したら、日本語と英語の両方を登録してください。`String` 型で渡す文字列は `String(localized:)` で囲みます。
+- カメラと写真の利用目的は `Pinto/InfoPlist.xcstrings` で管理します。
+- グレードとタグは、編集データに日本語の値で保存し、`WallCatalog.displayName` で表示名に変換します。保存する値は翻訳しないでください。スタンプの文字は画像の一部なので、言語によって変わりません。
+- アプリ内マニュアルは `USER_GUIDE.md`（日本語）と `USER_GUIDE.en.md`（英語）です。更新するときは両方の見出しと箇条書きの構成をそろえてください。
+
+App Store に掲載する英語の文面は [app-store/en-US.md](./app-store/en-US.md) にあります。
 
 ## 編集操作
 

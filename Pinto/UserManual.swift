@@ -38,8 +38,11 @@ enum UserManual {
     return entries(below: 0)
   }
 
-  static func load(bundle: Bundle = .main) throws -> [Block] {
-    guard let url = bundle.url(forResource: "USER_GUIDE", withExtension: "md") else {
+  static func load(
+    bundle: Bundle = .main, localization: String? = Bundle.main.preferredLocalizations.first
+  ) throws -> [Block] {
+    let resource = localization == "ja" ? "USER_GUIDE" : "USER_GUIDE.en"
+    guard let url = bundle.url(forResource: resource, withExtension: "md") else {
       throw CocoaError(.fileReadNoSuchFile)
     }
     return try blocks(markdown: String(contentsOf: url, encoding: .utf8))
